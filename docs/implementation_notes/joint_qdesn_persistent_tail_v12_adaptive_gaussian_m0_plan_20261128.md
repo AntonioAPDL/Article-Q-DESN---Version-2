@@ -109,12 +109,12 @@ not authorize a local retry, chain substitution, or article update.
 - [x] Add wide-central and extreme-narrow-tail regressions.
 - [x] Refresh sampler identity, branch pins, manifest, and source guard.
 - [x] Pass the complete local inherited and source-guard suite in one run.
-- [ ] Commit and push the dedicated V12 branch; verify clean 0/0 status.
-- [ ] Preserve V10 after natural closure with its final failure receipt.
-- [ ] Pass the complete Jerez preflight from the clean V12 worktree.
-- [ ] Reproduce all upstream gates in a fresh `r9` runtime.
-- [ ] Complete 36/36 MCMC chains and 12/12 scores.
-- [ ] Freeze analysis, manifests, hashes, storage status, and final handoff.
+- [x] Commit and push the dedicated V12 branch; verify clean 0/0 status.
+- [x] Preserve V10 after natural closure with its final failure receipt.
+- [x] Pass the complete Jerez preflight from the clean V12 worktree.
+- [x] Reproduce all upstream gates in a fresh `r9` runtime.
+- [x] Complete 36/36 MCMC chains and 12/12 scores.
+- [x] Freeze analysis, manifests, hashes, storage status, and final handoff.
 
 No article, main, Overleaf, or unrelated scientific lane is modified by this
 plan.

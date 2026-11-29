@@ -172,7 +172,7 @@ for (family in c("AL", "exAL")) {
   ylim <- range(c(x$current_score, x$origin_marginal_dgp_integrated_acrps))
   pad <- max(diff(ylim) * 0.15, 1e-4); ylim <- ylim + c(-pad, pad)
   graphics::plot(x$replicate_id, x$current_score, type = "b", pch = 16,
-    col = "#6C757D", lwd = 1.6, ylim = ylim, xlab = "Fresh replicate",
+    col = "#6C757D", lwd = 1.6, ylim = ylim, xlab = "Development replicate",
     ylab = "DGP-integrated aCRPS", main = family, xaxt = "n")
   graphics::axis(1, at = x$replicate_id)
   graphics::lines(x$replicate_id, x$origin_marginal_dgp_integrated_acrps,
@@ -235,5 +235,17 @@ if (!all(app_joint_shared_verify_manifest(out,
   stop("Predictive-mixture closeout manifest failed.", call. = FALSE)
 }
 writeLines(decision$decision, file.path(out, "CLOSEOUT_STATUS.txt"))
+runtime_files <- list.files(root, recursive = TRUE, full.names = FALSE,
+  all.files = TRUE, include.dirs = FALSE)
+runtime_files <- runtime_files[
+  runtime_files != "transfer_inventory.csv" &
+    !grepl("(^|/)[.]tmp_|worker_[0-9]{4}[.]tmp_", runtime_files)]
+runtime_paths <- file.path(root, runtime_files)
+transfer_inventory <- data.frame(
+  relative_path = runtime_files,
+  size_bytes = as.numeric(file.info(runtime_paths)$size),
+  sha256 = unname(tools::sha256sum(runtime_paths)),
+  stringsAsFactors = FALSE)
+app_write_csv(transfer_inventory, file.path(root, "transfer_inventory.csv"))
 cat(sprintf("%s\nSelected policy: posterior_predictive_mixture / %s\n",
   decision$decision, selected_tail))

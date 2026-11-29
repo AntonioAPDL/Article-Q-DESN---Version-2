@@ -245,6 +245,23 @@ app_joint_qmix_state_step <- function(states, raw, design, reservoir_meta) {
   list(states = next_states, z = z)
 }
 
+app_joint_qmix_teacher_forced_audit <- function(
+  design, fixture, selected, score_local = design$calibration_local,
+  tolerance = 1e-10
+) {
+  score_local <- as.integer(score_local)
+  if (length(score_local) != nrow(design$forecast_map) ||
+      anyNA(score_local) || any(score_local < 1L | score_local > nrow(design$Z)) ||
+      !identical(as.integer(design$row_meta$full_time_index[score_local]),
+        as.integer(design$forecast_map$full_time_index))) {
+    stop("Teacher-forced audit rows do not align with the forecast map.", call. = FALSE)
+  }
+  audit_design <- design
+  audit_design$score_local <- score_local
+  app_joint_recursive_teacher_forced_audit(
+    audit_design, fixture, selected, tolerance = tolerance)
+}
+
 app_joint_qmix_predict_rows <- function(z, beta, alpha, tau) {
   z <- as.matrix(z); beta <- as.matrix(beta); alpha <- as.matrix(alpha)
   M <- nrow(z); p <- ncol(z); K <- length(tau)

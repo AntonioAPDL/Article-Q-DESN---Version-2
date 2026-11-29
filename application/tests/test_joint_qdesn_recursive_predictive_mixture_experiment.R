@@ -13,7 +13,7 @@ stopifnot(
   ct$article_fixture_selection_forbidden,
   ct$dense_grid_forbidden,
   grepl("app_joint_qmix_particle_forecast", worker_text, fixed = TRUE),
-  grepl("app_joint_recursive_teacher_forced_audit", worker_text, fixed = TRUE),
+  grepl("app_joint_qmix_teacher_forced_audit", worker_text, fixed = TRUE),
   grepl("maximum_absolute_quantile_difference", worker_text, fixed = TRUE),
   grepl("current_mean_state", worker_text, fixed = TRUE),
   grepl("oracle_input_diagnostic", worker_text, fixed = TRUE),

@@ -46,6 +46,10 @@ stopifnot(
 source_root <- Sys.getenv("JOINT_QMIX_SOURCE_ROOT", unset = "")
 if (nzchar(source_root) && dir.exists(source_root)) {
   context <- readRDS(app_joint_pht8_context_path(source_root, 5L))
+  teacher <- app_joint_qmix_teacher_forced_audit(
+    context$design, context$fixture, context$candidate,
+    score_local = context$design$calibration_local)
+  stopifnot(teacher$status[[1L]] == "pass")
   snapshots <- app_joint_recursive_origin_snapshots(
     context$design, context$fixture, context$candidate)
   origin_full <- snapshots$origin_full_time_index[[1L]]

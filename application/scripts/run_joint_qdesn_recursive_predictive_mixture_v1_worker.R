@@ -102,8 +102,9 @@ if (nrow(receipt) != 1L || abs(current_metric$origin_marginal_dgp_integrated_acr
   stop("Historical canonical score reconstruction failed.", call. = FALSE)
 }
 
-teacher_audit <- app_joint_recursive_teacher_forced_audit(
+teacher_audit <- app_joint_qmix_teacher_forced_audit(
   context$design, context$fixture, context$candidate,
+  score_local = context$design$calibration_local,
   tolerance = contract$teacher_tolerance)
 if (teacher_audit$status[[1L]] != "pass") {
   stop("Teacher-forced design reconstruction failed.", call. = FALSE)

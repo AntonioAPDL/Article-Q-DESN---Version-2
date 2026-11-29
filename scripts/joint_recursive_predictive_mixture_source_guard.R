@@ -14,7 +14,7 @@ app_joint_qmix_source_constants <- function() {
     extension_manifest = paste0("docs/reproducibility/",
       "joint_qdesn_recursive_predictive_mixture_v1_sources_20261128.csv"),
     extension_manifest_sha256 =
-      "2eca4741e2d80a8eb86708f0e3a996c13ff13e792ebc2c7b0e1877623704bf46",
+      "1f2374f00f0115991c77f482bee6c8dcb97076a3527f2653dd2ee9e60cfb3b3e",
     expected_paths = 8L,
     scopes = c("application/R", "application/config", "application/scripts",
       "application/cpp", "validation")

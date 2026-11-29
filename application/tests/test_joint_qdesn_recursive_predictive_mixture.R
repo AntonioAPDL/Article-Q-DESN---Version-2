@@ -55,26 +55,30 @@ if (nzchar(source_root) && dir.exists(source_root)) {
   stopifnot(teacher$status[[1L]] == "pass")
   snapshots <- app_joint_recursive_origin_snapshots(
     context$design, context$fixture, context$candidate)
-  origin_full <- snapshots$origin_full_time_index[[1L]]
-  tt <- context$design$forecast_map$full_time_index[[1L]]
-  lag <- context$fixture$y[
-    origin_full - (seq_len(context$design$response_lags) - 1L)]
-  raw <- app_joint_qmix_pure_feature_matrix(
-    tt, matrix(rep(lag, 3L), nrow = 3L, byrow = TRUE), context$design)
-  expected_raw <- app_joint_recursive_feature_from_history(
-    tt, context$fixture$y[seq_len(origin_full)], context$design)
-  stopifnot(max(abs(raw[1L, ] - expected_raw)) < 1e-12)
-  states <- lapply(snapshots$states[[1L]], function(x) {
-    matrix(rep(x, 3L), nrow = length(x), ncol = 3L)
-  })
-  vectorized <- app_joint_qmix_state_step(
-    states, raw, context$design, snapshots$reservoir_meta)
-  scalar <- t(vapply(seq_len(3L), function(i) {
-    one <- lapply(snapshots$states[[1L]], as.numeric)
-    app_joint_recursive_readout_row(
-      raw[i, ], one, context$design, snapshots$reservoir_meta)$z
-  }, numeric(ncol(context$design$Z))))
-  stopifnot(max(abs(vectorized$z - scalar)) < 1e-12)
+  for (origin_pos in seq_along(snapshots$origin_index)) {
+    origin_full <- snapshots$origin_full_time_index[[origin_pos]]
+    row_index <- which(context$design$forecast_map$origin_index ==
+      snapshots$origin_index[[origin_pos]])[[1L]]
+    tt <- context$design$forecast_map$full_time_index[[row_index]]
+    lag <- context$fixture$y[
+      origin_full - (seq_len(context$design$response_lags) - 1L)]
+    raw <- app_joint_qmix_pure_feature_matrix(
+      tt, matrix(rep(lag, 3L), nrow = 3L, byrow = TRUE), context$design)
+    expected_raw <- app_joint_recursive_feature_from_history(
+      tt, context$fixture$y[seq_len(origin_full)], context$design)
+    stopifnot(max(abs(raw[1L, ] - expected_raw)) < 1e-12)
+    states <- lapply(snapshots$states[[origin_pos]], function(x) {
+      matrix(rep(x, 3L), nrow = length(x), ncol = 3L)
+    })
+    vectorized <- app_joint_qmix_state_step(
+      states, raw, context$design, snapshots$reservoir_meta)
+    scalar <- t(vapply(seq_len(3L), function(i) {
+      one <- lapply(snapshots$states[[origin_pos]], as.numeric)
+      app_joint_recursive_readout_row(
+        raw[i, ], one, context$design, snapshots$reservoir_meta)$z
+    }, numeric(ncol(context$design$Z))))
+    stopifnot(max(abs(vectorized$z - scalar)) < 1e-12)
+  }
 }
 
 cat("test_joint_qdesn_recursive_predictive_mixture: PASS\n")

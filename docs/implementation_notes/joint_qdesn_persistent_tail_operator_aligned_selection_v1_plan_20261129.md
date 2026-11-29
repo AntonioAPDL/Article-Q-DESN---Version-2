@@ -66,6 +66,11 @@ obtain teacher-forced history at each absolute internal origin. This prevents
 the forecast operator from interpreting local selector positions as absolute
 simulation times while preserving the same fitted DESN and protected boundary.
 
+Deterministic prior finalization retains each arm's fit-eligibility result and
+matched favorable-replicate count in the aggregate evidence table. These are
+provenance for the frozen family-specific decision, not additional selection
+criteria.
+
 ## Scientific contract
 
 - Selection uses 1,000 fitting observations and 300 internal calibration

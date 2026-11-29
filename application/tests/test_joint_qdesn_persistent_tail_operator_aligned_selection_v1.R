@@ -140,5 +140,13 @@ local({
       app_as_bool_vec(x$particle_stability_pass) && x$contract_crossing_pairs == 0L,
       "real predictive-mixture sentinel")
   }
+  prior_aggregate <- file.path(app_joint_ptoa_default_root(),
+    "prior_operator_aggregate.csv")
+  if (file.exists(prior_aggregate)) {
+    aggregate <- app_read_csv(prior_aggregate)
+    check(all(c("fit_eligible", "favorable_vs_current") %in% names(aggregate)) &&
+      all(is.finite(aggregate$favorable_vs_current)),
+      "prior aggregate retains selection-gate evidence")
+  }
   cat(sprintf("JOINT_PTOA_SELECTION_FINAL_TEST_PASS checks=%d production_runs=0\n", checks))
 })

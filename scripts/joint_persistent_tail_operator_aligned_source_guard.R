@@ -9,7 +9,7 @@ app_joint_ptoa_source_constants <- function() list(
   prior_manifest_sha256 = "05baad446c67d35b3518f16c3666d326381fe4ca3e0c8b1d292a10c119370100",
   extension_manifest = paste0("docs/reproducibility/",
     "joint_qdesn_persistent_tail_operator_aligned_selection_v1_sources_20261129.csv"),
-  extension_manifest_sha256 = "1277644b31e96cb902419ea4a730d5c391e81ecabc6b9d119cda130aff5e345c",
+  extension_manifest_sha256 = "758b5956d27dade815c75d522a64de23457cdd0ef70e34fd9d79e89eb393d41a",
   expected_paths = 9L,
   scopes = c("application/R", "application/config", "application/scripts",
     "application/cpp", "validation"))

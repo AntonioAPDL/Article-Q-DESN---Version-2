@@ -567,7 +567,9 @@ app_joint_ptoa_finalize_prior <- function(root) {
   contract <- app_joint_ptoa_read_contract(file.path(root, "frozen_contract.csv"))
   scores <- app_joint_ptoa_collect(root, "prior_score")
   aggregate <- app_joint_ptoa_aggregate(scores, c("likelihood_family", "arm_id"))
-  decisions <- app_bind_rows_fill(lapply(contract$families, function(family) {
+  decision_rows <- vector("list", length(contract$families))
+  for (family_index in seq_along(contract$families)) {
+    family <- contract$families[[family_index]]
     x <- aggregate[aggregate$likelihood_family == family, , drop = FALSE]
     raw <- scores[scores$likelihood_family == family, , drop = FALSE]
     current <- if (family == "AL") contract$current_al_arm else contract$current_exal_arm
@@ -586,11 +588,12 @@ app_joint_ptoa_finalize_prior <- function(root) {
     promote <- challenger$arm_id != current && challenger$score_mean <
       reference$score_mean - contract$minimum_improvement &&
       challenger$favorable_vs_current >= contract$minimum_favorable
-    data.frame(likelihood_family = family,
+    decision_rows[[family_index]] <- data.frame(likelihood_family = family,
       selected_arm_id = if (promote) challenger$arm_id else current,
       current_arm_id = current, selected_changed = if (promote) TRUE else FALSE,
       selection_uses_article_fixture = FALSE, stringsAsFactors = FALSE)
-  }))
+  }
+  decisions <- app_bind_rows_fill(decision_rows)
   files <- c(scores = app_write_csv(scores, file.path(root, "prior_operator_scores.csv")),
     aggregate = app_write_csv(aggregate, file.path(root, "prior_operator_aggregate.csv")),
     decision = app_write_csv(decisions, file.path(root, "prior_operator_decision.csv")))

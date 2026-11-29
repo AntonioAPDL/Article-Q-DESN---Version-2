@@ -44,6 +44,10 @@ app_joint_ptoa_read_contract <- function(path = app_joint_ptoa_contract_path()) 
     selection_inner_paths = as.integer(value("selection_inner_paths")),
     selection_report_uniforms = as.integer(value("selection_report_uniform_count")),
     particle_tolerance = as.numeric(value("selection_particle_stability_relative_tolerance")),
+    oracle_paths_per_shard = as.integer(value("selection_oracle_paths_per_shard")),
+    oracle_max_shards = as.integer(value("selection_oracle_max_shards")),
+    oracle_split_tolerance = as.numeric(value("selection_oracle_split_tolerance")),
+    oracle_analytic_tolerance = as.numeric(value("selection_oracle_analytic_tolerance")),
     minimum_favorable = as.integer(value("minimum_favorable_replicates")),
     minimum_improvement = as.numeric(value("minimum_mean_improvement")),
     fit_relative_margin = as.numeric(value("fit_relative_degradation_margin")),
@@ -80,6 +84,9 @@ app_joint_ptoa_read_contract <- function(path = app_joint_ptoa_contract_path()) 
     identical(out$families, c("AL", "exAL")) && out$origins == 10L &&
     out$horizons == 30L && out$internal_rows == 300L &&
     out$selection_inner_paths >= 1024L && out$selection_inner_paths %% 2L == 0L &&
+    out$oracle_paths_per_shard == 4096L && out$oracle_max_shards == 16L &&
+    out$oracle_max_shards %% 2L == 0L && out$oracle_split_tolerance == 0.003 &&
+    out$oracle_analytic_tolerance == 0.01 &&
     out$minimum_favorable == 3L && out$minimum_improvement == 0 &&
     out$final_fit_rows == 1300L && out$final_score_rows == 990L &&
     length(out$final_models) == 4L && out$chains == 3L &&
@@ -353,6 +360,10 @@ app_joint_ptoa_build_architecture_context <- function(root, row) {
   }
   oracle_contract <- app_joint_pht8_read_contract(file.path(
     app_joint_ptoa_source_root(root, "v8"), "frozen_contract.csv"))
+  oracle_contract$oracle_paths_per_shard <- contract$oracle_paths_per_shard
+  oracle_contract$oracle_max_shards <- contract$oracle_max_shards
+  oracle_contract$oracle_split_tolerance <- contract$oracle_split_tolerance
+  oracle_contract$oracle_analytic_tolerance <- contract$oracle_analytic_tolerance
   context <- list(design = design, fixture = oracle_fixture, candidate = candidate)
   oracle <- app_joint_pht8_build_oracle(context, oracle_contract,
     204611290L + as.integer(row$replicate_id[[1L]]) * 10000L)

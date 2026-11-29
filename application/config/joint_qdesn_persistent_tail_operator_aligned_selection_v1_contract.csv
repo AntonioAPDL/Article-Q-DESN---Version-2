@@ -31,6 +31,10 @@ tail_slope_cap_multiplier,10
 selection_inner_paths,2048
 selection_report_uniform_count,64
 selection_particle_stability_relative_tolerance,0.003
+selection_oracle_paths_per_shard,4096
+selection_oracle_max_shards,16
+selection_oracle_split_tolerance,0.003
+selection_oracle_analytic_tolerance,0.01
 minimum_favorable_replicates,3
 minimum_mean_improvement,0
 fit_relative_degradation_margin,0.15

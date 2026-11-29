@@ -18,6 +18,11 @@ local({
 
   contract <- app_joint_ptoa_read_contract()
   check(contract$selection_inner_paths == 2048L, "selection particle count")
+  check(contract$oracle_paths_per_shard == 4096L &&
+    contract$oracle_max_shards == 16L &&
+    contract$oracle_split_tolerance == 0.003 &&
+    contract$oracle_analytic_tolerance == 0.01,
+    "selection oracle precision policy")
   check(contract$posterior_draws == 126L && contract$inner_paths == 16L &&
     contract$posterior_particles == 2016L, "final posterior particle factorization")
   check(contract$exal_method == "M0_v_collapsed_support_logit" &&

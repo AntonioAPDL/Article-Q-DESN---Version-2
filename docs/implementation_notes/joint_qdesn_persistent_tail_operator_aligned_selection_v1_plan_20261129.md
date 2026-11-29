@@ -48,6 +48,17 @@ selection. A focused regression checks this geometry for all five fixtures.
 The original failed markers and logs are retained as superseded execution
 receipts and are not treated as scientific failures.
 
+The first corrected pass then showed that one of five valid fixtures narrowly
+missed the split-half Monte Carlo diagnostic after the inherited V8 maximum of
+eight 4,096-path shards (`0.00309684` versus tolerance `0.003`). No scientific
+score had yet been produced. The lane therefore freezes an explicit adaptive
+oracle policy of 4,096 paths per shard, the unchanged `0.003` split-half and
+`0.01` horizon-one tolerances, and at most 16 paired shards. This increases
+oracle precision without changing the DGP, candidate, seed sequence, score,
+or acceptance tolerance. All five contexts are regenerated under this single
+amended contract; passing early remains permitted, while a context that still
+fails at 65,536 paths stops the lane.
+
 ## Scientific contract
 
 - Selection uses 1,000 fitting observations and 300 internal calibration

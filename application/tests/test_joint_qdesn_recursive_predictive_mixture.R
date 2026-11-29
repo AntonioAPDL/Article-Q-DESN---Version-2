@@ -57,9 +57,13 @@ if (nzchar(source_root) && dir.exists(source_root)) {
     context$design, context$fixture, context$candidate)
   origin_full <- snapshots$origin_full_time_index[[1L]]
   tt <- context$design$forecast_map$full_time_index[[1L]]
-  lag <- context$fixture$y[origin_full - seq_len(context$design$response_lags)]
+  lag <- context$fixture$y[
+    origin_full - (seq_len(context$design$response_lags) - 1L)]
   raw <- app_joint_qmix_pure_feature_matrix(
     tt, matrix(rep(lag, 3L), nrow = 3L, byrow = TRUE), context$design)
+  expected_raw <- app_joint_recursive_feature_from_history(
+    tt, context$fixture$y[seq_len(origin_full)], context$design)
+  stopifnot(max(abs(raw[1L, ] - expected_raw)) < 1e-12)
   states <- lapply(snapshots$states[[1L]], function(x) {
     matrix(rep(x, 3L), nrow = length(x), ncol = 3L)
   })

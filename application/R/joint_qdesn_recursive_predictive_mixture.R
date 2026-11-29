@@ -336,7 +336,8 @@ app_joint_qmix_particle_forecast <- function(
     states <- lapply(snapshots$states[[origin_pos]], function(x) {
       matrix(rep(as.numeric(x), M), nrow = length(x), ncol = M)
     })
-    initial_lags <- fixture$y[origin_full - seq_len(design$response_lags)]
+    initial_lags <- fixture$y[
+      origin_full - (seq_len(design$response_lags) - 1L)]
     lag_buffer <- matrix(rep(initial_lags, M), nrow = M, byrow = TRUE)
     for (row_index in map_rows) {
       tt <- design$forecast_map$full_time_index[[row_index]]

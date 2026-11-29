@@ -59,6 +59,13 @@ or acceptance tolerance. All five contexts are regenerated under this single
 amended contract; passing early remains permitted, while a context that still
 fails at 65,536 paths stops the lane.
 
+The context artifact also stores the local selector and absolute-time forecast
+fixture under distinct names. Architecture fitting and fit diagnostics use the
+1,800-row selector only. Recursive scoring uses the reconstructed fixture to
+obtain teacher-forced history at each absolute internal origin. This prevents
+the forecast operator from interpreting local selector positions as absolute
+simulation times while preserving the same fitted DESN and protected boundary.
+
 ## Scientific contract
 
 - Selection uses 1,000 fitting observations and 300 internal calibration

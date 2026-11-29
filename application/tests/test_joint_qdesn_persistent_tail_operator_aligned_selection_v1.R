@@ -95,6 +95,10 @@ local({
     "final score uses deployable operator and product coupling")
   check(!grepl("sources/v7", selection_body, fixed = TRUE),
     "protected fixture is excluded from selection workers")
+  check(grepl("selector_fixture <- context$selector_fixture", selection_body,
+      fixed = TRUE) && grepl("fixture = forecast_fixture", selection_body,
+      fixed = TRUE),
+    "architecture scoring separates fit and forecast fixture roles")
   check(grepl("final_refit_authorized", paste(deparse(
     body(app_joint_ptoa_prepare_final)), collapse = "\n"), fixed = TRUE),
     "protected refit fails closed on selection authorization")

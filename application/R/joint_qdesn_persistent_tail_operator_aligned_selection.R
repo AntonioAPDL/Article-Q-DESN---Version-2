@@ -367,7 +367,8 @@ app_joint_ptoa_build_architecture_context <- function(root, row) {
   context <- list(design = design, fixture = oracle_fixture, candidate = candidate)
   oracle <- app_joint_pht8_build_oracle(context, oracle_contract,
     204611290L + as.integer(row$replicate_id[[1L]]) * 10000L)
-  list(fixture = fixture, oracle = oracle, forecast_map = design$forecast_map,
+  list(selector_fixture = fixture, forecast_fixture = oracle_fixture,
+    oracle = oracle, forecast_map = design$forecast_map,
     replicate_id = row$replicate_id[[1L]], dgp_seed = row$dgp_seed[[1L]])
 }
 
@@ -432,11 +433,14 @@ app_joint_ptoa_run_score <- function(root, stage, worker_id) {
       worker <- app_joint_ptoa_source_worker_dir(root, "v6", "seven", row$source_worker_id[[1L]])
       if (any(!app_joint_shared_verify_manifest(worker,
           file.path(worker, "artifact_manifest.csv"))$verified)) stop("V6 worker verification failed.")
-      fixture <- context$fixture; base <- app_joint_sw_read_contract(file.path(source, "frozen_contract.csv"))
-      design <- app_joint_pure_build_design(fixture, row, base, selector = TRUE)
+      selector_fixture <- context$selector_fixture
+      forecast_fixture <- context$forecast_fixture
+      base <- app_joint_sw_read_contract(file.path(source, "frozen_contract.csv"))
+      design <- app_joint_pure_build_design(selector_fixture, row, base, selector = TRUE)
       design$forecast_map <- context$forecast_map
       fit <- app_joint_ptoa_stack_independent(readRDS(file.path(worker, "fit_initializer.rds")), contract$tau)
-      candidate <- row; context <- list(design = design, fixture = fixture, oracle = context$oracle)
+      candidate <- row; context <- list(design = design,
+        fixture = forecast_fixture, oracle = context$oracle)
       seed <- 204700000L + as.integer(row$replicate_id[[1L]]) * 1009L
     } else {
       worker <- app_joint_ptoa_source_worker_dir(root, "v8", "qualification", row$source_worker_id[[1L]])

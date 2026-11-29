@@ -10,7 +10,7 @@ app_joint_qmixpc_source_constants <- function() list(
   prior_manifest_sha256 = "2b634f15e9618dc2ecfde45c5f09b8f7fe18f6a07b6a488b8eefd8adc37a49f3",
   extension_manifest = paste0("docs/reproducibility/",
     "joint_qdesn_recursive_predictive_mixture_protected_v1_sources_20261129.csv"),
-  extension_manifest_sha256 = "5ced43aef3803c734d6db2bf8d92a0cfc0a905923f202328cf72f72389a638ff",
+  extension_manifest_sha256 = "05baad446c67d35b3518f16c3666d326381fe4ca3e0c8b1d292a10c119370100",
   expected_paths = 8L,
   scopes = c("application/R", "application/config", "application/scripts",
     "application/cpp", "validation"))

@@ -27,6 +27,7 @@ stopifnot(
   grepl("contract$exal_method", body_mcmc, fixed = TRUE),
   grepl("app_joint_qmix_particle_forecast", body_score, fixed = TRUE),
   grepl("app_joint_recursive_mean_design", body_score, fixed = TRUE),
+  grepl("app_joint_qmixpc_functional_diagnostics", body_score, fixed = TRUE),
   grepl("particle_index", body_score, fixed = TRUE),
   grepl("uniforms", body_score, fixed = TRUE)
 )
@@ -35,4 +36,10 @@ for (path in c(
   "application/scripts/run_joint_qdesn_recursive_predictive_mixture_protected_v1_worker.R",
   "application/scripts/check_joint_qdesn_recursive_predictive_mixture_protected_v1.R",
   "application/scripts/finalize_joint_qdesn_recursive_predictive_mixture_protected_v1.R")) parse(file = path)
+set.seed(20261129)
+posterior_q <- array(rnorm(12L * 2L * 60L), dim = c(12L, 2L, 60L))
+functional <- app_joint_qmixpc_functional_diagnostics(
+  posterior_q, rep(1:3, each = 20L), c(.25, .75), "test_policy")
+stopifnot(nrow(functional) == 18L, all(functional$policy == "test_policy"),
+  all(is.finite(functional$rank_rhat)), all(is.finite(functional$folded_rhat)))
 cat("test_joint_qdesn_recursive_predictive_mixture_protected_v1: PASS\n")

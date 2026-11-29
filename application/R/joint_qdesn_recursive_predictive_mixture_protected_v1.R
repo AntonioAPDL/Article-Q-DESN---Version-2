@@ -197,6 +197,32 @@ app_joint_qmixpc_long_paths <- function(q, context, policy) {
     stringsAsFactors = FALSE)))
 }
 
+app_joint_qmixpc_functional_diagnostics <- function(posterior_q, chain_id, tau, policy) {
+  if (length(dim(posterior_q)) != 3L || dim(posterior_q)[[3L]] != length(chain_id) ||
+      dim(posterior_q)[[2L]] != length(tau)) {
+    stop("Posterior quantile functionals do not align.", call. = FALSE)
+  }
+  chains <- sort(unique(chain_id))
+  if (length(chains) < 2L || length(unique(table(chain_id))) != 1L) {
+    stop("Posterior functional chains are incomplete or unbalanced.", call. = FALSE)
+  }
+  probes <- unique(round(seq(1, dim(posterior_q)[[1L]],
+    length.out = min(9L, dim(posterior_q)[[1L]]))))
+  rows <- lapply(seq_along(tau), function(k) lapply(probes, function(t) {
+    values <- posterior_q[t, k, ]
+    matrix_by_chain <- do.call(cbind, lapply(chains, function(chain)
+      values[chain_id == chain]))
+    split <- app_joint_exqdesn_split_chains(matrix_by_chain)
+    data.frame(policy = policy, forecast_row = t, tau = tau[[k]],
+      rank_rhat = app_joint_exqdesn_classic_rhat(
+        app_joint_exqdesn_rank_normalize(split)),
+      folded_rhat = app_joint_exqdesn_classic_rhat(
+        app_joint_exqdesn_rank_normalize(abs(split - stats::median(split)))),
+      stringsAsFactors = FALSE)
+  }))
+  app_bind_rows_fill(unlist(rows, recursive = FALSE))
+}
+
 app_joint_qmixpc_run_score <- function(root, worker_id) {
   plan <- app_read_csv(file.path(root, "mcmc_score_plan.csv")); row <- plan[plan$worker_id == as.integer(worker_id), , drop = FALSE]
   if (nrow(row) != 1L) stop("Protected score worker is not unique.", call. = FALSE)
@@ -236,6 +262,14 @@ app_joint_qmixpc_run_score <- function(root, worker_id) {
   current_draws <- app_joint_recursive_score_draws(mean_state$mean_design, beta, alpha,
     context$oracle, contract$tau, contract$weights, 100L, outer_chain, outer_source)
   current_draws$policy <- "current_mean_state"
+  current_posterior <- array(NA_real_, dim = c(contract$score_rows,
+    length(contract$tau), nrow(beta)))
+  p <- ncol(mean_state$mean_design)
+  for (k in seq_along(contract$tau)) {
+    cols <- ((k - 1L) * p + 1L):(k * p)
+    current_posterior[, k, ] <- t(beta[, cols, drop = FALSE] %*%
+      t(mean_state$mean_design) + alpha[, k])
+  }
   report_uniforms <- (seq_len(contract$report_uniform_count) - .5) / contract$report_uniform_count
   candidate <- app_joint_qmix_particle_forecast(context$design, context$fixture, context$candidate,
     beta, alpha, uniforms, contract$inner_paths, contract$tail_rule, report_uniforms,
@@ -244,6 +278,11 @@ app_joint_qmixpc_run_score <- function(root, worker_id) {
     context$oracle, contract$tau, contract$weights)
   candidate_draws$chain_id <- outer_chain; candidate_draws$source_draw_index <- outer_source
   candidate_draws$policy <- "posterior_predictive_mixture"
+  functionals <- rbind(
+    app_joint_qmixpc_functional_diagnostics(current_posterior, outer_chain,
+      contract$tau, "current_mean_state"),
+    app_joint_qmixpc_functional_diagnostics(candidate$posterior_q, outer_chain,
+      contract$tau, "posterior_predictive_mixture"))
   current_metric <- app_joint_qmix_action_metrics(current_q, context$oracle, contract$tau, contract$weights)
   candidate_metric <- app_joint_qmix_action_metrics(candidate$canonical_q, context$oracle, contract$tau, contract$weights)
   summaries <- rbind(app_joint_qmixpc_score_summary(current_draws, "current_mean_state"),
@@ -260,6 +299,10 @@ app_joint_qmixpc_run_score <- function(root, worker_id) {
     app_joint_exqdesn_modern_diagnostics(do.call(cbind, split(candidate_draws$origin_marginal_dgp_integrated_acrps,
       candidate_draws$chain_id)))$rank_rhat)
   summary$score_rank_rhat <- unname(policy_rhat[summary$policy])
+  summary$quantile_functional_max_rhat <- vapply(summary$policy, function(policy) {
+    x <- functionals[functionals$policy == policy, , drop = FALSE]
+    max(x$rank_rhat, x$folded_rhat)
+  }, numeric(1L))
   fit_raw <- app_joint_qdesn_predict_fit(list(beta_mean = colMeans(beta), alpha_mean = colMeans(alpha)),
     context$design$Z[context$design$train_local, , drop = FALSE], contract$tau)
   fit_contract <- app_joint_qdesn_apply_monotone_contract(fit_raw, contract$tau)
@@ -271,6 +314,7 @@ app_joint_qmixpc_run_score <- function(root, worker_id) {
   summary$state_half_rms <- mean_state$diagnostics$standardized_rms_half_difference
   summary$tail_cap_count <- c(NA_integer_, candidate$diagnostics$tail_cap_count)
   summary$state_saturation_fraction <- c(NA_real_, candidate$diagnostics$state_saturation_fraction)
+  summary$score_git_head <- app_joint_shared_git_state()$head[[1L]]
   draws <- app_bind_rows_fill(list(current_draws, candidate_draws))
   draws$worker_id <- worker_id; draws$context_id <- row$context_id
   draws$likelihood_family <- row$likelihood_family; draws$arm_id <- row$arm_id
@@ -282,7 +326,9 @@ app_joint_qmixpc_run_score <- function(root, worker_id) {
   files <- c(summary = app_write_csv(summary, file.path(tmp, "summary.csv")),
     draws = write_gzip(draws, file.path(tmp, "score_draws.csv.gz")),
     paths = write_gzip(paths, file.path(tmp, "canonical_paths.csv.gz")),
-    diagnostics = app_write_csv(candidate$diagnostics, file.path(tmp, "operator_diagnostics.csv")))
+    diagnostics = app_write_csv(candidate$diagnostics, file.path(tmp, "operator_diagnostics.csv")),
+    functionals = app_write_csv(functionals,
+      file.path(tmp, "quantile_functional_diagnostics.csv")))
   app_joint_pht8_seal_worker(tmp, out, files)
 }
 
@@ -292,7 +338,8 @@ app_joint_qmixpc_finalize <- function(root) {
   wide <- reshape(scores[, c("context_id", "likelihood_family", "arm_id", "policy",
     "origin_marginal_dgp_integrated_acrps", "posterior_score_interval_width",
     "origin_marginal_oracle_quantile_mae", "origin_marginal_oracle_quantile_rmse",
-    "contract_crossing_pairs", "fit_mae", "fit_rmse", "score_rank_rhat")],
+    "contract_crossing_pairs", "fit_mae", "fit_rmse", "score_rank_rhat",
+    "quantile_functional_max_rhat", "score_git_head")],
     idvar = c("context_id", "likelihood_family", "arm_id"), timevar = "policy", direction = "wide")
   current <- "origin_marginal_dgp_integrated_acrps.current_mean_state"
   candidate <- "origin_marginal_dgp_integrated_acrps.posterior_predictive_mixture"
@@ -305,7 +352,8 @@ app_joint_qmixpc_finalize <- function(root) {
     favorable <- sum(x$favors_predictive_mixture)
     crossings <- sum(x$contract_crossing_pairs.current_mean_state,
       x$contract_crossing_pairs.posterior_predictive_mixture)
-    candidate_rhat <- x$score_rank_rhat.posterior_predictive_mixture
+    candidate_rhat <- pmax(x$score_rank_rhat.posterior_predictive_mixture,
+      x$quantile_functional_max_rhat.posterior_predictive_mixture)
     functional_review <- any(!is.finite(candidate_rhat) |
       candidate_rhat > contract$functional_rhat_review)
     promote <- mean_candidate < mean_current - contract$minimum_mean_improvement &&

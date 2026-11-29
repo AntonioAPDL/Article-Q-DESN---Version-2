@@ -19,6 +19,14 @@ write_gzip_csv <- function(x, path) {
 }
 long_action <- function(q, context, policy, tail_rule, posterior_mode) {
   fmap <- context$design$forecast_map
+  q <- as.matrix(q)
+  observed <- as.numeric(context$fixture$y[fmap$full_time_index])
+  truth <- as.matrix(context$oracle$true_q)
+  if (!identical(dim(q), c(nrow(fmap), length(contract$tau))) ||
+      !identical(dim(truth), dim(q)) || length(observed) != nrow(q) ||
+      any(!is.finite(c(q, truth, observed)))) {
+    stop("Long-form forecast action does not align with frozen evidence.", call. = FALSE)
+  }
   do.call(rbind, lapply(seq_along(contract$tau), function(k) data.frame(
     worker_id = worker_id, context_id = row$context_id,
     replicate_id = row$context_id - 4L,
@@ -26,8 +34,8 @@ long_action <- function(q, context, policy, tail_rule, posterior_mode) {
     policy = policy, tail_rule = tail_rule, posterior_mode = posterior_mode,
     origin_index = fmap$origin_index, horizon = fmap$horizon,
     full_time_index = fmap$full_time_index, tau = contract$tau[[k]],
-    qhat = q[, k], qtrue = context$oracle$true_q[, k],
-    observed_y = context$oracle$realized_y, stringsAsFactors = FALSE)))
+    qhat = q[, k], qtrue = truth[, k], observed_y = observed,
+    stringsAsFactors = FALSE)))
 }
 metric_row <- function(q, context, policy, tail_rule, posterior_mode) {
   base <- app_joint_qmix_action_metrics(q, context$oracle, contract$tau, contract$weights)

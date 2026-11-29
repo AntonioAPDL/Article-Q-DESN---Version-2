@@ -262,6 +262,24 @@ app_joint_qmix_teacher_forced_audit <- function(
     audit_design, fixture, selected, tolerance = tolerance)
 }
 
+app_joint_qmix_align_oracle <- function(oracle, fixture, forecast_map) {
+  if (!is.list(oracle) || !identical(oracle$forecast_map, forecast_map) ||
+      nrow(oracle$true_q) != nrow(forecast_map)) {
+    stop("DGP oracle does not align with the forecast map.", call. = FALSE)
+  }
+  realized <- as.numeric(fixture$y[forecast_map$full_time_index])
+  if (length(realized) != nrow(forecast_map) || any(!is.finite(realized))) {
+    stop("Frozen realized responses do not align with the forecast map.", call. = FALSE)
+  }
+  if (length(oracle$observed_y) &&
+      (length(oracle$observed_y) != length(realized) ||
+        max(abs(as.numeric(oracle$observed_y) - realized)) > 1e-12)) {
+    stop("Stored and fixture-derived realized responses differ.", call. = FALSE)
+  }
+  oracle$observed_y <- realized
+  oracle
+}
+
 app_joint_qmix_predict_rows <- function(z, beta, alpha, tau) {
   z <- as.matrix(z); beta <- as.matrix(beta); alpha <- as.matrix(alpha)
   M <- nrow(z); p <- ncol(z); K <- length(tau)

@@ -46,6 +46,9 @@ stopifnot(
 source_root <- Sys.getenv("JOINT_QMIX_SOURCE_ROOT", unset = "")
 if (nzchar(source_root) && dir.exists(source_root)) {
   context <- readRDS(app_joint_pht8_context_path(source_root, 5L))
+  aligned_oracle <- app_joint_qmix_align_oracle(
+    context$oracle, context$fixture, context$design$forecast_map)
+  stopifnot(length(aligned_oracle$observed_y) == nrow(context$design$forecast_map))
   teacher <- app_joint_qmix_teacher_forced_audit(
     context$design, context$fixture, context$candidate,
     score_local = context$design$calibration_local)

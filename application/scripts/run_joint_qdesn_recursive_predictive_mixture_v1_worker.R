@@ -60,6 +60,8 @@ horizon_rows <- function(q, context, policy, tail_rule, posterior_mode) {
 
 source_root <- row$source_root[[1L]]
 context <- readRDS(app_joint_pht8_context_path(source_root, row$context_id[[1L]]))
+context$oracle <- app_joint_qmix_align_oracle(
+  context$oracle, context$fixture, context$design$forecast_map)
 ids <- as.integer(strsplit(row$chain_worker_ids[[1L]], ";", fixed = TRUE)[[1L]])
 frames <- lapply(ids, function(id) app_read_csv(file.path(
   app_joint_pht8_worker_dir(source_root, "mcmc", id), "posterior_draws.csv.gz")))

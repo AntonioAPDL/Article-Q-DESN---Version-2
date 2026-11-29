@@ -21,7 +21,15 @@ local({
     "joint_qdesn_recursive_predictive_mixture_v1_sources_20261128.csv")
   qmixpc_manifest <- file.path(root, "docs/reproducibility",
     "joint_qdesn_recursive_predictive_mixture_protected_v1_sources_20261129.csv")
-  if (file.exists(qmixpc_manifest)) {
+  ptoa_manifest <- file.path(root, "docs/reproducibility",
+    "joint_qdesn_persistent_tail_operator_aligned_selection_v1_sources_20261129.csv")
+  if (file.exists(ptoa_manifest)) {
+    source(file.path(root,
+      "scripts/joint_persistent_tail_operator_aligned_source_guard.R"),
+      local = TRUE)
+    checks <- app_check_joint_ptoa_sources(root)
+    stopifnot(length(attr(checks, "extension_authorized_paths")) == 9L)
+  } else if (file.exists(qmixpc_manifest)) {
     source(file.path(root,
       "scripts/joint_recursive_predictive_mixture_protected_source_guard.R"),
       local = TRUE)

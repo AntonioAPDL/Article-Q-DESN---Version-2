@@ -94,6 +94,35 @@ local({
     body(app_joint_ptoa_prepare_final)), collapse = "\n"), fixed = TRUE),
     "protected refit fails closed on selection authorization")
 
+  runtime <- app_joint_ptoa_default_root()
+  context_plan <- file.path(runtime, "architecture_context_plan.csv")
+  architecture_plan <- file.path(runtime, "architecture_score_plan.csv")
+  if (file.exists(context_plan) && file.exists(architecture_plan)) {
+    contexts <- app_read_csv(context_plan)
+    candidates <- app_read_csv(architecture_plan)
+    source <- app_joint_ptoa_source_root(runtime, "v6")
+    base <- app_joint_sw_read_contract(file.path(source, "frozen_contract.csv"))
+    frozen <- app_joint_ptoa_read_contract(file.path(runtime, "frozen_contract.csv"))
+    geometry <- lapply(seq_len(nrow(contexts)), function(index) {
+      row <- contexts[index, , drop = FALSE]
+      fixture <- readRDS(file.path(source, "fixtures", row$fixture_basename[[1L]]))
+      candidate <- candidates[candidates$replicate_id == row$replicate_id[[1L]] &
+        candidates$candidate_id == frozen$current_architecture, , drop = FALSE][1L, , drop = FALSE]
+      design <- app_joint_pure_build_design(fixture, candidate, base, selector = TRUE)
+      map <- app_joint_pht8_internal_forecast_map(design)
+      oracle_fixture <- app_joint_ptoa_internal_oracle_fixture(fixture,
+        row$dgp_seed[[1L]])
+      c(rows = nrow(map), max_map = max(map$full_time_index),
+        oracle_rows = length(oracle_fixture$y),
+        selector_end = max(fixture$detailed_split$full_time_index))
+    })
+    geometry <- do.call(rbind, geometry)
+    check(nrow(geometry) == 5L && all(geometry[, "rows"] == 300L) &&
+      all(geometry[, "max_map"] <= geometry[, "oracle_rows"]) &&
+      all(geometry[, "max_map"] <= geometry[, "selector_end"]),
+      "all architecture oracles use the frozen internal window")
+  }
+
   sentinel <- file.path(app_joint_ptoa_default_root(), "prior_score_workers",
     "worker_00001", "summary.csv")
   if (file.exists(sentinel)) {

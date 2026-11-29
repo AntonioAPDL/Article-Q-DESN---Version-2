@@ -27,6 +27,27 @@ actions are rescored under the final recursive operator. This isolates the
 selection-policy correction and avoids repeating 8,192 architectures or 315
 prior-screen cells.
 
+## Prelaunch indexing correction
+
+The first architecture-context launch stopped before producing any scientific
+score because a V6 selector fixture was incorrectly supplied to the recursive
+DGP oracle as if its local vector were indexed on the absolute simulation
+timeline. The selector contains 1,800 observations from absolute times
+9,201--11,000, whereas the oracle initializes an origin from the absolute time
+stored in the forecast map. This produced a deterministic out-of-bounds error
+in all five context workers.
+
+The corrected context builder reconstructs the full DGP path from each
+selector fixture's own frozen registry row and seed, truncates it at the end of
+the internal selection window, and verifies with zero numerical tolerance that
+the reconstructed observations and true quantile paths reproduce the frozen
+selector at every retained absolute index. The fitted architecture continues
+to use only the selector fixture. The oracle receives only the reconstructed
+path through time 11,000; the fixed final test window remains unavailable to
+selection. A focused regression checks this geometry for all five fixtures.
+The original failed markers and logs are retained as superseded execution
+receipts and are not treated as scientific failures.
+
 ## Scientific contract
 
 - Selection uses 1,000 fitting observations and 300 internal calibration

@@ -305,6 +305,34 @@ app_joint_ptoa_fixed_score <- function(context, fit, candidate, contract, seed) 
     app_joint_ptoa_fit_metrics(design, fit, contract$tau), forecast$diagnostics)
 }
 
+app_joint_ptoa_internal_oracle_fixture <- function(selector_fixture, expected_seed) {
+  registry <- selector_fixture$registry_row
+  if (!is.data.frame(registry) || nrow(registry) != 1L ||
+      !identical(as.integer(registry$seed[[1L]]), as.integer(expected_seed)) ||
+      !identical(as.character(registry$scenario_id[[1L]]),
+        as.character(selector_fixture$scenario_id))) {
+    stop("Architecture selector fixture does not match its frozen DGP identity.",
+      call. = FALSE)
+  }
+  full_fixture <- app_joint_qdesn_fixture_from_registry_row(registry)
+  full_fixture$registry_row <- registry
+  oracle_fixture <- app_joint_pht8_internal_oracle_fixture(full_fixture,
+    selector_fixture)
+  full_index <- as.integer(selector_fixture$detailed_split$full_time_index)
+  if (length(full_index) != length(selector_fixture$y) ||
+      any(!is.finite(full_index)) || anyDuplicated(full_index) ||
+      min(full_index) < 1L || max(full_index) > length(oracle_fixture$y) ||
+      !isTRUE(all.equal(as.numeric(selector_fixture$y),
+        as.numeric(oracle_fixture$y[full_index]), tolerance = 0)) ||
+      !isTRUE(all.equal(as.matrix(selector_fixture$true_q),
+        as.matrix(oracle_fixture$true_q[full_index, , drop = FALSE]),
+        tolerance = 0))) {
+    stop("Reconstructed oracle fixture does not reproduce the frozen selector.",
+      call. = FALSE)
+  }
+  oracle_fixture
+}
+
 app_joint_ptoa_build_architecture_context <- function(root, row) {
   contract <- app_joint_ptoa_read_contract(file.path(root, "frozen_contract.csv"))
   source <- app_joint_ptoa_source_root(root, "v6")
@@ -315,9 +343,17 @@ app_joint_ptoa_build_architecture_context <- function(root, row) {
   base <- app_joint_sw_read_contract(file.path(source, "frozen_contract.csv"))
   design <- app_joint_pure_build_design(fixture, candidate, base, selector = TRUE)
   design$forecast_map <- app_joint_pht8_internal_forecast_map(design)
+  oracle_fixture <- app_joint_ptoa_internal_oracle_fixture(fixture,
+    row$dgp_seed[[1L]])
+  if (max(design$forecast_map$full_time_index) > length(oracle_fixture$y) ||
+      max(design$forecast_map$full_time_index) >
+        max(fixture$detailed_split$full_time_index)) {
+    stop("Architecture oracle map leaves the frozen internal-selection window.",
+      call. = FALSE)
+  }
   oracle_contract <- app_joint_pht8_read_contract(file.path(
     app_joint_ptoa_source_root(root, "v8"), "frozen_contract.csv"))
-  context <- list(design = design, fixture = fixture, candidate = candidate)
+  context <- list(design = design, fixture = oracle_fixture, candidate = candidate)
   oracle <- app_joint_pht8_build_oracle(context, oracle_contract,
     204611290L + as.integer(row$replicate_id[[1L]]) * 10000L)
   list(fixture = fixture, oracle = oracle, forecast_map = design$forecast_map,

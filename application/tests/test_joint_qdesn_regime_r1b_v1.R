@@ -1,0 +1,102 @@
+#!/usr/bin/env Rscript
+
+local({
+  root <- if (dir.exists(file.path(getwd(), "application", "R"))) normalizePath(getwd()) else {
+    arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]
+    normalizePath(file.path(dirname(sub("^--file=", "", arg)), "..", ".."))
+  }
+  old <- getwd(); on.exit(setwd(old), add = TRUE); setwd(root)
+  source("application/scripts/_joint_qdesn_all_scenario_operator_aligned_v1_bootstrap.R")
+  source("application/R/joint_qdesn_regime_r1b_v1.R")
+  checks <- 0L
+  check <- function(value, label) {
+    stopifnot(isTRUE(value)); checks <<- checks + 1L
+  }
+  reject <- function(expr, label) {
+    error <- tryCatch({ force(expr); NULL }, error = identity)
+    stopifnot(inherits(error, "error")); checks <<- checks + 1L
+  }
+
+  control <- app_joint_aoa_r1b_read_contract(root)
+  check(identical(control$scientific_head,
+    "aee8181eab15dcd7c87b8733a5af43550cebeb01") &&
+    identical(control$scenario_id, "regime_shift"), "frozen identity")
+  check(control$r2_candidate_ceiling == 1024L &&
+    abs(control$local_boundary_fraction - 0.25) < 1e-12 &&
+    control$local_expansion_maximum == 1L, "decision ceilings")
+  check(control$maximum_workers == 15L && control$minimum_reserved_cores == 3L &&
+    identical(control$pinned_r_version, "4.6.0"), "capacity contract")
+
+  aggregate <- data.frame(candidate_id = sprintf("c%03d", 1:40), rank = 1:40,
+    fit_capable = TRUE, joint_backend_eligible = TRUE, improves_baseline = TRUE,
+    on_search_boundary = c(rep(TRUE, 7L), rep(FALSE, 33L)),
+    fixture_rank_stable = TRUE, stringsAsFactors = FALSE)
+  coverage <- data.frame(required_stratum = "all", coverage_pass = TRUE,
+    stringsAsFactors = FALSE)
+  decision <- app_joint_aoa_r1b_postscreen_decision(aggregate, coverage, control)
+  check(identical(decision$status, "R2_FRONTIER_AUTHORIZED") &&
+    !decision$local_expansion_required && decision$top_candidate_count == 32L,
+    "interior improving frontier authorizes R2")
+  boundary <- aggregate; boundary$on_search_boundary[8L] <- TRUE
+  decision_boundary <- app_joint_aoa_r1b_postscreen_decision(boundary, coverage, control)
+  check(decision_boundary$local_expansion_required &&
+    identical(decision_boundary$status, "LOCAL_EXPANSION_REQUIRED_NOT_PREPARED"),
+    "one-quarter boundary concentration stops automatically")
+  no_improvement <- aggregate; no_improvement$improves_baseline <- FALSE
+  check(app_joint_aoa_r1b_postscreen_decision(no_improvement, coverage,
+    control)$local_expansion_required, "absence of baseline gain stops automatically")
+
+  small_control <- control; small_control$r2_candidate_ceiling <- 4L
+  registry <- data.frame(candidate_id = c("authority", sprintf("c%03d", 1:6)),
+    source_candidate_role = c("anchor_authoritative_v2", rep("screen", 6L)),
+    architecture_signature = paste0("a", 0:6), stringsAsFactors = FALSE)
+  frontier_aggregate <- data.frame(candidate_id = sprintf("c%03d", 1:6),
+    rank = 1:6, fit_capable = c(TRUE, TRUE, FALSE, TRUE, TRUE, TRUE),
+    joint_backend_eligible = c(TRUE, TRUE, TRUE, FALSE, TRUE, TRUE),
+    stringsAsFactors = FALSE)
+  fixtures <- data.frame(replicate_id = 1:3, dgp_seed = 101:103,
+    fixture_path = paste0("fixture_", 1:3, ".rds"), stringsAsFactors = FALSE)
+  r2 <- app_joint_aoa_r1b_r2_frontier(frontier_aggregate, registry, fixtures,
+    list(calibration_origins = c(1101L, 1201L)), small_control)
+  check(nrow(r2) == 12L && length(unique(r2$candidate_id)) == 4L &&
+    "authority" %in% r2$candidate_id, "R2 is a candidate ceiling with authority retained")
+  check(setequal(unique(r2$candidate_id), c("authority", "c001", "c002", "c005")) &&
+    !any(r2$candidate_id %in% c("c003", "c004")),
+    "R2 never pads with functionally ineligible candidates")
+  check(all(r2$origin_indices == "1101;1201") && !anyDuplicated(r2$r2_worker_id),
+    "R2 worker identities and origins are frozen")
+  bad_registry <- registry; bad_registry$source_candidate_role[[2L]] <-
+    "anchor_authoritative_v2"
+  reject(app_joint_aoa_r1b_r2_frontier(frontier_aggregate, bad_registry, fixtures,
+    list(calibration_origins = 1L), small_control), "ambiguous authority rejected")
+
+  launcher <- readLines("application/scripts/launch_joint_qdesn_regime_r1b_v1.sh",
+    warn = FALSE)
+  launcher_text <- paste(launcher, collapse = "\n")
+  check(grepl("SCIENTIFIC_WORKTREE", launcher_text, fixed = TRUE) &&
+    grepl("CONTROL_ROOT", launcher_text, fixed = TRUE) &&
+    grepl("required_scientific_head", launcher_text, fixed = TRUE),
+    "dual-worktree identities are explicit")
+  check(grepl("taskset -c", launcher_text, fixed = TRUE) &&
+    grepl("OPENBLAS_NUM_THREADS=1", launcher_text, fixed = TRUE) &&
+    grepl("minimum_reserved_physical_cores", launcher_text, fixed = TRUE),
+    "physical-core scheduler and reserve are enforced")
+  check(grepl("app_joint_aoa_worker_reusable", launcher_text, fixed = TRUE) &&
+    !grepl("run_stage r2", launcher_text, fixed = TRUE),
+    "restart safety is present and downstream R2 is never auto-launched")
+
+  production_root <- Sys.getenv("JOINT_AOA_R1B_PRODUCTION_ROOT", unset = "")
+  scientific_root <- Sys.getenv("JOINT_AOA_R1B_SCIENTIFIC_ROOT", unset = "")
+  if (nzchar(production_root) || nzchar(scientific_root)) {
+    check(nzchar(production_root) && nzchar(scientific_root),
+      "production paths are supplied together")
+    observed <- app_joint_aoa_r1b_preflight(production_root, root,
+      normalizePath(scientific_root, mustWork = TRUE),
+      observed_scientific_head = control$scientific_head)
+    check(nrow(observed) == 1L && observed$status == "R1B_PREFLIGHT_PASS" &&
+      observed$workers == 12288L && !observed$protected_rows_opened,
+      "production frozen-input preflight")
+  }
+
+  cat(sprintf("JOINT_AOA_R1B_V1_TEST_PASS checks=%d production_runs=0\n", checks))
+})

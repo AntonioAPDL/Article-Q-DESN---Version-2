@@ -1,0 +1,21 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_regime_r1b_v1,character,Control contract for the frozen regime-shift tranche-B execution.
+identity,scenario_id,regime_shift,character,Only authorized scientific scenario.
+identity,required_scientific_head,aee8181eab15dcd7c87b8733a5af43550cebeb01,character,Exact source commit used by oracle baseline R1A and R1B workers.
+identity,required_scientific_branch,work/joint-qdesn-all-scenario-operator-aligned-base-v1-20261129,character,Dedicated frozen scientific branch.
+identity,required_source_manifest_sha256,8e56f3ccaf13d2f612911edcdff63ecc8e75573e3e6f22c956733ea3c3198cee,character,Exact scientific source manifest at the frozen source commit.
+freeze,r1a_plan_sha256,3d0e7ca1961395a26d2aae49de24bb98fdd49a6db1005e4b947d7d0530131107,character,Frozen tranche-A worker-plan hash.
+freeze,r1b_plan_sha256,691420b205815ab49887f74c487569bc154bc68baedac1d40c438fd6687538c0,character,Frozen tranche-B worker-plan hash.
+freeze,r1a_final_manifest_sha256,ccb5f1068f6440f1c4223d1ae9066ed6005f8fe47eb136eb173e12f6d0fec45f,character,Frozen R1A final-manifest hash.
+freeze,r1a_decision_sha256,2156f8bdd82d0a19bba4e3056cade1ebf5f002dddcd8989b4cb5bd4f5fa72318,character,Frozen R1A decision hash.
+freeze,oracle_final_manifest_sha256,fe52fb3c532c4e2bfdb8f18d5381af914b69ec360ebadcd1d1e16f59ff9079cc,character,Frozen DGP-oracle final-manifest hash.
+freeze,r1a_baseline_manifest_sha256,ddaac3212837905ff2511e1d874bc979653060ea7f51936019e262602dfba435,character,Frozen matched-baseline final-manifest hash.
+freeze,scenario_freeze_manifest_sha256,cc86e9c4d2c3b1a42e8bf42cfd78ee0631012758eb584b91fddd2d08bea86950,character,Frozen scenario-manifest hash.
+decision,r2_candidate_ceiling,1024,integer,Maximum number of candidates entering ten-origin R2.
+decision,local_expansion_boundary_fraction,0.25,numeric,Full-registry top-32 boundary concentration requiring the one permitted local expansion.
+decision,local_expansion_maximum,1,integer,No repeated architecture expansion is allowed.
+runtime,maximum_physical_workers,15,integer,Maximum distinct physical cores for R1B.
+runtime,minimum_reserved_physical_cores,3,integer,Current launch must preserve at least this many reviewed free physical cores.
+runtime,minimum_data_free_gib,80,numeric,Required durable free space.
+runtime,minimum_available_memory_gib,128,numeric,Required available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

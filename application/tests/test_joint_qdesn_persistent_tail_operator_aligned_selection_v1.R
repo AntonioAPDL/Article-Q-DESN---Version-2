@@ -103,6 +103,14 @@ local({
     body(app_joint_ptoa_prepare_final)), collapse = "\n"), fixed = TRUE),
     "protected refit fails closed on selection authorization")
 
+  launcher <- readLines(
+    "application/scripts/launch_joint_qdesn_persistent_tail_operator_aligned_selection_v1_stage.sh",
+    warn = FALSE)
+  check(any(grepl("flock -n", launcher, fixed = TRUE)) &&
+    any(grepl("CPU_LOCK_DIR", launcher, fixed = TRUE)) &&
+    !any(grepl("i %", launcher, fixed = TRUE)),
+    "launcher dynamically claims an available physical CPU")
+
   runtime <- app_joint_ptoa_default_root()
   context_plan <- file.path(runtime, "architecture_context_plan.csv")
   architecture_plan <- file.path(runtime, "architecture_score_plan.csv")

@@ -97,7 +97,8 @@ run_stage() {
     plan <- app_read_csv(file.path(root, spec[["plan"]]))
     ids <- plan[[spec[["id"]]]]
     dirs <- vapply(ids, function(id) app_joint_aoa_worker_dir(root, stage, id), character(1))
-    cat(ids[!file.exists(file.path(dirs, "DONE"))], sep="\n")
+    pending <- ids[!file.exists(file.path(dirs, "DONE"))]
+    if (length(pending)) cat(pending, sep="\n")
   ' "$ROOT" "$stage")
   if (( ${#IDS[@]} == 0 )); then
     return 0

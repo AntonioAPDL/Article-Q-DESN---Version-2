@@ -69,3 +69,13 @@ R1A is an internal architecture screen. It cannot update the article or claim
 a final model winner. The protected Arm-B normalization, nested quantile VB,
 exact-M0 exAL MCMC, unbounded-scale AL MCMC, and final score packet remain
 downstream gates.
+
+## Launch recovery
+
+The first detached production invocation stopped before R1A because a completed
+prerequisite stage emitted one empty pending-worker record. Bash interpreted
+that record as worker zero. No prerequisite output or R1A result was changed.
+The launcher now emits worker IDs only when the pending set is nonempty, and a
+focused regression check protects this zero-work restart boundary. The resumed
+launch reuses the verified oracle and matched-baseline artifacts and starts only
+the still-pending R1A workers.

@@ -81,6 +81,7 @@ local({
   check(any(grepl("r1a_baseline", launcher, fixed = TRUE)) &&
     any(grepl("run_stage r1a", launcher, fixed = TRUE)) &&
     any(grepl("run_stage oracle", launcher, fixed = TRUE)))
+  check(any(grepl("if (length(pending)) cat(pending", launcher, fixed = TRUE)))
   check(!any(grepl("baseline_normalization_plan", launcher, fixed = TRUE)))
   check(any(grepl("taskset -c", launcher, fixed = TRUE)) &&
     any(grepl("OPENBLAS_NUM_THREADS=1", launcher, fixed = TRUE)))

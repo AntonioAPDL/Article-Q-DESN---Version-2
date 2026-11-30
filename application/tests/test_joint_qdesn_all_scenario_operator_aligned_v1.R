@@ -94,9 +94,15 @@ local({
   row$seed_role <- "aoa_unit_sentinel"
   fixture <- app_joint_qdesn_fixture_from_registry_row(row)
   fixture$registry_row <- row
-  selector <- app_joint_pure_selector_fixture(fixture, base)
+  selector <- app_joint_aoa_selector_fixture(fixture, base)
+  keep <- fixture$detailed_split$role %in% c("desn_washout", "fit")
   check(selector$protected_rows_persisted == 0L && nrow(selector$detailed_split) == 1800L,
     "selection fixture excludes final evaluation")
+  check(identical(selector$mu, fixture$mu[keep]) &&
+    identical(selector$sigma, fixture$sigma[keep]) &&
+    length(selector$mu) == nrow(selector$detailed_split) &&
+    all(is.finite(selector$mu)) && all(is.finite(selector$sigma)) &&
+    all(selector$sigma > 0), "selector DGP score fields align without protected rows")
   smoke <- app_joint_aoa_operator_smoke(selector, contract)
   check(smoke$summary$operator_values_finite && smoke$summary$operator_cdf_in_unit_interval &&
     smoke$summary$contract_crossing_pairs == 0L, "predictive-mixture operator smoke")

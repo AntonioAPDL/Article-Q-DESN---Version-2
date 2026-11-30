@@ -411,6 +411,20 @@ app_joint_aoa_verify_plan <- function(root, stage) {
   invisible(TRUE)
 }
 
+app_joint_aoa_selector_fixture <- function(fixture, base_contract) {
+  selector <- app_joint_pure_selector_fixture(fixture, base_contract)
+  keep <- fixture$detailed_split$role %in% c("desn_washout", "fit")
+  selector$mu <- fixture$mu[keep]
+  selector$sigma <- fixture$sigma[keep]
+  if (length(selector$mu) != nrow(selector$detailed_split) ||
+      length(selector$sigma) != nrow(selector$detailed_split) ||
+      any(!is.finite(selector$mu)) || any(!is.finite(selector$sigma)) ||
+      any(selector$sigma <= 0)) {
+    stop("AOA selector DGP score fields are not aligned to retained rows.", call. = FALSE)
+  }
+  selector
+}
+
 app_joint_aoa_materialize_selector_fixtures <- function(root, scenario_id, count,
     seed_offset, base_contract, scenarios) {
   derived <- app_joint_sw_derived_dgp_registry(base_contract, app_joint_sw_read_registry())
@@ -424,7 +438,7 @@ app_joint_aoa_materialize_selector_fixtures <- function(root, scenario_id, count
     row$seed_role <- sprintf("aoa_%s_rep%02d", scenario_id, replicate_id)
     fixture <- app_joint_qdesn_fixture_from_registry_row(row)
     fixture$registry_row <- row
-    selector <- app_joint_pure_selector_fixture(fixture, base_contract)
+    selector <- app_joint_aoa_selector_fixture(fixture, base_contract)
     path <- file.path(root, "fixtures", scenario_id, sprintf("selector_rep%02d.rds", replicate_id))
     saveRDS(selector, path, version = 3L, compress = "xz")
     data.frame(scenario_id = scenario_id, replicate_id = replicate_id,

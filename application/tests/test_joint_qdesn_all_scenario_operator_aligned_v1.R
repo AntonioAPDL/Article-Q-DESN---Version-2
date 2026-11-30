@@ -106,6 +106,14 @@ local({
   smoke <- app_joint_aoa_operator_smoke(selector, contract)
   check(smoke$summary$operator_values_finite && smoke$summary$operator_cdf_in_unit_interval &&
     smoke$summary$contract_crossing_pairs == 0L, "predictive-mixture operator smoke")
+  regularized_probe <- data.frame(location_functionals_finite = TRUE,
+    calibration_acrps_mean = 0.25, training_location_mae = 0.1,
+    condition_number = Inf, stringsAsFactors = FALSE)
+  check(app_joint_aoa_sentinel_functional_pass(regularized_probe, "normal_rhs"),
+    "regularized design conditioning remains review-only")
+  regularized_probe$calibration_acrps_mean <- NA_real_
+  check(!app_joint_aoa_sentinel_functional_pass(regularized_probe, "normal_rhs"),
+    "nonfinite forecast functional remains a hard failure")
 
   check(identical(names(app_joint_aoa_stage_spec("r1a")), c("plan", "id")) &&
     identical(names(app_joint_aoa_stage_spec("final_mcmc")), c("plan", "id")),

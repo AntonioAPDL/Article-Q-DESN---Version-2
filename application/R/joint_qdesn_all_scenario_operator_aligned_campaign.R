@@ -566,6 +566,25 @@ app_joint_aoa_operator_smoke <- function(fixture, contract) {
       stringsAsFactors = FALSE))
 }
 
+app_joint_aoa_sentinel_functional_pass <- function(summary, method) {
+  if (method %in% c("ridge_low", "ridge_high", "normal_rhs")) {
+    return(isTRUE(app_as_bool_vec(summary$location_functionals_finite)[[1L]]) &&
+      is.finite(summary$calibration_acrps_mean[[1L]]) &&
+      is.finite(summary$training_location_mae[[1L]]))
+  }
+  if (method %in% c("median_al", "lower_al", "upper_al")) {
+    return(isTRUE(app_as_bool_vec(summary$quantile_functionals_finite)[[1L]]) &&
+      is.finite(summary$dgp_expected_quantile_score[[1L]]) &&
+      is.finite(summary$training_quantile_mae[[1L]]))
+  }
+  if (identical(method, "predictive_mixture_operator")) {
+    return(isTRUE(app_as_bool_vec(summary$operator_values_finite)[[1L]]) &&
+      isTRUE(app_as_bool_vec(summary$operator_cdf_in_unit_interval)[[1L]]) &&
+      summary$contract_crossing_pairs[[1L]] == 0L)
+  }
+  FALSE
+}
+
 app_joint_aoa_run_sentinel <- function(root, worker_id) {
   root <- normalizePath(root, mustWork = TRUE); app_joint_aoa_verify_plan(root, "sentinel")
   plan <- app_read_csv(file.path(root, "sentinel_worker_plan.csv"))
@@ -614,25 +633,12 @@ app_joint_aoa_run_sentinel <- function(root, worker_id) {
   result$summary$warning_count <- length(captured$warnings)
   result$summary$warning_messages <- paste(captured$warnings, collapse = " | ")
   result$summary$runtime_seconds_total <- as.numeric(difftime(Sys.time(), started, units = "secs"))
-  finite <- all(vapply(result$summary, function(x) {
-    if (is.numeric(x)) all(is.finite(x) | is.na(x)) else TRUE
-  }, logical(1L)))
-  metric_ok <- if (method %in% c("ridge_low", "ridge_high", "normal_rhs")) {
-    is.finite(result$summary$calibration_acrps_mean[[1L]]) &&
-      is.finite(result$summary$training_location_mae[[1L]])
-  } else if (method %in% c("median_al", "lower_al", "upper_al")) {
-    is.finite(result$summary$dgp_expected_quantile_score[[1L]]) &&
-      is.finite(result$summary$training_quantile_mae[[1L]])
-  } else {
-    isTRUE(result$summary$operator_values_finite[[1L]]) &&
-      isTRUE(result$summary$operator_cdf_in_unit_interval[[1L]]) &&
-      result$summary$contract_crossing_pairs[[1L]] == 0L
-  }
+  functional_ok <- app_joint_aoa_sentinel_functional_pass(result$summary, method)
   protected <- as.integer(result$summary$protected_rows_loaded[[1L]] %||% 0L)
   recursive_ok <- if ("recursive_state_finite" %in% names(result$summary)) {
     isTRUE(app_as_bool_vec(result$summary$recursive_state_finite)[[1L]])
   } else TRUE
-  result$summary$hard_functional_pass <- finite && metric_ok && protected == 0L && recursive_ok
+  result$summary$hard_functional_pass <- functional_ok && protected == 0L && recursive_ok
   files <- c(summary = app_write_csv(result$summary, file.path(tmp, "summary.csv")),
     detail = app_write_csv(result$detail, file.path(tmp, "detail.csv")))
   if (!is.null(result$trace) && nrow(result$trace)) {

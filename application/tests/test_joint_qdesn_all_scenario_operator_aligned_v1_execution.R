@@ -21,6 +21,19 @@ local({
   check(identical(app_joint_aoa_stage_spec("r1a_baseline")[["id"]],
     "r1a_baseline_worker_id"))
   check(identical(app_joint_aoa_stage_spec("oracle")[["id"]], "oracle_worker_id"))
+  reusable_root <- tempfile("aoa_reusable_")
+  dir.create(reusable_root)
+  on.exit(unlink(reusable_root, recursive = TRUE, force = TRUE), add = TRUE)
+  reusable_summary <- app_write_csv(data.frame(source_git_head = "head-a",
+    worker_plan_sha256 = "plan-a", stringsAsFactors = FALSE),
+    file.path(reusable_root, "summary.csv"))
+  app_joint_shared_write_manifest(reusable_root, c(summary = reusable_summary))
+  writeLines("completed", file.path(reusable_root, "DONE"))
+  check(app_joint_aoa_worker_reusable(reusable_root, "head-a", "plan-a"))
+  check(!app_joint_aoa_worker_reusable(reusable_root, "head-b", "plan-a"))
+  check(!app_joint_aoa_worker_reusable(reusable_root, "head-a", "plan-b"))
+  check(!app_joint_aoa_worker_reusable(file.path(reusable_root, "absent"),
+    "head-a", "plan-a"))
   execution <- app_joint_aoa_read_execution_contract()
   check(execution$recursive_paths == 16L && execution$report_uniforms == 32L &&
     execution$oracle_paths_per_shard == 4096L && execution$oracle_shards == 8L)
@@ -81,7 +94,8 @@ local({
   check(any(grepl("r1a_baseline", launcher, fixed = TRUE)) &&
     any(grepl("run_stage r1a", launcher, fixed = TRUE)) &&
     any(grepl("run_stage oracle", launcher, fixed = TRUE)))
-  check(any(grepl("if (length(pending)) cat(pending", launcher, fixed = TRUE)))
+  check(any(grepl("app_joint_aoa_worker_reusable", launcher, fixed = TRUE)) &&
+    any(grepl("if (length(pending)) cat(pending", launcher, fixed = TRUE)))
   check(!any(grepl("baseline_normalization_plan", launcher, fixed = TRUE)))
   check(any(grepl("taskset -c", launcher, fixed = TRUE)) &&
     any(grepl("OPENBLAS_NUM_THREADS=1", launcher, fixed = TRUE)))

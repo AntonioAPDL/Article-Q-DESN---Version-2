@@ -842,6 +842,21 @@ app_joint_aoa_forecast_map <- function(fixture, base_contract, origin_indices) {
   }))
 }
 
+app_joint_aoa_worker_reusable <- function(out, expected_head, expected_plan) {
+  required <- file.path(out, c("DONE", "artifact_manifest.csv", "summary.csv"))
+  if (!all(file.exists(required))) return(FALSE)
+  verified <- tryCatch(app_joint_shared_verify_manifest(out,
+    file.path(out, "artifact_manifest.csv")), error = function(e) NULL)
+  if (is.null(verified) || !nrow(verified) || any(!verified$verified)) return(FALSE)
+  summary <- tryCatch(app_read_csv(file.path(out, "summary.csv")),
+    error = function(e) NULL)
+  !is.null(summary) && nrow(summary) == 1L &&
+    "source_git_head" %in% names(summary) &&
+    "worker_plan_sha256" %in% names(summary) &&
+    identical(as.character(summary$source_git_head[[1L]]), as.character(expected_head)) &&
+    identical(as.character(summary$worker_plan_sha256[[1L]]), as.character(expected_plan))
+}
+
 app_joint_aoa_run_oracle <- function(root, worker_id) {
   scenario_root <- app_joint_aoa_scenario_root(root)
   app_joint_aoa_verify_plan(scenario_root, "oracle")
@@ -849,10 +864,11 @@ app_joint_aoa_run_oracle <- function(root, worker_id) {
   row <- plan[plan$oracle_worker_id == as.integer(worker_id), , drop = FALSE]
   if (nrow(row) != 1L) stop("AOA oracle worker ID is not unique.", call. = FALSE)
   out <- app_joint_aoa_worker_dir(scenario_root, "oracle", worker_id)
-  if (file.exists(file.path(out, "DONE")) &&
-      file.exists(file.path(out, "artifact_manifest.csv"))) {
-    verified <- app_joint_shared_verify_manifest(out, file.path(out, "artifact_manifest.csv"))
-    if (nrow(verified) && all(verified$verified)) return(invisible(out))
+  expected_head <- app_joint_shared_git_state()$head[[1L]]
+  expected_plan <- readLines(file.path(scenario_root, "oracle_plan.sha256"),
+    warn = FALSE)[[1L]]
+  if (app_joint_aoa_worker_reusable(out, expected_head, expected_plan)) {
+    return(invisible(out))
   }
   tmp <- paste0(out, ".tmp_", Sys.getpid())
   unlink(tmp, recursive = TRUE, force = TRUE); app_ensure_dir(tmp)
@@ -895,9 +911,8 @@ app_joint_aoa_run_oracle <- function(root, worker_id) {
   saveRDS(oracle, oracle_path, version = 3L, compress = "gzip")
   summary <- cbind(row, oracle$diagnostics, data.frame(
     protected_rows_loaded = 0L,
-    source_git_head = app_joint_shared_git_state()$head[[1L]],
-    worker_plan_sha256 = readLines(file.path(scenario_root, "oracle_plan.sha256"),
-      warn = FALSE)[[1L]],
+    source_git_head = expected_head,
+    worker_plan_sha256 = expected_plan,
     fixture_sha256 = app_sha256_file(row$fixture_path[[1L]]),
     oracle_sha256 = app_sha256_file(oracle_path),
     stringsAsFactors = FALSE))
@@ -1259,10 +1274,11 @@ app_joint_aoa_run_ridge_stage <- function(root, stage, worker_id) {
   row <- plan[plan[[spec[["id"]]]] == as.integer(worker_id), , drop = FALSE]
   if (nrow(row) != 1L) stop("AOA ridge worker ID is not unique.", call. = FALSE)
   out <- app_joint_aoa_worker_dir(scenario_root, stage, worker_id)
-  if (file.exists(file.path(out, "DONE")) &&
-      file.exists(file.path(out, "artifact_manifest.csv"))) {
-    verified <- app_joint_shared_verify_manifest(out, file.path(out, "artifact_manifest.csv"))
-    if (nrow(verified) && all(verified$verified)) return(invisible(out))
+  expected_head <- app_joint_shared_git_state()$head[[1L]]
+  expected_plan <- readLines(file.path(scenario_root, paste0(stage, "_plan.sha256")),
+    warn = FALSE)[[1L]]
+  if (app_joint_aoa_worker_reusable(out, expected_head, expected_plan)) {
+    return(invisible(out))
   }
   tmp <- paste0(out, ".tmp_", Sys.getpid())
   unlink(tmp, recursive = TRUE, force = TRUE); app_ensure_dir(tmp)
@@ -1313,10 +1329,9 @@ app_joint_aoa_run_ridge_stage <- function(root, stage, worker_id) {
     summary$disqualification_reason <- ""
   }
   git_state <- app_joint_shared_git_state()
-  summary$source_git_head <- git_state$head[[1L]]
+  summary$source_git_head <- expected_head
   summary$source_git_branch <- git_state$branch[[1L]]
-  summary$worker_plan_sha256 <- readLines(file.path(scenario_root,
-    paste0(stage, "_plan.sha256")), warn = FALSE)[[1L]]
+  summary$worker_plan_sha256 <- expected_plan
   summary$fixture_sha256 <- app_sha256_file(row$fixture_path[[1L]])
   summary$oracle_sha256 <- oracle_row$oracle_sha256[[1L]]
   files <- c(summary = app_write_csv(summary, file.path(tmp, "summary.csv")),

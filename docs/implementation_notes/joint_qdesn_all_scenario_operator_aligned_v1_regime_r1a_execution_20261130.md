@@ -77,5 +77,8 @@ prerequisite stage emitted one empty pending-worker record. Bash interpreted
 that record as worker zero. No prerequisite output or R1A result was changed.
 The launcher now emits worker IDs only when the pending set is nonempty, and a
 focused regression check protects this zero-work restart boundary. The resumed
-launch reuses the verified oracle and matched-baseline artifacts and starts only
-the still-pending R1A workers.
+launch reuses an artifact only when its manifest, worker-plan hash, and source
+commit all match. Because the correction commit changed the source identity, the
+three oracle workers, three matched-baseline workers, and one prior stress worker
+are recomputed before the still-pending R1A workers. This preserves one exact
+source identity across the final aggregate without reopening protected data.

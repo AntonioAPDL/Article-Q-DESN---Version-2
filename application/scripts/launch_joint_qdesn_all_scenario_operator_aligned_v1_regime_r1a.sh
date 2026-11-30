@@ -97,7 +97,12 @@ run_stage() {
     plan <- app_read_csv(file.path(root, spec[["plan"]]))
     ids <- plan[[spec[["id"]]]]
     dirs <- vapply(ids, function(id) app_joint_aoa_worker_dir(root, stage, id), character(1))
-    pending <- ids[!file.exists(file.path(dirs, "DONE"))]
+    expected_head <- app_joint_shared_git_state()$head[[1L]]
+    expected_plan <- readLines(file.path(root, paste0(stage, "_plan.sha256")),
+      warn = FALSE)[[1L]]
+    reusable <- vapply(dirs, app_joint_aoa_worker_reusable, logical(1),
+      expected_head = expected_head, expected_plan = expected_plan)
+    pending <- ids[!reusable]
     if (length(pending)) cat(pending, sep="\n")
   ' "$ROOT" "$stage")
   if (( ${#IDS[@]} == 0 )); then

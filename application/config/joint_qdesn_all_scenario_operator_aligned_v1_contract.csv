@@ -1,0 +1,95 @@
+section,name,value,type,description
+identity,contract_version,joint_qdesn_all_scenario_operator_aligned_v1,character,Scenario-generic operator-aligned campaign contract.
+identity,run_tag,joint_qdesn_all_scenario_operator_aligned_v1_20261129,character,Ignored Muscat runtime tag.
+identity,frozen_parent_head,99ca362b4f973869c1b770309e0f923a1dd30b9f,character,Frozen persistent-tail closeout used as the additive base.
+scope,scenario_count,8,integer,Article simulation scenarios.
+scope,completed_reference_scenario,persistent_heavy_tail,character,Frozen scenario used for exact regression.
+scope,infrastructure_sentinel_scenario,normal_bridge,character,Non-promotional generic infrastructure sentinel.
+scope,first_scientific_scenario,regime_shift,character,First scenario frozen only after sentinel passage.
+scope,quantile_grid,0.05;0.10;0.25;0.50;0.75;0.90;0.95,numeric_vector,Frozen seven-level quantile grid.
+scope,trapezoidal_weights,0.025;0.100;0.200;0.250;0.200;0.100;0.025,numeric_vector,Frozen finite-grid aCRPS weights.
+observational,desn_washout_rows,500,integer,Reservoir-only washout rows.
+observational,development_rows,1300,integer,Rows available before final evaluation.
+observational,internal_fit_rows,1000,integer,Rows used to fit screening candidates.
+observational,internal_calibration_rows,300,integer,Rows used for internal recursive calibration.
+observational,final_evaluation_rows,990,integer,Fixed final rolling evaluation rows excluded from selection.
+forecast,calibration_origins,1;2;3;4;5;6;7;8;9;10,integer_vector,Teacher-forced internal origins.
+forecast,broad_origin_indices,1;5;10,integer_vector,Origins used by broad ridge tranches.
+forecast,max_horizon,30,integer,Recursive steps within each origin.
+forecast,origin_update_policy,teacher_forced_between_origins,character,Observed outcomes enter only when the origin advances.
+forecast,within_origin_policy,posterior_predictive_mixture,character,Shared generated future response updates all response lags.
+forecast,tail_rule,exponential_tail,character,Finite-grid predictive tail completion.
+forecast,tail_slope_cap_multiplier,10,numeric,Frozen exponential-tail cap multiplier.
+forecast,posterior_draws,126,integer,Final posterior rows per reported model cell.
+forecast,paths_per_draw,16,integer,Recursive response paths per posterior row.
+forecast,posterior_particles,2016,integer,Final score particles per model cell.
+architecture,candidate_count,8192,integer,Complete deterministic architecture registry per scenario.
+architecture,control_count,32,integer,Named historical and coverage controls.
+architecture,local_count,2048,integer,Local fit-oriented proposals.
+architecture,layered_count,2048,integer,Heterogeneous layered proposals.
+architecture,long_memory_count,1536,integer,Long-memory proposals.
+architecture,supercritical_count,1024,integer,Explicit stable-supercritical proposals.
+architecture,high_capacity_count,1024,integer,Ridge-only high-capacity diagnostics.
+architecture,global_count,480,integer,Global unseen safeguard proposals.
+architecture,tranche_a_count,4096,integer,First balanced broad-search tranche.
+architecture,tranche_b_count,4096,integer,Conditional second balanced broad-search tranche.
+architecture,minimum_fit_capable_for_stop,64,integer,Minimum fit-capable candidates needed to consider stopping after tranche A.
+architecture,top_boundary_count,32,integer,Top candidates inspected for boundary concentration.
+architecture,boundary_fraction_trigger,0.25,numeric,Boundary concentration that requires tranche B.
+architecture,minimum_distinct_top_signatures,8,integer,Minimum top-64 diversity needed to consider stopping after tranche A.
+architecture,local_expansion_maximum,1,integer,Maximum separately frozen local architecture expansion.
+prior,rhs_tau0_values,0.0000000001;0.00000001;0.000001;0.0001;0.01;1;100;1000;10000;100000,numeric_vector,Broad normal-RHS global scales.
+prior,rhs_zeta2_values,learned;0.01;0.10;0.25;1;4;16;64,character_vector,Normal-RHS slab profiles.
+prior,al_scale_multipliers,0.001;0.01;0.10;0.50;1;2;10;100,numeric_vector,AL scales relative to selected normal RHS.
+fit,screening_vb_max_iter,500,integer,Maximum screening VB iterations.
+fit,screening_vb_tolerance,0.001,numeric,Screening VB tolerance.
+fit,final_vb_max_iter,1600,integer,Maximum final VB iterations.
+fit,final_vb_tolerance,0.00001,numeric,Final VB tolerance.
+fit,median_relative_margin,0.10,numeric,Maximum relative median-fit degradation.
+fit,median_absolute_margin,0.005,numeric,Maximum absolute median-fit degradation.
+fit,tail_relative_margin,0.15,numeric,Maximum relative separate-tail degradation.
+fit,tail_absolute_margin,0.015,numeric,Maximum absolute separate-tail degradation.
+fit,horizon1_relative_margin,0.15,numeric,Maximum relative horizon-one degradation.
+fit,horizon1_absolute_margin,0.015,numeric,Maximum absolute horizon-one degradation.
+fit,forecast_near_tie_relative_margin,0.01,numeric,Relative recursive-score near-tie margin.
+fit,forecast_near_tie_absolute_margin,0.005,numeric,Absolute recursive-score near-tie margin.
+inference,final_model_ids,independent_qdesn_rhs;joint_qdesn_rhs;independent_exqdesn_rhs;joint_exqdesn_rhs,character_vector,Four final model cells.
+inference,chains_per_cell,3,integer,Base MCMC chains per final cell.
+inference,al_n_iter,2000,integer,AL MCMC iterations.
+inference,al_burn,500,integer,AL MCMC burn-in.
+inference,exal_n_iter,4000,integer,exAL MCMC iterations.
+inference,exal_burn,1000,integer,exAL MCMC burn-in.
+inference,thin,2,integer,MCMC thinning interval.
+inference,exal_method,M0_v_collapsed_support_logit,character,Required exact-M0 exAL kernel.
+inference,al_sigma_support,"(0,Inf)",character,Correct positive unbounded AL scale support.
+inference,functional_rhat_review_threshold,1.25,numeric,Functional review threshold for one optional extension.
+inference,maximum_extension_blocks,1,integer,At most one predeclared functional extension per cell.
+gates,maximum_promotable_state_budget,84,integer,Largest architecture eligible for the dense joint backend.
+gates,maximum_ridge_state_budget,2000,integer,Largest ridge-only diagnostic architecture.
+gates,minimum_favorable_contexts,3,integer,Minimum favorable contexts among five sealed contexts.
+gates,minimum_mean_improvement,0,numeric,Strictly positive matched mean improvement is enough.
+gates,maximum_contract_crossings,0,integer,Required contract coherence.
+gates,protected_selection_forbidden,true,logical,Final evaluation cannot enter selection.
+gates,scalar_mixing_is_hard_gate,false,logical,Scalar mixing is review evidence when functionals are stable.
+gates,automatic_article_promotion,false,logical,Scenario lanes cannot update article authority.
+runtime,maximum_physical_workers,15,integer,Maximum reviewed workers on distinct physical cores.
+runtime,minimum_data_free_gib,80,numeric,Minimum durable free space.
+runtime,minimum_available_memory_gib,128,numeric,Minimum available memory.
+runtime,host_reserve_cores,2,integer,Physical cores retained for orchestration and responsiveness.
+runtime,blas_threads,1,integer,One numerical thread per worker.
+runtime,nice_level,10,integer,Reduced scheduling priority.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.
+sentinel,fixture_count,2,integer,Normal-bridge selector fixtures in the generic sentinel.
+sentinel,methods,ridge_low;ridge_high;normal_rhs;median_al;lower_al;upper_al;predictive_mixture_operator,character_vector,Generic dispatch paths exercised per fixture.
+sentinel,scientific_eligibility,false,logical,Sentinel results can never select or promote a model.
+retention,screening_tier,metrics_warnings_timing_manifest,character,No heavy posterior objects retained during broad ridge screening.
+retention,shortlist_tier,metrics_compact_initializers_cache_references,character,Compact shortlist retention.
+retention,final_tier,complete_initializers_draws_scores_paths_manifests,character,Complete final evidence retention.
+source,persistent_selection_sha256,4ad04e1a2039082892a65890ca23098dc86ee45babfd5c52ccbb566a54b5771e,character,Frozen persistent operator-aligned selection module hash.
+source,persistent_final_sha256,a4d4f5a0a43604af8d22ec0b94dff7ab31e5e3d982e2895a8223c66b3fb84b80,character,Frozen persistent operator-aligned final module hash.
+source,persistent_v4_sha256,6c901806b2cab055b089e916c8ad010be29b3428c8b746a31509f7ebd6eab343,character,Frozen persistent V4 screening module hash.
+source,predictive_mixture_sha256,a280b477eaa0c160364e555f93965ce1b951bf300501623310b31629110defb1,character,Frozen recursive predictive-mixture module hash.
+source,persistent_runtime_inventory_sha256,921fcfbf6d6d0cada5dd775b88cf25b9c4035d75948790eec5eaa2eaf1e5cefb,character,Frozen persistent-tail transfer inventory hash.
+source,persistent_final_score_sha256,ccda9a115f7c7f2fc84e10fabe25ef3a5a5d4d0545e2950da39ffa11a5f41fe4,character,Frozen persistent-tail final score summary hash.
+source,persistent_contrasts_sha256,e98e66c5533c6e662bfd1efdf9e4198c89c2df8f58a8685b583948aafb28b170,character,Frozen persistent-tail joint-independent contrasts hash.
+source,persistent_decision_sha256,72bd81c1bbd109d9240aa791134bec8bb0c576c27a6de7460c510824092e8e0a,character,Frozen persistent-tail final decision hash.

@@ -1,0 +1,9 @@
+enabled,scenario_id,campaign_order,sentinel_role,campaign_status,selector_seed_base,article_seed,canonical_reservoir_seed
+true,persistent_heavy_tail,0,completed_reference,COMPLETE_FROZEN_REFERENCE,202631600,202607207,202609250
+true,regime_shift,1,none,PENDING_SENTINEL_GATE,202631700,202607208,202609250
+true,asymmetric_laplace_tail,2,none,PENDING_PREDECESSOR_CLOSEOUT,202631100,202607205,202609250
+true,student_t_location_scale,3,none,PENDING_PREDECESSOR_CLOSEOUT,202631800,202607204,202609250
+true,gaussian_mixture_bridge,4,none,PENDING_PREDECESSOR_CLOSEOUT,202631200,202607203,202609250
+true,nonlinear_reservoir_friendly,5,none,PENDING_PREDECESSOR_CLOSEOUT,202631400,202607209,202609250
+true,laplace_bridge,6,none,PENDING_PREDECESSOR_CLOSEOUT,202631300,202607202,202609250
+true,normal_bridge,7,infrastructure_sentinel,PENDING_SENTINEL,202631500,202607201,202609250

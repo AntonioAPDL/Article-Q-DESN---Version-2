@@ -12,6 +12,9 @@ app_joint_aoa_scenarios_path <- function() app_path(
 app_joint_aoa_baselines_path <- function() app_path(
   "application/config/joint_qdesn_all_scenario_operator_aligned_v1_baselines.csv")
 
+app_joint_aoa_execution_contract_path <- function() app_path(
+  "application/config/joint_qdesn_all_scenario_operator_aligned_v1_execution.csv")
+
 app_joint_aoa_default_root <- function() app_path(
   "application/cache/joint_qdesn_all_scenario_operator_aligned_v1_20261129")
 
@@ -129,6 +132,40 @@ app_joint_aoa_read_contract <- function(path = app_joint_aoa_contract_path()) {
     !out$scalar_mixing_is_hard_gate && !out$automatic_article_promotion &&
     !out$sentinel_scientific_eligibility && out$maximum_extension_blocks == 1L
   if (!valid) stop("All-scenario operator-aligned contract is malformed.", call. = FALSE)
+  out
+}
+
+app_joint_aoa_read_execution_contract <- function(
+    path = app_joint_aoa_execution_contract_path()) {
+  table <- app_read_csv(path)
+  app_check_required_columns(table, c("section", "name", "value", "type", "description"),
+    "AOA execution contract")
+  if (anyDuplicated(table$name)) stop("AOA execution contract fields are duplicated.", call. = FALSE)
+  value <- function(name) app_joint_aoa_value(table, name)
+  out <- list(
+    table = table,
+    version = value("execution_contract_version"),
+    recursive_paths = as.integer(value("screening_recursive_paths")),
+    report_uniforms = as.integer(value("screening_report_uniform_count")),
+    transition_seed_offset = as.integer(value("transition_seed_offset")),
+    oracle_paths_per_shard = as.integer(value("oracle_paths_per_shard")),
+    oracle_shards = as.integer(value("oracle_shards")),
+    oracle_seed_offset = as.integer(value("oracle_seed_offset")),
+    oracle_split_tolerance = as.numeric(value("oracle_split_tolerance")),
+    oracle_analytic_tolerance = as.numeric(value("oracle_analytic_tolerance")),
+    particle_half_review = as.numeric(value("particle_half_relative_review_threshold")),
+    primary_score = value("primary_score"),
+    secondary_score = value("secondary_score")
+  )
+  valid <- identical(out$version,
+      "joint_qdesn_all_scenario_operator_aligned_v1_execution") &&
+    out$recursive_paths >= 4L && out$recursive_paths %% 2L == 0L &&
+    out$report_uniforms >= 16L && out$oracle_paths_per_shard >= 1024L &&
+    out$oracle_shards >= 2L && out$oracle_shards %% 2L == 0L &&
+    out$oracle_split_tolerance > 0 && out$oracle_analytic_tolerance > 0 &&
+    identical(out$primary_score, "origin_marginal_dgp_integrated_acrps") &&
+    identical(out$secondary_score, "realized_acrps")
+  if (!valid) stop("AOA execution contract is malformed.", call. = FALSE)
   out
 }
 
@@ -369,6 +406,8 @@ app_joint_aoa_tranche_b_decision <- function(scores, coverage,
 app_joint_aoa_stage_spec <- function(stage) {
   switch(as.character(stage),
     sentinel = c(plan = "sentinel_worker_plan.csv", id = "sentinel_worker_id"),
+    oracle = c(plan = "oracle_worker_plan.csv", id = "oracle_worker_id"),
+    r1a_baseline = c(plan = "r1a_baseline_worker_plan.csv", id = "r1a_baseline_worker_id"),
     baseline = c(plan = "baseline_normalization_plan.csv", id = "baseline_worker_id"),
     r1a = c(plan = "r1a_worker_plan.csv", id = "r1a_worker_id"),
     r1b = c(plan = "r1b_worker_plan.csv", id = "r1b_worker_id"),
@@ -761,6 +800,787 @@ app_joint_aoa_freeze_scenario <- function(root = app_joint_aoa_default_root(),
       any(fixtures$protected_rows_persisted != 0L)) stop("AOA scenario freeze failed.", call. = FALSE)
   app_write_csv(check, file.path(scenario_root, "scenario_freeze_manifest_verification.csv"))
   readiness
+}
+
+app_joint_aoa_scenario_root <- function(root, scenario_id = NULL) {
+  root <- normalizePath(root, mustWork = TRUE)
+  if (file.exists(file.path(root, "candidate_registry.csv"))) return(root)
+  contract <- app_joint_aoa_read_contract(file.path(root, "frozen_contract.csv"))
+  scenario_id <- scenario_id %||% contract$first_scenario
+  path <- file.path(root, "scenarios", scenario_id)
+  if (!dir.exists(path)) stop("AOA scenario runtime is absent.", call. = FALSE)
+  normalizePath(path, mustWork = TRUE)
+}
+
+app_joint_aoa_campaign_root <- function(root) {
+  root <- normalizePath(root, mustWork = TRUE)
+  if (file.exists(file.path(root, "frozen_contract.csv"))) return(root)
+  candidate <- normalizePath(file.path(root, "..", ".."), mustWork = TRUE)
+  if (!file.exists(file.path(candidate, "frozen_contract.csv"))) {
+    stop("AOA campaign runtime cannot be resolved.", call. = FALSE)
+  }
+  candidate
+}
+
+app_joint_aoa_forecast_map <- function(fixture, base_contract, origin_indices) {
+  fit_local <- which(fixture$detailed_split$role == "fit")
+  calibration_local <- fit_local[seq.int(base_contract$inner_training_rows + 1L,
+    base_contract$fit_rows)]
+  blocks <- split(calibration_local,
+    ceiling(seq_along(calibration_local) / base_contract$calibration_max_lead))
+  if (any(!origin_indices %in% seq_along(blocks)) ||
+      any(lengths(blocks) != base_contract$calibration_max_lead)) {
+    stop("AOA oracle origins are incompatible with the selector fixture.", call. = FALSE)
+  }
+  selected <- blocks[origin_indices]
+  app_bind_rows_fill(lapply(seq_along(selected), function(i) {
+    local <- selected[[i]]
+    data.frame(origin_index = as.integer(origin_indices[[i]]),
+      horizon = seq_along(local),
+      full_time_index = as.integer(fixture$detailed_split$full_time_index[local]),
+      stringsAsFactors = FALSE)
+  }))
+}
+
+app_joint_aoa_run_oracle <- function(root, worker_id) {
+  scenario_root <- app_joint_aoa_scenario_root(root)
+  app_joint_aoa_verify_plan(scenario_root, "oracle")
+  plan <- app_read_csv(file.path(scenario_root, "oracle_worker_plan.csv"))
+  row <- plan[plan$oracle_worker_id == as.integer(worker_id), , drop = FALSE]
+  if (nrow(row) != 1L) stop("AOA oracle worker ID is not unique.", call. = FALSE)
+  out <- app_joint_aoa_worker_dir(scenario_root, "oracle", worker_id)
+  if (file.exists(file.path(out, "DONE")) &&
+      file.exists(file.path(out, "artifact_manifest.csv"))) {
+    verified <- app_joint_shared_verify_manifest(out, file.path(out, "artifact_manifest.csv"))
+    if (nrow(verified) && all(verified$verified)) return(invisible(out))
+  }
+  tmp <- paste0(out, ".tmp_", Sys.getpid())
+  unlink(tmp, recursive = TRUE, force = TRUE); app_ensure_dir(tmp)
+  shard_dir <- file.path(tmp, "shards"); app_ensure_dir(shard_dir)
+  campaign_root <- app_joint_aoa_campaign_root(scenario_root)
+  scientific <- app_joint_aoa_read_contract(file.path(campaign_root, "frozen_contract.csv"))
+  execution <- app_joint_aoa_read_execution_contract(file.path(scenario_root,
+    "frozen_execution_contract.csv"))
+  base <- app_joint_sw_read_contract(file.path(campaign_root,
+    "stronger_window_base_contract.csv"))
+  selector <- readRDS(row$fixture_path[[1L]])
+  full <- app_joint_qdesn_fixture_from_registry_row(selector$registry_row)
+  full$registry_row <- selector$registry_row
+  index <- as.integer(selector$detailed_split$full_time_index)
+  if (!isTRUE(all.equal(as.numeric(selector$y), as.numeric(full$y[index]), tolerance = 0)) ||
+      !isTRUE(all.equal(as.matrix(selector$true_q),
+        as.matrix(full$true_q[index, , drop = FALSE]), tolerance = 0))) {
+    stop("AOA oracle reconstruction does not reproduce its selector fixture.", call. = FALSE)
+  }
+  origins <- as.integer(strsplit(as.character(row$origin_indices[[1L]]), ";",
+    fixed = TRUE)[[1L]])
+  forecast_map <- app_joint_aoa_forecast_map(selector, base, origins)
+  shard_seeds <- as.integer(row$oracle_seed_base[[1L]]) +
+    seq_len(execution$oracle_shards) - 1L
+  shard_paths <- vapply(seq_along(shard_seeds), function(i) {
+    shard <- app_joint_recursive_dgp_shard(full, forecast_map,
+      n_paths = execution$oracle_paths_per_shard, seed = shard_seeds[[i]])
+    path <- file.path(shard_dir, sprintf("oracle_shard_%02d.rds", i))
+    saveRDS(shard, path, version = 3L, compress = "gzip")
+    path
+  }, character(1L))
+  oracle <- app_joint_recursive_combine_oracle_shards(shard_paths, full,
+    scientific$tau, scientific$weights,
+    analytic_tolerance = execution$oracle_analytic_tolerance,
+    split_half_tolerance = execution$oracle_split_tolerance)
+  if (!identical(oracle$diagnostics$status[[1L]], "pass")) {
+    stop("AOA origin-marginal DGP oracle failed its stability gate.", call. = FALSE)
+  }
+  oracle_path <- file.path(tmp, "origin_marginal_oracle.rds")
+  saveRDS(oracle, oracle_path, version = 3L, compress = "gzip")
+  summary <- cbind(row, oracle$diagnostics, data.frame(
+    protected_rows_loaded = 0L,
+    source_git_head = app_joint_shared_git_state()$head[[1L]],
+    worker_plan_sha256 = readLines(file.path(scenario_root, "oracle_plan.sha256"),
+      warn = FALSE)[[1L]],
+    fixture_sha256 = app_sha256_file(row$fixture_path[[1L]]),
+    oracle_sha256 = app_sha256_file(oracle_path),
+    stringsAsFactors = FALSE))
+  files <- c(summary = app_write_csv(summary, file.path(tmp, "summary.csv")),
+    oracle = oracle_path, shards = shard_paths)
+  app_joint_shared_write_manifest(tmp, files)
+  verified <- app_joint_shared_verify_manifest(tmp, file.path(tmp, "artifact_manifest.csv"))
+  if (!nrow(verified) || any(!verified$verified)) stop("AOA oracle manifest failed.", call. = FALSE)
+  writeLines("completed", file.path(tmp, "DONE"))
+  if (dir.exists(out)) unlink(out, recursive = TRUE, force = TRUE)
+  app_ensure_dir(dirname(out))
+  if (!file.rename(tmp, out)) stop("Could not publish AOA oracle worker.", call. = FALSE)
+  invisible(out)
+}
+
+app_joint_aoa_finalize_oracles <- function(root = app_joint_aoa_default_root()) {
+  scenario_root <- app_joint_aoa_scenario_root(root)
+  scores <- app_joint_aoa_collect(scenario_root, "oracle")
+  plan <- app_read_csv(file.path(scenario_root, "oracle_worker_plan.csv"))
+  expected_head <- app_joint_shared_git_state()$head[[1L]]
+  expected_plan <- readLines(file.path(scenario_root, "oracle_plan.sha256"), warn = FALSE)[[1L]]
+  pass <- nrow(scores) == 3L && all(scores$status == "pass") &&
+    all(as.integer(scores$protected_rows_loaded) == 0L) &&
+    all(scores$source_git_head == expected_head) &&
+    all(scores$worker_plan_sha256 == expected_plan) &&
+    all(as.numeric(scores$split_half_relative_difference) <=
+      as.numeric(scores$split_half_tolerance)) &&
+    all(as.numeric(scores$horizon1_relative_difference) <=
+      as.numeric(scores$horizon1_tolerance))
+  registry <- app_bind_rows_fill(lapply(seq_len(nrow(plan)), function(i) {
+    directory <- app_joint_aoa_worker_dir(scenario_root, "oracle",
+      plan$oracle_worker_id[[i]])
+    path <- file.path(directory, "origin_marginal_oracle.rds")
+    data.frame(replicate_id = plan$replicate_id[[i]], dgp_seed = plan$dgp_seed[[i]],
+      oracle_path = normalizePath(path, mustWork = TRUE),
+      oracle_sha256 = app_sha256_file(path), stringsAsFactors = FALSE)
+  }))
+  decision <- data.frame(status = if (pass) "ORACLE_BANK_COMPLETE" else
+      "ORACLE_BANK_FAILED", oracle_authorized = pass, oracle_workers = nrow(scores),
+    protected_rows_used = sum(as.integer(scores$protected_rows_loaded)),
+    stringsAsFactors = FALSE)
+  files <- c(scores = app_write_csv(scores, file.path(scenario_root, "oracle_scores.csv")),
+    registry = app_write_csv(registry, file.path(scenario_root, "oracle_registry.csv")),
+    decision = app_write_csv(decision, file.path(scenario_root, "oracle_decision.csv")),
+    health = app_write_csv(app_joint_aoa_health(scenario_root, "oracle"),
+      file.path(scenario_root, "oracle_health.csv")))
+  manifest <- app_joint_shared_write_manifest(scenario_root, files,
+    filename = "oracle_final_manifest.csv")
+  verified <- app_joint_shared_verify_manifest(scenario_root, manifest)
+  if (!pass || any(!verified$verified)) stop("AOA oracle bank failed.", call. = FALSE)
+  decision
+}
+
+app_joint_aoa_historical_provenance <- function(scenario_root) {
+  baseline <- app_read_csv(file.path(scenario_root, "baseline_contract.csv"))
+  score_path <- app_path(baseline$arm_a_score_source[[1L]])
+  backbone_path <- app_path(baseline$baseline_backbone_source[[1L]])
+  if (!file.exists(score_path) || !file.exists(backbone_path)) {
+    stop("AOA historical baseline sources are unavailable.", call. = FALSE)
+  }
+  scenario_id <- baseline$scenario_id[[1L]]
+  scores <- app_read_csv(score_path)
+  rows <- scores[scores$scenario_id == scenario_id &
+    scores$inference_method %in% c("vb", "mcmc"), , drop = FALSE]
+  backbone <- app_read_csv(backbone_path)
+  backbone <- backbone[backbone$scenario_id == scenario_id, , drop = FALSE]
+  registry <- app_read_csv(file.path(scenario_root, "candidate_registry.csv"))
+  authority <- registry[registry$source_candidate_role == "anchor_authoritative_v2",
+    , drop = FALSE]
+  comparable <- c("D", "n", "retained_state_budget", "response_lags", "alpha", "rho",
+    "pi_w", "pi_in", "input_scale", "reservoir_seed")
+  fields_match <- nrow(backbone) == 1L && nrow(authority) == 1L &&
+    all(vapply(comparable, function(field) identical(
+      as.character(backbone[[field]][[1L]]), as.character(authority[[field]][[1L]])),
+      logical(1L)))
+  valid <- nrow(rows) == 8L && nrow(backbone) == 1L && nrow(authority) == 1L &&
+    fields_match && !anyDuplicated(rows[, c("model_id", "inference_method")])
+  if (!valid) stop("AOA historical baseline provenance failed closed.", call. = FALSE)
+  data.frame(
+    scenario_id = scenario_id,
+    arm_a_score_source = normalizePath(score_path, mustWork = TRUE),
+    arm_a_score_sha256 = app_sha256_file(score_path),
+    arm_a_rows = nrow(rows),
+    arm_a_operator = baseline$arm_a_operator[[1L]],
+    backbone_source = normalizePath(backbone_path, mustWork = TRUE),
+    backbone_sha256 = app_sha256_file(backbone_path),
+    authority_candidate_id = authority$candidate_id[[1L]],
+    authority_source_candidate_id = authority$source_candidate_id[[1L]],
+    architecture_fields_match = fields_match,
+    protected_arm_b_score_opened = FALSE,
+    protected_arm_b_normalization = "DEFERRED_UNTIL_ARCHITECTURE_AND_PRIORS_FROZEN",
+    broad_screen_uses_internal_matched_control = TRUE,
+    stringsAsFactors = FALSE)
+}
+
+app_joint_aoa_prepare_regime_execution <- function(root = app_joint_aoa_default_root()) {
+  root <- normalizePath(root, mustWork = TRUE)
+  scenario_root <- app_joint_aoa_scenario_root(root)
+  freeze <- app_joint_shared_verify_manifest(scenario_root,
+    file.path(scenario_root, "scenario_freeze_manifest.csv"))
+  if (!nrow(freeze) || any(!freeze$verified)) {
+    stop("AOA scenario freeze manifest failed before execution.", call. = FALSE)
+  }
+  existing <- file.path(scenario_root, "execution_preparation_manifest.csv")
+  if (file.exists(existing)) {
+    verified <- app_joint_shared_verify_manifest(scenario_root, existing)
+    if (nrow(verified) && all(verified$verified)) {
+      return(invisible(app_read_csv(file.path(scenario_root, "execution_readiness.csv"))))
+    }
+    stop("Existing AOA execution preparation failed verification.", call. = FALSE)
+  }
+  provenance <- app_joint_aoa_historical_provenance(scenario_root)
+  execution <- app_joint_aoa_read_execution_contract()
+  execution_path <- app_write_csv(execution$table,
+    file.path(scenario_root, "frozen_execution_contract.csv"))
+  registry <- app_read_csv(file.path(scenario_root, "candidate_registry.csv"))
+  authority <- registry[registry$source_candidate_role == "anchor_authoritative_v2",
+    , drop = FALSE]
+  fixtures <- app_read_csv(file.path(scenario_root, "fixture_manifest.csv"))
+  if (nrow(authority) != 1L || nrow(fixtures) != 3L ||
+      any(fixtures$protected_rows_persisted != 0L)) {
+    stop("AOA internal baseline inputs are malformed.", call. = FALSE)
+  }
+  baseline_plan <- merge(authority, fixtures[, c("replicate_id", "dgp_seed", "fixture_path")],
+    by = NULL)
+  baseline_plan <- baseline_plan[order(baseline_plan$replicate_id), , drop = FALSE]
+  baseline_plan$r1a_baseline_worker_id <- seq_len(nrow(baseline_plan))
+  contract <- app_joint_aoa_read_contract(file.path(root, "frozen_contract.csv"))
+  baseline_plan$origin_indices <- paste(contract$broad_origins, collapse = ";")
+  oracle_plan <- fixtures[, c("scenario_id", "replicate_id", "dgp_seed", "fixture_path"),
+    drop = FALSE]
+  oracle_plan$oracle_worker_id <- seq_len(nrow(oracle_plan))
+  oracle_plan$origin_indices <- paste(contract$broad_origins, collapse = ";")
+  oracle_plan$oracle_seed_base <- as.integer(oracle_plan$dgp_seed) +
+    execution$oracle_seed_offset
+  oracle_files <- app_joint_aoa_freeze_plan(scenario_root, "oracle", oracle_plan)
+  plan_files <- app_joint_aoa_freeze_plan(scenario_root, "r1a_baseline", baseline_plan)
+  provenance_path <- app_write_csv(provenance,
+    file.path(scenario_root, "baseline_provenance_audit.csv"))
+  readiness <- data.frame(
+    status = "REGIME_SHIFT_ORACLE_AND_INTERNAL_BASELINE_READY_R1A_BLOCKED",
+    scenario_id = provenance$scenario_id,
+    oracle_workers = nrow(oracle_plan),
+    internal_baseline_workers = nrow(baseline_plan),
+    r1a_workers = nrow(app_read_csv(file.path(scenario_root, "r1a_worker_plan.csv"))),
+    protected_rows_used = 0L,
+    protected_arm_b_opened = FALSE,
+    broad_screen_authorized = FALSE,
+    article_updated = FALSE,
+    stringsAsFactors = FALSE)
+  readiness_path <- app_write_csv(readiness, file.path(scenario_root, "execution_readiness.csv"))
+  manifest <- app_joint_shared_write_manifest(scenario_root,
+    c(execution_contract = execution_path, provenance = provenance_path,
+      oracle_files, plan_files, readiness = readiness_path),
+    filename = "execution_preparation_manifest.csv")
+  verified <- app_joint_shared_verify_manifest(scenario_root, manifest)
+  if (any(!verified$verified)) stop("AOA execution preparation manifest failed.", call. = FALSE)
+  app_write_csv(verified, file.path(scenario_root,
+    "execution_preparation_manifest_verification.csv"))
+  invisible(readiness)
+}
+
+app_joint_aoa_normal_mixture_quantiles <- function(mu, sd, tau, report_uniforms) {
+  mu <- as.numeric(mu); sd <- as.numeric(sd); tau <- as.numeric(tau)
+  if (!length(mu) || length(mu) != length(sd) || any(!is.finite(c(mu, sd))) ||
+      any(sd <= 0) || report_uniforms < 2L) {
+    stop("AOA Gaussian mixture components are malformed.", call. = FALSE)
+  }
+  if (max(abs(mu - mu[[1L]])) <= 1e-12 && max(abs(sd - sd[[1L]])) <= 1e-12) {
+    return(mu[[1L]] + sd[[1L]] * stats::qnorm(tau))
+  }
+  nodes <- stats::qnorm((seq_len(report_uniforms) - 0.5) / report_uniforms)
+  samples <- sweep(matrix(rep(nodes, each = length(mu)), nrow = length(mu)),
+    1L, sd, "*")
+  samples <- sweep(samples, 1L, mu, "+")
+  as.numeric(stats::quantile(as.numeric(samples), tau, names = FALSE, type = 8))
+}
+
+app_joint_aoa_recursive_gaussian_mixture <- function(
+    design, fixture, fit, base_contract, origin_indices, execution, transition_seed) {
+  blocks <- app_joint_sw_origin_rows(design, origin_indices,
+    base_contract$calibration_max_lead)
+  score_local <- unlist(blocks, use.names = FALSE)
+  n_score <- length(score_local); M <- execution$recursive_paths
+  uniforms <- app_joint_qdesn_postscore_with_seed(transition_seed,
+    matrix(stats::runif(M * n_score), nrow = M))
+  qhat <- qhat_half <- matrix(NA_real_, nrow = n_score, ncol = length(design$tau))
+  pred_mean <- pred_sd <- numeric(n_score)
+  full_time <- origin <- horizon <- integer(n_score)
+  state_count <- saturated_count <- 0
+  state_max_abs <- 0; state_finite <- TRUE; cursor <- 0L
+  for (block_position in seq_along(blocks)) {
+    block <- blocks[[block_position]]
+    origin_local <- min(block) - 1L
+    origin_full <- design$row_meta$full_time_index[[origin_local]]
+    states <- lapply(design$teacher_forced_states, function(H) {
+      matrix(rep(as.numeric(H[origin_local, ]), M), ncol = M)
+    })
+    initial_lags <- fixture$y_history[
+      origin_full - (seq_len(design$response_lags) - 1L)]
+    lag_buffer <- matrix(rep(initial_lags, M), nrow = M, byrow = TRUE)
+    for (hh in seq_along(block)) {
+      cursor <- cursor + 1L
+      local_target <- block[[hh]]
+      tt <- design$row_meta$full_time_index[[local_target]]
+      raw <- app_joint_qmix_pure_feature_matrix(tt, lag_buffer, design)
+      step <- app_joint_qmix_state_step(states, raw, design, design$reservoir_meta)
+      states <- step$states
+      values <- unlist(states, use.names = FALSE)
+      state_count <- state_count + length(values)
+      saturated_count <- saturated_count + sum(abs(values) > 0.99)
+      state_finite <- state_finite && all(is.finite(values))
+      state_max_abs <- if (all(is.finite(values))) max(state_max_abs, abs(values)) else Inf
+      x <- cbind(`(Intercept)` = 1, step$z)
+      colnames(x) <- colnames(design$X)
+      conditional <- app_joint_ridge_predict_dispatch(fit, x, chunk_size = M)
+      mu <- as.numeric(conditional$mean); sd <- as.numeric(conditional$sd)
+      qhat[cursor, ] <- app_joint_aoa_normal_mixture_quantiles(mu, sd,
+        design$tau, execution$report_uniforms)
+      half <- seq_len(M %/% 2L)
+      qhat_half[cursor, ] <- app_joint_aoa_normal_mixture_quantiles(mu[half], sd[half],
+        design$tau, execution$report_uniforms)
+      pred_mean[[cursor]] <- mean(mu)
+      pred_sd[[cursor]] <- sqrt(max(mean(sd^2 + mu^2) - mean(mu)^2,
+        .Machine$double.eps))
+      generated <- mu + sd * stats::qnorm(app_joint_qmix_open_uniform(uniforms[, cursor]))
+      if (ncol(lag_buffer) > 1L) {
+        lag_buffer[, -1L] <- lag_buffer[, -ncol(lag_buffer), drop = FALSE]
+      }
+      lag_buffer[, 1L] <- generated
+      full_time[[cursor]] <- tt
+      origin[[cursor]] <- origin_indices[[block_position]]
+      horizon[[cursor]] <- hh
+    }
+  }
+  if (any(!is.finite(c(qhat, qhat_half, pred_mean, pred_sd))) || !state_finite) {
+    stop("AOA recursive Gaussian mixture produced nonfinite functionals.", call. = FALSE)
+  }
+  list(qhat = qhat, qhat_half = qhat_half, pred_mean = pred_mean, pred_sd = pred_sd,
+    score_local = score_local, full_time_index = full_time, origin_index = origin,
+    horizon = horizon, transition_seed = as.integer(transition_seed),
+    recursive_state_saturation_fraction = saturated_count / max(state_count, 1),
+    recursive_state_max_abs = state_max_abs, recursive_state_finite = state_finite)
+}
+
+app_joint_aoa_score_ridge_mixture <- function(
+    fixture, candidate, base_contract, origin_indices, execution, oracle) {
+  total_started <- proc.time()[[3L]]
+  design_started <- proc.time()[[3L]]
+  design <- app_joint_pure_build_design(fixture, candidate, base_contract, selector = TRUE)
+  design_seconds <- proc.time()[[3L]] - design_started
+  tr <- design$train_local
+  backend <- if (ncol(design$X) >= length(tr)) "dual" else "primal"
+  fit_started <- proc.time()[[3L]]
+  fit <- app_joint_ridge_fit_dispatch(design$X[tr, , drop = FALSE], design$y[tr],
+    ridge_tau2 = base_contract$ridge_tau2,
+    intercept_var = base_contract$intercept_variance,
+    sigma_a = base_contract$sigma_shape, sigma_b = base_contract$sigma_rate,
+    backend = backend)
+  fit_seconds <- proc.time()[[3L]] - fit_started
+  transition_seed <- as.integer(candidate$dgp_seed[[1L]]) +
+    execution$transition_seed_offset
+  forecast_started <- proc.time()[[3L]]
+  pred <- app_joint_aoa_recursive_gaussian_mixture(design, fixture, fit,
+    base_contract, origin_indices, execution, transition_seed)
+  forecast_seconds <- proc.time()[[3L]] - forecast_started
+  map <- data.frame(origin_index = pred$origin_index, horizon = pred$horizon,
+    full_time_index = pred$full_time_index, stringsAsFactors = FALSE)
+  if (!identical(oracle$forecast_map, map)) {
+    stop("AOA candidate forecast does not align with the frozen DGP oracle.", call. = FALSE)
+  }
+  tau <- as.numeric(design$tau)
+  weights <- app_joint_shared_weights(tau)
+  primary <- app_joint_recursive_oracle_point_score(oracle, pred$qhat,
+    tau, weights)
+  half <- app_joint_recursive_oracle_point_score(oracle, pred$qhat_half,
+    tau, weights)
+  realized_rows <- app_joint_shared_acrps(oracle$observed_y, pred$qhat, tau)
+  oracle_error <- pred$qhat - oracle$true_q
+  half_shift <- abs(primary$origin_marginal_dgp_integrated_acrps -
+    half$origin_marginal_dgp_integrated_acrps) /
+    max(abs(primary$origin_marginal_dgp_integrated_acrps), 1e-12)
+  summary <- cbind(candidate, data.frame(status = "completed",
+    method = "normal_ridge_recursive_predictive_mixture",
+    forecast_operator = "gaussian_posterior_predictive_mixture",
+    ridge_backend = backend,
+    covariance_representation = fit$covariance_representation,
+    materialized_parameter_covariance = isTRUE(fit$materialized_parameter_covariance),
+    n_analysis = nrow(design$X), n_train = length(tr),
+    n_calibration_scored = length(pred$score_local),
+    origin_indices = paste(origin_indices, collapse = ";"),
+    protected_rows_loaded = design$diagnostic$protected_rows_loaded,
+    n_features = ncol(design$X), effective_rank = design$diagnostic$effective_rank,
+    condition_number = design$diagnostic$condition_number,
+    state_saturation_fraction = design$diagnostic$state_saturation_fraction,
+    recursive_state_saturation_fraction = pred$recursive_state_saturation_fraction,
+    recursive_state_max_abs = pred$recursive_state_max_abs,
+    recursive_state_finite = pred$recursive_state_finite,
+    recursive_paths = execution$recursive_paths,
+    report_uniform_count = execution$report_uniforms,
+    transition_seed = pred$transition_seed,
+    origin_marginal_dgp_integrated_acrps =
+      primary$origin_marginal_dgp_integrated_acrps,
+    realized_acrps = primary$realized_acrps,
+    calibration_acrps_mean = mean(realized_rows),
+    calibration_acrps_sd = stats::sd(realized_rows),
+    particle_half_dgp_integrated_acrps =
+      half$origin_marginal_dgp_integrated_acrps,
+    particle_half_relative_shift = half_shift,
+    particle_stability_review = half_shift > execution$particle_half_review,
+    calibration_mae = mean(abs(pred$pred_mean - oracle$observed_y)),
+    calibration_rmse = sqrt(mean((pred$pred_mean - oracle$observed_y)^2)),
+    calibration_oracle_quantile_mae = mean(abs(oracle_error)),
+    calibration_oracle_quantile_rmse = sqrt(mean(oracle_error^2)),
+    design_seconds = design_seconds, fit_seconds = fit_seconds,
+    forecast_seconds = forecast_seconds,
+    runtime_seconds = proc.time()[[3L]] - total_started,
+    peak_rss_kib = app_joint_sw_vm_hwm_kib(), stringsAsFactors = FALSE))
+  detail <- data.frame(full_time_index = pred$full_time_index,
+    origin_index = pred$origin_index, horizon = pred$horizon,
+    y = oracle$observed_y, pred_mean = pred$pred_mean, pred_sd = pred$pred_sd,
+    realized_acrps = realized_rows, stringsAsFactors = FALSE)
+  list(summary = summary, detail = detail, fit = fit, design = design)
+}
+
+app_joint_aoa_ridge_stage_summary <- function(result, row, stage, warnings, started) {
+  summary <- cbind(result$summary, app_joint_pht4_location_metrics(result))
+  summary$aoa_stage <- stage
+  summary$warning_count <- length(warnings)
+  summary$warning_messages <- paste(warnings, collapse = " | ")
+  summary$runtime_seconds_total <- as.numeric(difftime(Sys.time(), started, units = "secs"))
+  summary$scientific_eligibility <- stage == "r1a"
+  summary$hard_functional_pass <-
+    isTRUE(app_as_bool_vec(summary$location_functionals_finite)[[1L]]) &&
+    isTRUE(app_as_bool_vec(summary$recursive_state_finite)[[1L]]) &&
+    as.integer(summary$protected_rows_loaded[[1L]]) == 0L &&
+    all(is.finite(c(summary$training_location_mae[[1L]],
+      summary$horizon1_location_mae[[1L]], summary$recursive_location_mae[[1L]],
+      summary$origin_marginal_dgp_integrated_acrps[[1L]],
+      summary$realized_acrps[[1L]])))
+  summary
+}
+
+app_joint_aoa_run_ridge_stage <- function(root, stage, worker_id) {
+  if (!stage %in% c("r1a_baseline", "r1a", "r1b")) {
+    stop("AOA ridge worker stage is unsupported.", call. = FALSE)
+  }
+  scenario_root <- app_joint_aoa_scenario_root(root)
+  app_joint_aoa_verify_plan(scenario_root, stage)
+  if (stage == "r1a") {
+    decision_path <- file.path(scenario_root, "r1a_baseline_decision.csv")
+    if (!file.exists(decision_path) ||
+        !isTRUE(app_as_bool_vec(app_read_csv(decision_path)$r1a_authorized)[[1L]])) {
+      stop("AOA R1A requires a passing matched internal baseline.", call. = FALSE)
+    }
+  }
+  spec <- app_joint_aoa_stage_spec(stage)
+  plan <- app_read_csv(file.path(scenario_root, spec[["plan"]]))
+  row <- plan[plan[[spec[["id"]]]] == as.integer(worker_id), , drop = FALSE]
+  if (nrow(row) != 1L) stop("AOA ridge worker ID is not unique.", call. = FALSE)
+  out <- app_joint_aoa_worker_dir(scenario_root, stage, worker_id)
+  if (file.exists(file.path(out, "DONE")) &&
+      file.exists(file.path(out, "artifact_manifest.csv"))) {
+    verified <- app_joint_shared_verify_manifest(out, file.path(out, "artifact_manifest.csv"))
+    if (nrow(verified) && all(verified$verified)) return(invisible(out))
+  }
+  tmp <- paste0(out, ".tmp_", Sys.getpid())
+  unlink(tmp, recursive = TRUE, force = TRUE); app_ensure_dir(tmp)
+  campaign_root <- app_joint_aoa_campaign_root(scenario_root)
+  base <- app_joint_sw_read_contract(file.path(campaign_root, "stronger_window_base_contract.csv"))
+  execution <- app_joint_aoa_read_execution_contract(file.path(scenario_root,
+    "frozen_execution_contract.csv"))
+  oracle_decision_path <- file.path(scenario_root, "oracle_decision.csv")
+  if (!file.exists(oracle_decision_path) ||
+      !isTRUE(app_as_bool_vec(app_read_csv(oracle_decision_path)$oracle_authorized)[[1L]])) {
+    stop("AOA ridge workers require a passing origin-marginal oracle bank.", call. = FALSE)
+  }
+  oracle_registry <- app_read_csv(file.path(scenario_root, "oracle_registry.csv"))
+  oracle_row <- oracle_registry[oracle_registry$replicate_id == row$replicate_id[[1L]],
+    , drop = FALSE]
+  if (nrow(oracle_row) != 1L || !file.exists(oracle_row$oracle_path[[1L]]) ||
+      !identical(app_sha256_file(oracle_row$oracle_path[[1L]]),
+        oracle_row$oracle_sha256[[1L]])) {
+    stop("AOA ridge worker oracle identity failed.", call. = FALSE)
+  }
+  oracle <- readRDS(oracle_row$oracle_path[[1L]])
+  fixture <- readRDS(row$fixture_path[[1L]])
+  origins <- as.integer(strsplit(as.character(row$origin_indices[[1L]]), ";",
+    fixed = TRUE)[[1L]])
+  started <- Sys.time()
+  captured <- app_joint_sw_capture_warnings(function() {
+    tryCatch(app_joint_aoa_score_ridge_mixture(fixture, row, base, origins,
+      execution, oracle), error = identity)
+  })
+  warnings <- captured$warnings
+  if (inherits(captured$value, "error")) {
+    summary <- cbind(row, data.frame(status = "contract_disqualified",
+      disqualification_reason = conditionMessage(captured$value),
+      protected_rows_loaded = 0L, recursive_state_finite = FALSE,
+      training_location_mae = NA_real_, training_location_rmse = NA_real_,
+      horizon1_location_mae = NA_real_, recursive_location_mae = NA_real_,
+      calibration_acrps_mean = NA_real_, calibration_acrps_sd = NA_real_,
+      origin_marginal_dgp_integrated_acrps = NA_real_, realized_acrps = NA_real_,
+      forecast_operator = "gaussian_posterior_predictive_mixture",
+      location_functionals_finite = FALSE, hard_functional_pass = FALSE,
+      warning_count = length(warnings), warning_messages = paste(warnings, collapse = " | "),
+      runtime_seconds_total = as.numeric(difftime(Sys.time(), started, units = "secs")),
+      aoa_stage = stage, scientific_eligibility = stage == "r1a",
+      stringsAsFactors = FALSE))
+  } else {
+    summary <- app_joint_aoa_ridge_stage_summary(captured$value, row, stage,
+      warnings, started)
+    summary$disqualification_reason <- ""
+  }
+  git_state <- app_joint_shared_git_state()
+  summary$source_git_head <- git_state$head[[1L]]
+  summary$source_git_branch <- git_state$branch[[1L]]
+  summary$worker_plan_sha256 <- readLines(file.path(scenario_root,
+    paste0(stage, "_plan.sha256")), warn = FALSE)[[1L]]
+  summary$fixture_sha256 <- app_sha256_file(row$fixture_path[[1L]])
+  summary$oracle_sha256 <- oracle_row$oracle_sha256[[1L]]
+  files <- c(summary = app_write_csv(summary, file.path(tmp, "summary.csv")),
+    warnings = app_write_csv(data.frame(warning_index = seq_along(warnings),
+      warning_message = as.character(warnings), stringsAsFactors = FALSE),
+      file.path(tmp, "warnings.csv")))
+  app_joint_shared_write_manifest(tmp, files)
+  verified <- app_joint_shared_verify_manifest(tmp, file.path(tmp, "artifact_manifest.csv"))
+  if (!nrow(verified) || any(!verified$verified)) {
+    stop("AOA ridge worker artifact manifest failed.", call. = FALSE)
+  }
+  writeLines("completed", file.path(tmp, "DONE"))
+  if (dir.exists(out)) unlink(out, recursive = TRUE, force = TRUE)
+  app_ensure_dir(dirname(out))
+  if (!file.rename(tmp, out)) stop("Could not publish AOA ridge worker.", call. = FALSE)
+  invisible(out)
+}
+
+app_joint_aoa_ridge_aggregate <- function(scores) {
+  groups <- split(scores, scores$candidate_id)
+  app_bind_rows_fill(lapply(groups, function(x) {
+    meta <- x[1L, intersect(c("scenario_id", "candidate_id", "candidate_role",
+      "source_candidate_id", "source_candidate_role", "structural_signature",
+      "architecture_signature", "D", "n", "retained_state_budget", "response_lags",
+      "alpha", "rho", "pi_w", "pi_in", "input_scale", "reservoir_seed",
+      "rho_requested_max", "diagnostic_only", "joint_backend_eligible", "tranche"),
+      names(x)), drop = FALSE]
+    completed <- x$status == "completed" & app_as_bool_vec(x$hard_functional_pass)
+    mean_or_inf <- function(field) {
+      value <- as.numeric(x[[field]])
+      if (all(completed) && all(is.finite(value))) mean(value) else Inf
+    }
+    cbind(meta, data.frame(replicates = nrow(x), completed_replicates = sum(completed),
+      training_location_mae_mean = mean_or_inf("training_location_mae"),
+      training_location_mae_worst = if (all(completed)) max(x$training_location_mae) else Inf,
+      training_location_rmse_mean = mean_or_inf("training_location_rmse"),
+      horizon1_location_mae_mean = mean_or_inf("horizon1_location_mae"),
+      horizon1_location_mae_worst = if (all(completed)) max(x$horizon1_location_mae) else Inf,
+      recursive_location_mae_mean = mean_or_inf("recursive_location_mae"),
+      recursive_location_mae_worst = if (all(completed)) max(x$recursive_location_mae) else Inf,
+      origin_marginal_dgp_integrated_acrps_mean =
+        mean_or_inf("origin_marginal_dgp_integrated_acrps"),
+      origin_marginal_dgp_integrated_acrps_worst = if (all(completed)) {
+        max(x$origin_marginal_dgp_integrated_acrps)
+      } else Inf,
+      realized_acrps_mean = mean_or_inf("realized_acrps"),
+      calibration_acrps_mean = mean_or_inf("calibration_acrps_mean"),
+      calibration_acrps_worst = if (all(completed)) max(x$calibration_acrps_mean) else Inf,
+      hard_functional_pass_all = all(completed),
+      warning_count_sum = sum(as.integer(x$warning_count)),
+      runtime_seconds_mean = mean(as.numeric(x$runtime_seconds_total)),
+      stringsAsFactors = FALSE))
+  }))
+}
+
+app_joint_aoa_finalize_r1a_baseline <- function(root = app_joint_aoa_default_root()) {
+  scenario_root <- app_joint_aoa_scenario_root(root)
+  scores <- app_joint_aoa_collect(scenario_root, "r1a_baseline")
+  aggregate <- app_joint_aoa_ridge_aggregate(scores)
+  expected_head <- app_joint_shared_git_state()$head[[1L]]
+  expected_plan <- readLines(file.path(scenario_root, "r1a_baseline_plan.sha256"),
+    warn = FALSE)[[1L]]
+  execution <- app_joint_aoa_read_execution_contract(file.path(scenario_root,
+    "frozen_execution_contract.csv"))
+  pass <- nrow(scores) == 3L && nrow(aggregate) == 1L &&
+    aggregate$replicates[[1L]] == 3L && aggregate$hard_functional_pass_all[[1L]] &&
+    all(as.integer(scores$protected_rows_loaded) == 0L) &&
+    all(scores$source_git_head == expected_head) &&
+    all(scores$worker_plan_sha256 == expected_plan) &&
+    all(scores$forecast_operator == "gaussian_posterior_predictive_mixture") &&
+    all(as.integer(scores$recursive_paths) == execution$recursive_paths) &&
+    all(as.integer(scores$report_uniform_count) == execution$report_uniforms) &&
+    all(as.integer(scores$transition_seed) ==
+      as.integer(scores$dgp_seed) + execution$transition_seed_offset) &&
+    all(is.finite(as.matrix(aggregate[, c("training_location_mae_mean",
+      "horizon1_location_mae_mean", "recursive_location_mae_mean",
+      "origin_marginal_dgp_integrated_acrps_mean", "realized_acrps_mean")])))
+  decision <- data.frame(
+    status = if (pass) "INTERNAL_BASELINE_COMPLETE_R1A_AUTHORIZED" else
+      "INTERNAL_BASELINE_FAILED_R1A_BLOCKED",
+    r1a_authorized = pass,
+    protected_arm_b_opened = FALSE,
+    protected_rows_used = sum(as.integer(scores$protected_rows_loaded)),
+    stringsAsFactors = FALSE)
+  files <- c(scores = app_write_csv(scores, file.path(scenario_root,
+      "r1a_baseline_scores.csv")),
+    aggregate = app_write_csv(aggregate, file.path(scenario_root,
+      "r1a_baseline_aggregate.csv")),
+    decision = app_write_csv(decision, file.path(scenario_root,
+      "r1a_baseline_decision.csv")),
+    health = app_write_csv(app_joint_aoa_health(scenario_root, "r1a_baseline"),
+      file.path(scenario_root, "r1a_baseline_health.csv")))
+  manifest <- app_joint_shared_write_manifest(scenario_root, files,
+    filename = "r1a_baseline_manifest.csv")
+  verified <- app_joint_shared_verify_manifest(scenario_root, manifest)
+  if (!pass || any(!verified$verified)) stop("AOA internal baseline failed.", call. = FALSE)
+  decision
+}
+
+app_joint_aoa_boundary_flag <- function(x, axes = app_joint_aoa_read_axes()) {
+  scalar_boundary <- function(value, range) isTRUE(all.equal(value, min(range))) ||
+    isTRUE(all.equal(value, max(range)))
+  vapply(seq_len(nrow(x)), function(i) {
+    alpha <- app_joint_shared_parse_num_vec(x$alpha[[i]])
+    rho <- app_joint_shared_parse_num_vec(x$rho[[i]])
+    scalar_boundary(as.integer(x$D[[i]]), axes$depth) ||
+      scalar_boundary(as.integer(x$response_lags[[i]]), axes$response_lags) ||
+      scalar_boundary(as.numeric(x$input_scale[[i]]), axes$input_scale) ||
+      scalar_boundary(as.integer(x$retained_state_budget[[i]]),
+        c(axes$promotable_state_budget, axes$diagnostic_state_budget)) ||
+      any(abs(alpha - axes$alpha_range[[1L]]) < 1e-10 |
+        abs(alpha - axes$alpha_range[[2L]]) < 1e-10) ||
+      any(abs(rho - max(c(axes$rho_subcritical_range, axes$rho_supercritical))) < 1e-10)
+  }, logical(1L))
+}
+
+app_joint_aoa_fixture_stability <- function(scores, aggregate) {
+  completed <- scores[scores$status == "completed" &
+    app_as_bool_vec(scores$hard_functional_pass), , drop = FALSE]
+  completed$fixture_rank_fraction <- ave(
+    completed$origin_marginal_dgp_integrated_acrps,
+    completed$replicate_id, FUN = function(v) rank(v, ties.method = "average") / length(v))
+  stable <- vapply(aggregate$candidate_id, function(id) {
+    value <- completed$fixture_rank_fraction[completed$candidate_id == id]
+    length(value) == 3L && all(is.finite(value)) && diff(range(value)) <= 0.25
+  }, logical(1L))
+  stable
+}
+
+app_joint_aoa_coverage <- function(aggregate, registry) {
+  roles <- sort(unique(registry$candidate_role))
+  role_rows <- app_bind_rows_fill(lapply(roles, function(role) {
+    expected <- sum(registry$tranche == "A" & registry$candidate_role == role)
+    observed <- sum(aggregate$candidate_role == role)
+    data.frame(required_stratum = paste0("role:", role), expected = expected,
+      observed = observed, coverage_pass = observed == expected, stringsAsFactors = FALSE)
+  }))
+  boundary_rows <- data.frame(required_stratum = c("depth_min", "depth_max",
+    "lag_min", "lag_max", "promotable", "diagnostic", "subcritical", "supercritical"),
+    expected = 1L,
+    observed = c(sum(aggregate$D == min(registry$D)), sum(aggregate$D == max(registry$D)),
+      sum(aggregate$response_lags == min(registry$response_lags)),
+      sum(aggregate$response_lags == max(registry$response_lags)),
+      sum(!app_as_bool_vec(aggregate$diagnostic_only)),
+      sum(app_as_bool_vec(aggregate$diagnostic_only)),
+      sum(aggregate$rho_requested_max < 1), sum(aggregate$rho_requested_max >= 1)),
+    stringsAsFactors = FALSE)
+  boundary_rows$coverage_pass <- boundary_rows$observed >= boundary_rows$expected
+  rbind(role_rows, boundary_rows)
+}
+
+app_joint_aoa_finalize_r1a <- function(root = app_joint_aoa_default_root()) {
+  scenario_root <- app_joint_aoa_scenario_root(root)
+  scores <- app_joint_aoa_collect(scenario_root, "r1a")
+  plan <- app_read_csv(file.path(scenario_root, "r1a_worker_plan.csv"))
+  contract <- app_joint_aoa_read_contract(file.path(app_joint_aoa_campaign_root(scenario_root),
+    "frozen_contract.csv"))
+  if (nrow(scores) != nrow(plan) || nrow(scores) != contract$tranche_a_count * 3L ||
+      length(unique(scores$candidate_id)) != contract$tranche_a_count ||
+      any(table(scores$candidate_id) != 3L) || any(as.integer(scores$protected_rows_loaded) != 0L)) {
+    stop("AOA R1A terminal cardinality or leakage gate failed.", call. = FALSE)
+  }
+  expected_head <- app_joint_shared_git_state()$head[[1L]]
+  expected_plan <- readLines(file.path(scenario_root, "r1a_plan.sha256"), warn = FALSE)[[1L]]
+  execution <- app_joint_aoa_read_execution_contract(file.path(scenario_root,
+    "frozen_execution_contract.csv"))
+  if (any(scores$source_git_head != expected_head) ||
+      any(scores$worker_plan_sha256 != expected_plan) ||
+      any(scores$forecast_operator != "gaussian_posterior_predictive_mixture") ||
+      any(as.integer(scores$recursive_paths) != execution$recursive_paths) ||
+      any(as.integer(scores$report_uniform_count) != execution$report_uniforms) ||
+      any(as.integer(scores$transition_seed) !=
+        as.integer(scores$dgp_seed) + execution$transition_seed_offset) ||
+      any(vapply(split(scores$oracle_sha256, scores$replicate_id),
+        function(x) length(unique(x)) != 1L, logical(1L)))) {
+    stop("AOA R1A source or plan identity gate failed.", call. = FALSE)
+  }
+  aggregate <- app_joint_aoa_ridge_aggregate(scores)
+  baseline <- app_read_csv(file.path(scenario_root, "r1a_baseline_aggregate.csv"))
+  margin <- function(value, reference, relative, absolute) {
+    value <= reference + max(abs(reference) * relative, absolute)
+  }
+  aggregate$fit_capable <- app_as_bool_vec(aggregate$hard_functional_pass_all) &
+    !app_as_bool_vec(aggregate$diagnostic_only) &
+    mapply(margin, aggregate$training_location_mae_mean,
+      MoreArgs = list(reference = baseline$training_location_mae_mean[[1L]],
+        relative = contract$median_relative_margin,
+        absolute = contract$median_absolute_margin)) &
+    mapply(margin, aggregate$horizon1_location_mae_mean,
+      MoreArgs = list(reference = baseline$horizon1_location_mae_mean[[1L]],
+        relative = contract$horizon1_relative_margin,
+        absolute = contract$horizon1_absolute_margin))
+  aggregate$improves_baseline <- aggregate$fit_capable &
+    aggregate$origin_marginal_dgp_integrated_acrps_mean <
+      baseline$origin_marginal_dgp_integrated_acrps_mean[[1L]]
+  aggregate$fixture_rank_stable <- app_joint_aoa_fixture_stability(scores, aggregate)
+  aggregate$on_search_boundary <- app_joint_aoa_boundary_flag(aggregate,
+    app_joint_aoa_read_axes(file.path(app_joint_aoa_campaign_root(scenario_root),
+      "frozen_axes.csv")))
+  order_index <- order(!aggregate$fit_capable,
+    aggregate$origin_marginal_dgp_integrated_acrps_mean,
+    aggregate$recursive_location_mae_worst, aggregate$training_location_mae_mean,
+    aggregate$retained_state_budget, aggregate$candidate_id)
+  aggregate$rank <- match(seq_len(nrow(aggregate)), order_index)
+  registry <- app_read_csv(file.path(scenario_root, "candidate_registry.csv"))
+  coverage <- app_joint_aoa_coverage(aggregate, registry)
+  trigger <- app_joint_aoa_tranche_b_decision(aggregate, coverage, contract)
+  launch_b <- any(trigger$fired)
+  fixtures <- app_read_csv(file.path(scenario_root, "fixture_manifest.csv"))
+  next_files <- character()
+  if (launch_b) {
+    candidates <- registry[registry$tranche == "B", , drop = FALSE]
+    next_plan <- merge(candidates,
+      fixtures[, c("replicate_id", "dgp_seed", "fixture_path")], by = NULL)
+    next_plan <- next_plan[order(next_plan$replicate_id, next_plan$candidate_id), , drop = FALSE]
+    next_plan$r1b_worker_id <- seq_len(nrow(next_plan))
+    next_plan$origin_indices <- paste(contract$broad_origins, collapse = ";")
+    next_files <- app_joint_aoa_freeze_plan(scenario_root, "r1b", next_plan)
+    next_stage <- "r1b"
+  } else {
+    pool <- aggregate[aggregate$fit_capable &
+      app_as_bool_vec(aggregate$joint_backend_eligible), , drop = FALSE]
+    pool <- pool[order(pool$rank), , drop = FALSE]
+    authority <- registry[registry$source_candidate_role == "anchor_authoritative_v2",
+      , drop = FALSE]
+    selected_ids <- unique(c(authority$candidate_id, head(pool$candidate_id, 1023L)))
+    candidates <- registry[match(selected_ids, registry$candidate_id), , drop = FALSE]
+    if (nrow(candidates) != 1024L || anyNA(candidates$candidate_id)) {
+      stop("AOA R1A did not yield the frozen 1,024-candidate R2 frontier.", call. = FALSE)
+    }
+    next_plan <- merge(candidates,
+      fixtures[, c("replicate_id", "dgp_seed", "fixture_path")], by = NULL)
+    next_plan <- next_plan[order(next_plan$replicate_id, next_plan$candidate_id), , drop = FALSE]
+    next_plan$r2_worker_id <- seq_len(nrow(next_plan))
+    next_plan$origin_indices <- paste(contract$calibration_origins, collapse = ";")
+    next_files <- app_joint_aoa_freeze_plan(scenario_root, "r2", next_plan)
+    next_stage <- "r2"
+  }
+  decision <- data.frame(
+    status = if (launch_b) "R1A_COMPLETE_R1B_FROZEN_NOT_LAUNCHED" else
+      "R1A_COMPLETE_R2_FROZEN_NOT_LAUNCHED",
+    terminal_workers = nrow(scores),
+    contract_disqualified_workers = sum(scores$status == "contract_disqualified"),
+    fit_capable_candidates = sum(aggregate$fit_capable),
+    baseline_improving_candidates = sum(aggregate$improves_baseline),
+    next_stage = next_stage,
+    next_stage_workers = nrow(next_plan),
+    next_stage_launched = FALSE,
+    protected_arm_b_opened = FALSE,
+    article_updated = FALSE,
+    stringsAsFactors = FALSE)
+  files <- c(scores = app_write_csv(scores, file.path(scenario_root, "r1a_scores.csv")),
+    aggregate = app_write_csv(aggregate, file.path(scenario_root, "r1a_aggregate.csv")),
+    coverage = app_write_csv(coverage, file.path(scenario_root, "r1a_coverage.csv")),
+    triggers = app_write_csv(trigger, file.path(scenario_root, "r1a_tranche_b_decision.csv")),
+    decision = app_write_csv(decision, file.path(scenario_root, "r1a_decision.csv")),
+    health = app_write_csv(app_joint_aoa_health(scenario_root, "r1a"),
+      file.path(scenario_root, "r1a_health.csv")), next_files)
+  manifest <- app_joint_shared_write_manifest(scenario_root, files,
+    filename = "r1a_final_manifest.csv")
+  verified <- app_joint_shared_verify_manifest(scenario_root, manifest)
+  if (any(!verified$verified)) stop("AOA R1A final manifest failed.", call. = FALSE)
+  app_write_csv(verified, file.path(scenario_root, "r1a_final_manifest_verification.csv"))
+  decision
 }
 
 app_joint_aoa_check <- function(root = app_joint_aoa_default_root()) {

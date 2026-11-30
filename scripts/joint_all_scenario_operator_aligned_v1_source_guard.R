@@ -5,8 +5,8 @@ app_joint_aoa_source_constants <- function() {
     parent_head = "99ca362b4f973869c1b770309e0f923a1dd30b9f",
     manifest = paste0("docs/reproducibility/",
       "joint_qdesn_all_scenario_operator_aligned_v1_sources_20261129.csv"),
-    manifest_sha256 = "743318ce62063de58ee31fcacd307b603c6073e73e5f322231d7c288ef95b1a1",
-    expected_paths = 13L,
+    manifest_sha256 = "208c3ace5a6f64a2d63ea4e27a5b715b1ac7231a5434d9971459ecb367c827d6",
+    expected_paths = 23L,
     scopes = c("application/R", "application/config", "application/scripts", "application/tests"))
 }
 
@@ -21,7 +21,7 @@ app_joint_aoa_source_structure <- function(manifest) {
     "manifest schema is exact")
   require(nrow(manifest) == constants$expected_paths && !anyNA(manifest) &&
     !anyDuplicated(manifest$path) && identical(manifest$path, sort(manifest$path, method = "radix")),
-    "manifest contains exactly thirteen sorted unique scientific paths")
+    "manifest contains exactly twenty-three sorted unique scientific paths")
   require(all(manifest$role == "joint_all_scenario_operator_aligned_v1"),
     "roles cannot broaden authorization")
   require(all(manifest$mode %in% c("100644", "100755")) &&
@@ -81,7 +81,7 @@ app_check_joint_aoa_sources <- function(repo_root,
     git(c("diff", "--cached", "--no-ext-diff", "--no-renames", "--name-only",
       constants$parent_head, "--", constants$scopes)))
   check(setequal(changes, manifest$path) && length(changes) == nrow(manifest),
-    "scientific delta from the frozen parent is exactly thirteen additive paths")
+    "scientific delta from the frozen parent is exactly twenty-three additive paths")
   untracked <- git(c("ls-files", "--others", "--", constants$scopes))
   untracked <- untracked[!grepl("(^|/)__pycache__/[^/]+[.]pyc$", untracked)]
   check(length(untracked) == 0L, "untracked scientific implementations are absent")

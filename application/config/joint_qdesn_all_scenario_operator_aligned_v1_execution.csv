@@ -1,0 +1,13 @@
+section,name,value,type,description
+identity,execution_contract_version,joint_qdesn_all_scenario_operator_aligned_v1_execution,character,Operator-aligned broad-screen execution contract.
+forecast,screening_recursive_paths,16,integer,Common recursive Gaussian response paths per ridge candidate.
+forecast,screening_report_uniform_count,32,integer,Deterministic quadrature uniforms per conditional Gaussian component.
+forecast,transition_seed_offset,17000000,integer,Candidate-independent transition-uniform seed offset from the fixture DGP seed.
+oracle,oracle_paths_per_shard,4096,integer,Origin-marginal DGP trajectories per reusable oracle shard.
+oracle,oracle_shards,8,integer,Independent shards per internal selector fixture.
+oracle,oracle_seed_offset,19000000,integer,Oracle seed offset from the fixture DGP seed.
+oracle,oracle_split_tolerance,0.01,numeric,Maximum relative split-half oracle-score difference.
+oracle,oracle_analytic_tolerance,0.01,numeric,Maximum relative horizon-one analytic discrepancy.
+diagnostic,particle_half_relative_review_threshold,0.10,numeric,Review threshold for the 16-path versus 8-path score shift.
+score,primary_score,origin_marginal_dgp_integrated_acrps,character,Known-DGP expected finite-grid quantile score for recursive forecasts.
+score,secondary_score,realized_acrps,character,Realized finite-grid score retained as secondary evidence.

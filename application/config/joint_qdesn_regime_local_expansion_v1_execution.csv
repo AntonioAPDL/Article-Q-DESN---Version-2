@@ -1,0 +1,29 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_regime_local_expansion_v1,character,Single predeclared regime-shift local expansion control.
+identity,scenario_id,regime_shift,character,Only authorized scenario.
+identity,required_scientific_head,aee8181eab15dcd7c87b8733a5af43550cebeb01,character,Immutable scorer commit shared by R1A R1B and local workers.
+identity,required_scientific_branch,work/joint-qdesn-all-scenario-operator-aligned-base-v1-20261129,character,Immutable scientific source branch.
+freeze,required_r1b_plan_sha256,691420b205815ab49887f74c487569bc154bc68baedac1d40c438fd6687538c0,character,Frozen tranche-B plan.
+freeze,required_r1b_terminal_workers,12288,integer,Required completed tranche-B workers.
+design,source_anchor_count,32,integer,Combined-screen top anchors used equally.
+design,candidates_per_anchor,32,integer,Unique perturbations retained per anchor.
+design,proposal_multiplier,4,integer,Deterministic proposal oversupply before deduplication.
+design,local_candidate_count,1024,integer,Exact local candidate count.
+design,fixture_count,3,integer,Existing unprotected selector fixtures.
+design,local_worker_count,3072,integer,Exact local worker count.
+design,expanded_input_scale,0.0005;0.001;0.002;0.003;0.004;0.005;0.0075;0.01;0.015;0.02;0.03;0.05;0.075;0.10;0.15;0.25;0.50;1;2;3;4;5,numeric_vector,One-sided and local input-scale expansion.
+design,local_response_lags,1;2;3;4;5;6;8;10;12;15;24,integer_vector,Short-memory neighborhood including the natural lower boundary.
+design,local_state_budgets,8;10;12;16;20;24;32;40;48;56;64;72;80;84,integer_vector,Joint-eligible local state budgets.
+design,alpha_lower,0.0005,numeric,Strictly positive local leakage lower support.
+design,alpha_upper,0.9998,numeric,Strictly subunit local leakage upper support.
+design,rho_lower,0.005,numeric,Positive local subcritical radius lower support.
+design,rho_upper,1.20,numeric,Frozen maximum supercritical radius.
+design,pi_lower,0.0005,numeric,Positive sparsity lower support.
+design,pi_upper,1,numeric,Sparsity upper support.
+decision,r2_candidate_ceiling,1024,integer,Maximum candidates entering ten-origin R2.
+decision,local_expansion_maximum,1,integer,No repeated local architecture expansion.
+runtime,maximum_physical_workers,15,integer,Maximum distinct Muscat physical workers.
+runtime,minimum_reserved_physical_cores,3,integer,Physical cores retained for other work and responsiveness.
+runtime,minimum_data_free_gib,80,numeric,Required durable data free space.
+runtime,minimum_available_memory_gib,128,numeric,Required available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

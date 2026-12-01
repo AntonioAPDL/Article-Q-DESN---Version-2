@@ -146,6 +146,27 @@ app_joint_aoa_r1b_apply_screen_rules <- function(aggregate, scores, baseline,
   aggregate
 }
 
+app_joint_aoa_r1b_normalize_stage_id <- function(scores, stage_id) {
+  require <- app_joint_aoa_r1b_require
+  index <- which(names(scores) == stage_id)
+  require(length(index) == 1L, paste("expected exactly one", stage_id, "column"))
+  names(scores)[index] <- "screen_worker_id"
+  scores
+}
+
+app_joint_aoa_r1b_combine_scores <- function(scores_a, scores_b) {
+  require <- app_joint_aoa_r1b_require
+  scores_a <- app_joint_aoa_r1b_normalize_stage_id(scores_a, "r1a_worker_id")
+  scores_b <- app_joint_aoa_r1b_normalize_stage_id(scores_b, "r1b_worker_id")
+  require(identical(names(scores_a), names(scores_b)),
+    "R1A and R1B substantive schemas differ")
+  classes_a <- vapply(scores_a, function(x) paste(class(x), collapse = "/"), character(1L))
+  classes_b <- vapply(scores_b, function(x) paste(class(x), collapse = "/"), character(1L))
+  require(identical(unname(classes_a), unname(classes_b)),
+    "R1A and R1B column classes differ")
+  rbind(scores_a, scores_b)
+}
+
 app_joint_aoa_r1b_full_coverage <- function(aggregate, registry) {
   roles <- sort(unique(registry$candidate_role))
   role_rows <- app_bind_rows_fill(lapply(roles, function(role) {
@@ -238,7 +259,7 @@ app_joint_aoa_finalize_r1b <- function(root, control_root,
   plan_a <- app_read_csv(file.path(scenario_root, "r1a_worker_plan.csv"))
   plan_b <- app_read_csv(file.path(scenario_root, "r1b_worker_plan.csv"))
   registry <- app_read_csv(file.path(scenario_root, "candidate_registry.csv"))
-  scores <- rbind(scores_a, scores_b)
+  scores <- app_joint_aoa_r1b_combine_scores(scores_a, scores_b)
   require <- app_joint_aoa_r1b_require
   require(nrow(scores_a) == nrow(plan_a) && nrow(scores_b) == nrow(plan_b) &&
     nrow(scores) == 24576L, "combined worker cardinality failed")

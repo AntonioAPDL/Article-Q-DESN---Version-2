@@ -27,6 +27,21 @@ local({
   check(control$maximum_workers == 15L && control$minimum_reserved_cores == 3L &&
     identical(control$pinned_r_version, "4.6.0"), "capacity contract")
 
+  score_a <- data.frame(candidate_id = "a", r1a_worker_id = 1L,
+    score = 0.5, stringsAsFactors = FALSE)
+  score_b <- data.frame(candidate_id = "b", r1b_worker_id = 2L,
+    score = 0.4, stringsAsFactors = FALSE)
+  combined <- app_joint_aoa_r1b_combine_scores(score_a, score_b)
+  check(nrow(combined) == 2L && identical(names(combined),
+    c("candidate_id", "screen_worker_id", "score")) &&
+    identical(combined$screen_worker_id, 1:2), "stage IDs normalize without schema loss")
+  bad_name <- score_b; names(bad_name)[[3L]] <- "other_score"
+  reject(app_joint_aoa_r1b_combine_scores(score_a, bad_name),
+    "substantive schema mismatch rejected")
+  bad_class <- score_b; bad_class$score <- as.character(bad_class$score)
+  reject(app_joint_aoa_r1b_combine_scores(score_a, bad_class),
+    "substantive class mismatch rejected")
+
   aggregate <- data.frame(candidate_id = sprintf("c%03d", 1:40), rank = 1:40,
     fit_capable = TRUE, joint_backend_eligible = TRUE, improves_baseline = TRUE,
     on_search_boundary = c(rep(TRUE, 7L), rep(FALSE, 33L)),

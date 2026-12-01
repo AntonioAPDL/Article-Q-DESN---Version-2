@@ -5,7 +5,7 @@ app_joint_aoa_source_constants <- function() {
     parent_head = "99ca362b4f973869c1b770309e0f923a1dd30b9f",
     manifest = paste0("docs/reproducibility/",
       "joint_qdesn_all_scenario_operator_aligned_v1_sources_20261129.csv"),
-    manifest_sha256 = "c315fc87cd2416fbc90ffa007c9019fe8f6910632cdefb3daf4740540160b0bd",
+    manifest_sha256 = "e43967a97dce0fb46653044a20e78ee94a826f7f27de0ea13f3a0134cd03655e",
     expected_paths = 37L,
     scopes = c("application/R", "application/config", "application/scripts", "application/tests"))
 }

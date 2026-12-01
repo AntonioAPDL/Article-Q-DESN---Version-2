@@ -43,6 +43,12 @@ local({
   bad_class <- local_score; bad_class$score <- as.character(bad_class$score)
   reject(app_joint_aoa_local_combine_scores(prior, bad_class),
     "substantive class mismatch rejected")
+  tau_prior <- prior; tau_prior$source_rhs_tau0 <- NA_real_
+  tau_local <- local_score; tau_local$source_rhs_tau0 <- NA
+  tau_combined <- app_joint_aoa_local_combine_scores(tau_prior, tau_local)
+  check(is.numeric(tau_combined$source_rhs_tau0) &&
+    all(is.na(tau_combined$source_rhs_tau0)),
+    "local all-NA tau0 serialization normalizes to numeric")
 
   launcher <- paste(readLines(
     "application/scripts/launch_joint_qdesn_regime_local_expansion_v1.sh",

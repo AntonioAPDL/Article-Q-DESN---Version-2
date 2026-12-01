@@ -41,6 +41,16 @@ local({
   bad_class <- score_b; bad_class$score <- as.character(bad_class$score)
   reject(app_joint_aoa_r1b_combine_scores(score_a, bad_class),
     "substantive class mismatch rejected")
+  tau_a <- score_a; tau_a$source_rhs_tau0 <- NA
+  tau_b <- score_b; tau_b$source_rhs_tau0 <- 1e-06
+  tau_combined <- app_joint_aoa_r1b_combine_scores(tau_a, tau_b)
+  check(is.numeric(tau_combined$source_rhs_tau0) &&
+    is.na(tau_combined$source_rhs_tau0[[1L]]) &&
+    tau_combined$source_rhs_tau0[[2L]] == 1e-06,
+    "all-NA logical tau0 serialization normalizes to numeric")
+  tau_bad <- tau_a; tau_bad$source_rhs_tau0 <- TRUE
+  reject(app_joint_aoa_r1b_combine_scores(tau_bad, tau_b),
+    "non-missing logical tau0 is rejected")
 
   aggregate <- data.frame(candidate_id = sprintf("c%03d", 1:40), rank = 1:40,
     fit_capable = TRUE, joint_backend_eligible = TRUE, improves_baseline = TRUE,

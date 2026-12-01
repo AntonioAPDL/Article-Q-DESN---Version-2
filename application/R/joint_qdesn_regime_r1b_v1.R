@@ -154,10 +154,26 @@ app_joint_aoa_r1b_normalize_stage_id <- function(scores, stage_id) {
   scores
 }
 
+app_joint_aoa_r1b_normalize_serialized_types <- function(scores) {
+  if ("source_rhs_tau0" %in% names(scores)) {
+    value <- scores$source_rhs_tau0
+    if (is.logical(value)) {
+      app_joint_aoa_r1b_require(all(is.na(value)),
+        "logical source_rhs_tau0 contains a non-missing value")
+    }
+    app_joint_aoa_r1b_require(is.numeric(value) || is.logical(value),
+      "source_rhs_tau0 has an unsupported serialized type")
+    scores$source_rhs_tau0 <- as.numeric(value)
+  }
+  scores
+}
+
 app_joint_aoa_r1b_combine_scores <- function(scores_a, scores_b) {
   require <- app_joint_aoa_r1b_require
   scores_a <- app_joint_aoa_r1b_normalize_stage_id(scores_a, "r1a_worker_id")
   scores_b <- app_joint_aoa_r1b_normalize_stage_id(scores_b, "r1b_worker_id")
+  scores_a <- app_joint_aoa_r1b_normalize_serialized_types(scores_a)
+  scores_b <- app_joint_aoa_r1b_normalize_serialized_types(scores_b)
   require(identical(names(scores_a), names(scores_b)),
     "R1A and R1B substantive schemas differ")
   classes_a <- vapply(scores_a, function(x) paste(class(x), collapse = "/"), character(1L))

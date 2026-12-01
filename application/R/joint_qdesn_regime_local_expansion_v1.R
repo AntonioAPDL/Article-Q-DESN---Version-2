@@ -452,6 +452,8 @@ app_joint_aoa_local_collect <- function(scenario_root) {
 app_joint_aoa_local_combine_scores <- function(prior, local) {
   require <- app_joint_aoa_local_require
   local <- app_joint_aoa_r1b_normalize_stage_id(local, "local1_worker_id")
+  prior <- app_joint_aoa_r1b_normalize_serialized_types(prior)
+  local <- app_joint_aoa_r1b_normalize_serialized_types(local)
   require(identical(names(prior), names(local)),
     "prior and local substantive schemas differ")
   classes_prior <- vapply(prior, function(x) paste(class(x), collapse = "/"), character(1L))

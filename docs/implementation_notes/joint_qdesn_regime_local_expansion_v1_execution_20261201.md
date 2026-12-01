@@ -13,12 +13,15 @@ stage-specific worker-ID column-name mismatch.
 
 ## Corrected closeout
 
-The R1A and R1B summaries differ only in `r1a_worker_id` versus
-`r1b_worker_id`. The corrected finalizer renames each to `screen_worker_id`,
-requires all remaining names and classes to be identical, and only then binds
-the rows. It preserves the original failed pipeline receipt and reruns the
-finalizer alone. The fitted worker outputs, forecast operator, scores, fixtures,
-and source commit are unchanged.
+The R1A and R1B summaries differ in `r1a_worker_id` versus `r1b_worker_id` and
+in one CSV-inference detail: `source_rhs_tau0` is entirely missing in R1A and
+is therefore read as logical, while numeric metadata are present in R1B. The
+corrected finalizer renames each worker ID to `screen_worker_id`, converts only
+an all-missing logical `source_rhs_tau0` to numeric, requires all remaining
+names and classes to be identical, and only then binds the rows. A non-missing
+logical value is rejected. It preserves the original failed pipeline receipt
+and reruns the finalizer alone. The fitted worker outputs, forecast operator,
+scores, fixtures, and source commit are unchanged.
 
 ## Local design
 

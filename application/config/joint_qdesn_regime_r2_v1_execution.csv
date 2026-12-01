@@ -1,0 +1,24 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_regime_r2_v1,character,Ten-origin regime-shift ridge confirmation after the single local expansion.
+identity,scenario_id,regime_shift,character,Only authorized scenario.
+identity,required_scientific_head,aee8181eab15dcd7c87b8733a5af43550cebeb01,character,Immutable scientific scorer commit shared by R1A R1B local1 and R2.
+identity,required_scientific_branch,work/joint-qdesn-all-scenario-operator-aligned-base-v1-20261129,character,Immutable scientific source branch.
+identity,required_control_parent_head,262f10d1e33168d434cb32093425363099daa3f6,character,Frozen completed local-expansion control parent.
+freeze,required_local1_manifest_sha256,651fa1ce8052a0c15392c49cc69e37ff928a3bcbc211f3e70bd195c8c9d9821d,character,Completed local-expansion final manifest identity.
+freeze,required_local1_decision_sha256,813c12027543aa361f328c7102c5958dd181e13cf7355e2c3a9ea1f08a822171,character,Completed local-expansion decision identity.
+freeze,required_r2_plan_sha256,9233468c6faaa55e0f5fc5cdc3f3c71347fb4035add1f15a7e0514674c93768b,character,Frozen R2 worker-plan identity.
+design,r2_candidate_count,333,integer,Fit-capable candidates entering full-origin confirmation.
+design,fixture_count,3,integer,Existing unprotected selector fixtures.
+design,r2_worker_count,999,integer,Exact R2 worker count.
+design,calibration_origins,1;2;3;4;5;6;7;8;9;10,integer_vector,Complete teacher-forced internal-origin set.
+decision,r3_frontier_count,64,integer,Architectures retained after R2 for reservoir-seed robustness.
+decision,diversity_quota,16,integer,Best one-per-stratum candidates considered before numerical fill.
+decision,role_representative_count,1,integer,Best eligible representative retained per observed candidate role.
+decision,reservoir_seed_offsets,0;101;202,integer_vector,Frozen canonical and two robustness reservoir seeds.
+decision,r3_worker_count,576,integer,Sixty-four candidates by three fixtures by three reservoir seeds.
+decision,local_expansion_maximum,1,integer,No repeated local architecture expansion.
+runtime,maximum_physical_workers,15,integer,Maximum distinct Muscat physical workers.
+runtime,minimum_reserved_physical_cores,3,integer,Physical cores retained for other work and responsiveness.
+runtime,minimum_data_free_gib,80,numeric,Required durable data free space.
+runtime,minimum_available_memory_gib,128,numeric,Required available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

@@ -165,6 +165,18 @@ app_joint_aoa_r1b_normalize_serialized_types <- function(scores) {
       "source_rhs_tau0 has an unsupported serialized type")
     scores$source_rhs_tau0 <- as.numeric(value)
   }
+  if ("warning_messages" %in% names(scores)) {
+    value <- scores$warning_messages
+    if (is.logical(value)) {
+      app_joint_aoa_r1b_require(all(is.na(value)),
+        "logical warning_messages contains a non-missing value")
+      value <- rep("", length(value))
+    }
+    app_joint_aoa_r1b_require(is.character(value),
+      "warning_messages has an unsupported serialized type")
+    value[is.na(value)] <- ""
+    scores$warning_messages <- value
+  }
   scores
 }
 

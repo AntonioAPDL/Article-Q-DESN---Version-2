@@ -23,6 +23,12 @@ logical value is rejected. It preserves the original failed pipeline receipt
 and reruns the finalizer alone. The fitted worker outputs, forecast operator,
 scores, fixtures, and source commit are unchanged.
 
+The completed local expansion also has no warning text in any worker. Base R
+therefore reads that all-blank CSV column as logical, while the prior screen has
+three genuine warning strings and reads it as character. The same strict
+normalizer converts only an all-missing logical `warning_messages` column to
+empty character strings; a non-missing logical value remains an error.
+
 ## Local design
 
 The expansion is deterministic and balanced around the 32 stable eligible

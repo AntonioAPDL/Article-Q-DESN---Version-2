@@ -51,6 +51,15 @@ local({
   tau_bad <- tau_a; tau_bad$source_rhs_tau0 <- TRUE
   reject(app_joint_aoa_r1b_combine_scores(tau_bad, tau_b),
     "non-missing logical tau0 is rejected")
+  warning_a <- score_a; warning_a$warning_messages <- NA
+  warning_b <- score_b; warning_b$warning_messages <- "numerical warning"
+  warning_combined <- app_joint_aoa_r1b_combine_scores(warning_a, warning_b)
+  check(is.character(warning_combined$warning_messages) &&
+    identical(warning_combined$warning_messages, c("", "numerical warning")),
+    "all-blank warning serialization normalizes to character")
+  warning_bad <- warning_a; warning_bad$warning_messages <- TRUE
+  reject(app_joint_aoa_r1b_combine_scores(warning_bad, warning_b),
+    "non-missing logical warning text is rejected")
 
   aggregate <- data.frame(candidate_id = sprintf("c%03d", 1:40), rank = 1:40,
     fit_capable = TRUE, joint_backend_eligible = TRUE, improves_baseline = TRUE,

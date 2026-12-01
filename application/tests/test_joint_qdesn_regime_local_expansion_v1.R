@@ -49,6 +49,12 @@ local({
   check(is.numeric(tau_combined$source_rhs_tau0) &&
     all(is.na(tau_combined$source_rhs_tau0)),
     "local all-NA tau0 serialization normalizes to numeric")
+  warning_prior <- prior; warning_prior$warning_messages <- ""
+  warning_local <- local_score; warning_local$warning_messages <- NA
+  warning_combined <- app_joint_aoa_local_combine_scores(warning_prior, warning_local)
+  check(is.character(warning_combined$warning_messages) &&
+    identical(warning_combined$warning_messages, c("", "")),
+    "local all-blank warnings normalize to character")
 
   launcher <- paste(readLines(
     "application/scripts/launch_joint_qdesn_regime_local_expansion_v1.sh",

@@ -11,4 +11,8 @@ source(file.path(control_root, "application", "R", "joint_qdesn_regime_r1b_v1.R"
 source(file.path(control_root, "application", "R",
   "joint_qdesn_regime_local_expansion_v1.R"))
 source(file.path(control_root, "application", "R", "joint_qdesn_regime_r2_v1.R"))
-print(app_joint_aoa_r2_health(app_joint_aoa_scenario_root(args[[1L]])), row.names = FALSE)
+scenario_root <- app_joint_aoa_scenario_root(args[[1L]])
+if (file.exists(file.path(scenario_root, "r2_oracle_worker_plan.csv"))) {
+  print(app_joint_aoa_r2_oracle_health(scenario_root), row.names = FALSE)
+}
+print(app_joint_aoa_r2_health(scenario_root), row.names = FALSE)

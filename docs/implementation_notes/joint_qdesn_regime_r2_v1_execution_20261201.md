@@ -25,6 +25,9 @@ R2 plan remains frozen at SHA-256
   in R1A, R1B and local1.
 - Origins: all ten teacher-forced internal origins, each with recursive
   multi-step forecasting inside the origin.
+- Oracle: a dedicated R2 bank covers the same ten origins. The historical
+  broad-screen oracle bank covers only origins 1, 5 and 10 and remains
+  immutable.
 - Repeated local architecture expansion is forbidden.
 - Final evaluation rows, article fixtures and protected arm B remain closed.
 
@@ -53,6 +56,22 @@ distinct physical CPU IDs and records the reviewed allocation.
 Workers write only compact metrics, warnings, timing and manifests. Restart
 reuse requires exact scientific HEAD, plan hash, control commit and R2 module
 hash identities. The original R1A/R1B/local1 outputs remain immutable.
+
+## Corrected launch audit
+
+The first execution attempt completed 999 workers but every worker failed
+closed before scoring because the ten-origin R2 plan had been paired with the
+historical three-origin oracle bank. The forecast-map identity guard detected
+the mismatch, so no candidate scores or rankings were produced. The failed
+attempt is retained under the ignored runtime `failed_attempts` directory.
+
+The correction adds a separate three-worker, ten-origin oracle stage before
+R2. Its plan, control commit, module hash, worker manifests, registry and final
+manifest are verified before any R2 score worker can start. This repairs the
+orchestration mismatch without changing the frozen scorer, candidate set,
+fixtures, DGP seeds, forecast operator, ranking metric or stopping policy.
+The production oracle-plan SHA-256 is
+`615555363713d51d5e35e9abd3a444cdcb1c09d7fb03b7f8e0f160a2911ca09d`.
 
 ## Stop conditions
 

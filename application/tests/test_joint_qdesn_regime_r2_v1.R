@@ -25,7 +25,8 @@ local({
     identical(contract$control_parent_head,
       "262f10d1e33168d434cb32093425363099daa3f6"), "frozen source identities")
   check(contract$candidate_count == 333L && contract$fixture_count == 3L &&
-    contract$worker_count == 999L && identical(contract$origins, 1:10),
+    contract$worker_count == 999L && contract$oracle_worker_count == 3L &&
+    identical(contract$origins, 1:10),
     "R2 cardinality and origins")
   check(contract$frontier_count == 64L &&
     identical(contract$reservoir_seed_offsets, c(0L, 101L, 202L)) &&
@@ -71,6 +72,25 @@ local({
     !app_joint_aoa_r2_worker_reusable(reusable, contract$scientific_head,
       contract$r2_plan_sha256, "control-b", "module-a"),
     "worker reuse includes control identity")
+  oracle_reusable <- file.path(tmp, "oracle_reusable")
+  dir.create(oracle_reusable)
+  saveRDS(list(forecast_map = data.frame(origin_index = 1:10)),
+    file.path(oracle_reusable, "origin_marginal_oracle.rds"))
+  oracle_summary <- app_write_csv(data.frame(
+    source_git_head = contract$scientific_head,
+    worker_plan_sha256 = "oracle-plan", control_git_head = "control-a",
+    control_module_sha256 = "module-a",
+    oracle_sha256 = app_sha256_file(file.path(oracle_reusable,
+      "origin_marginal_oracle.rds")), stringsAsFactors = FALSE),
+    file.path(oracle_reusable, "summary.csv"))
+  app_joint_shared_write_manifest(oracle_reusable, c(summary = oracle_summary,
+    oracle = file.path(oracle_reusable, "origin_marginal_oracle.rds")))
+  writeLines("completed", file.path(oracle_reusable, "DONE"))
+  check(app_joint_aoa_r2_oracle_worker_reusable(oracle_reusable,
+    contract$scientific_head, "oracle-plan", "control-a", "module-a") &&
+    !app_joint_aoa_r2_oracle_worker_reusable(oracle_reusable,
+      contract$scientific_head, "oracle-plan", "control-a", "module-b"),
+    "full-origin oracle reuse includes control identity")
   fixture_manifest <- data.frame(replicate_id = 1:3, dgp_seed = 101:103,
     fixture_path = file.path(tmp, paste0("fixture_", 1:3, ".rds")),
     stringsAsFactors = FALSE)
@@ -97,6 +117,8 @@ local({
     grepl("minimum_reserved_physical_cores", launcher, fixed = TRUE),
     "physical scheduler and reserve")
   check(grepl("app_joint_aoa_r2_worker_reusable", launcher, fixed = TRUE) &&
+    grepl("prepare_joint_qdesn_regime_r2_oracle_v1.R", launcher, fixed = TRUE) &&
+    grepl("finalize_joint_qdesn_regime_r2_oracle_v1.R", launcher, fixed = TRUE) &&
     grepl("control_module_sha256", launcher, fixed = TRUE) &&
     !grepl("run_joint_qdesn_regime_r3", launcher, fixed = TRUE) &&
     grepl("R2_COMPLETE_R3_FROZEN_NOT_LAUNCHED",

@@ -27,6 +27,7 @@ app_joint_aoa_r2_read_contract <- function(control_root = app_path()) {
     fixture_count = as.integer(value("fixture_count")),
     worker_count = as.integer(value("r2_worker_count")),
     origins = intvec("calibration_origins"),
+    oracle_worker_count = as.integer(value("r2_oracle_worker_count")),
     frontier_count = as.integer(value("r3_frontier_count")),
     diversity_quota = as.integer(value("diversity_quota")),
     role_representative_count = as.integer(value("role_representative_count")),
@@ -61,6 +62,238 @@ app_joint_aoa_r2_control_state <- function(control_root) {
   list(head = git("rev-parse", "HEAD"), branch = git("branch", "--show-current"),
     module_sha256 = app_sha256_file(file.path(control_root, "application", "R",
       "joint_qdesn_regime_r2_v1.R")))
+}
+
+app_joint_aoa_r2_input_preflight <- function(root, control_root,
+    scientific_root = getwd(), observed_scientific_head = NULL) {
+  scenario_root <- app_joint_aoa_scenario_root(root)
+  contract <- app_joint_aoa_r2_read_contract(control_root)
+  if (is.null(observed_scientific_head)) {
+    observed_scientific_head <- app_joint_shared_git_state()$head[[1L]]
+  }
+  app_joint_aoa_r2_require(identical(observed_scientific_head,
+    contract$scientific_head), "scientific scorer HEAD is not frozen")
+  app_joint_aoa_r2_verify_local_closeout(scenario_root, contract)
+  audit <- app_joint_aoa_r2_plan_audit(scenario_root, contract)
+  app_joint_aoa_r2_require(all(audit$passed), "frozen R2 plan audit failed")
+  data.frame(status = "R2_INPUT_PREFLIGHT_PASS",
+    scenario_id = contract$scenario_id, workers = contract$worker_count,
+    candidates = contract$candidate_count, origins = length(contract$origins),
+    protected_rows_opened = FALSE, repeated_expansion_allowed = FALSE,
+    scientific_head = contract$scientific_head,
+    plan_sha256 = contract$r2_plan_sha256, stringsAsFactors = FALSE)
+}
+
+app_joint_aoa_r2_oracle_plan_hash <- function(scenario_root) {
+  path <- file.path(scenario_root, "r2_oracle_plan.sha256")
+  if (!file.exists(path)) stop("Regime R2 oracle plan hash is absent.", call. = FALSE)
+  readLines(path, warn = FALSE)[[1L]]
+}
+
+app_joint_aoa_r2_oracle_worker_dir <- function(scenario_root, worker_id) {
+  file.path(scenario_root, "r2_oracle_workers",
+    sprintf("worker_%05d", as.integer(worker_id)))
+}
+
+app_joint_aoa_r2_oracle_prepare <- function(root, control_root,
+    scientific_root = getwd(), observed_scientific_head = NULL) {
+  scenario_root <- app_joint_aoa_scenario_root(root)
+  contract <- app_joint_aoa_r2_read_contract(control_root)
+  app_joint_aoa_r2_input_preflight(root, control_root, scientific_root,
+    observed_scientific_head)
+  fixtures <- app_read_csv(file.path(scenario_root, "fixture_manifest.csv"))
+  app_joint_aoa_r2_require(nrow(fixtures) == contract$fixture_count &&
+    all(file.exists(fixtures$fixture_path)), "R2 oracle fixtures are incomplete")
+  execution <- app_joint_aoa_read_execution_contract(file.path(scenario_root,
+    "frozen_execution_contract.csv"))
+  plan <- fixtures[, c("scenario_id", "replicate_id", "dgp_seed", "fixture_path"),
+    drop = FALSE]
+  plan$r2_oracle_worker_id <- seq_len(nrow(plan))
+  plan$origin_indices <- paste(contract$origins, collapse = ";")
+  plan$oracle_seed_base <- as.integer(plan$dgp_seed) + execution$oracle_seed_offset
+  app_joint_aoa_r2_require(nrow(plan) == contract$oracle_worker_count &&
+    !anyDuplicated(plan$r2_oracle_worker_id), "R2 oracle plan cardinality failed")
+  plan_path <- file.path(scenario_root, "r2_oracle_worker_plan.csv")
+  hash_path <- file.path(scenario_root, "r2_oracle_plan.sha256")
+  if (file.exists(plan_path) || file.exists(hash_path)) {
+    app_joint_aoa_r2_require(file.exists(plan_path) && file.exists(hash_path) &&
+      isTRUE(all.equal(app_read_csv(plan_path), plan, check.attributes = FALSE)) &&
+      identical(readLines(hash_path, warn = FALSE)[[1L]],
+        app_sha256_file(plan_path)), "existing R2 oracle plan changed")
+  } else {
+    app_write_csv(plan, plan_path)
+    writeLines(app_sha256_file(plan_path), hash_path)
+  }
+  data.frame(status = "R2_FULL_ORIGIN_ORACLE_PLAN_FROZEN",
+    workers = nrow(plan), origins = length(contract$origins),
+    plan_sha256 = app_joint_aoa_r2_oracle_plan_hash(scenario_root),
+    historical_oracle_unchanged = TRUE, protected_rows_opened = FALSE,
+    stringsAsFactors = FALSE)
+}
+
+app_joint_aoa_r2_oracle_worker_reusable <- function(directory, scientific_head,
+    plan_sha256, control_head, control_module_sha256) {
+  required <- file.path(directory, c("DONE", "artifact_manifest.csv", "summary.csv",
+    "origin_marginal_oracle.rds"))
+  if (!all(file.exists(required)) ||
+      !app_joint_aoa_worker_reusable(directory, scientific_head, plan_sha256)) {
+    return(FALSE)
+  }
+  summary <- tryCatch(app_read_csv(file.path(directory, "summary.csv")),
+    error = function(e) NULL)
+  !is.null(summary) && nrow(summary) == 1L &&
+    identical(summary$control_git_head[[1L]], control_head) &&
+    identical(summary$control_module_sha256[[1L]], control_module_sha256) &&
+    identical(summary$oracle_sha256[[1L]],
+      app_sha256_file(file.path(directory, "origin_marginal_oracle.rds")))
+}
+
+app_joint_aoa_r2_oracle_run_worker <- function(root, control_root, worker_id) {
+  scenario_root <- app_joint_aoa_scenario_root(root)
+  contract <- app_joint_aoa_r2_read_contract(control_root)
+  git_state <- app_joint_shared_git_state()
+  app_joint_aoa_r2_require(identical(git_state$head[[1L]], contract$scientific_head) &&
+    identical(git_state$branch[[1L]], contract$scientific_branch),
+    "R2 oracle worker is not running from the frozen scientific source")
+  control_state <- app_joint_aoa_r2_control_state(control_root)
+  expected_control_head <- Sys.getenv("JOINT_AOA_CONTROL_HEAD", unset = "")
+  app_joint_aoa_r2_require(nzchar(expected_control_head) &&
+    identical(control_state$head, expected_control_head),
+    "R2 oracle control commit is not explicitly pinned")
+  plan <- app_read_csv(file.path(scenario_root, "r2_oracle_worker_plan.csv"))
+  row <- plan[plan$r2_oracle_worker_id == as.integer(worker_id), , drop = FALSE]
+  app_joint_aoa_r2_require(nrow(row) == 1L, "R2 oracle worker ID is not unique")
+  out <- app_joint_aoa_r2_oracle_worker_dir(scenario_root, worker_id)
+  expected_plan <- app_joint_aoa_r2_oracle_plan_hash(scenario_root)
+  if (app_joint_aoa_r2_oracle_worker_reusable(out, contract$scientific_head,
+      expected_plan, control_state$head, control_state$module_sha256)) {
+    return(invisible(out))
+  }
+  tmp <- paste0(out, ".tmp_", Sys.getpid())
+  unlink(tmp, recursive = TRUE, force = TRUE); app_ensure_dir(tmp)
+  shard_dir <- file.path(tmp, "shards"); app_ensure_dir(shard_dir)
+  campaign_root <- app_joint_aoa_campaign_root(scenario_root)
+  scientific <- app_joint_aoa_read_contract(file.path(campaign_root,
+    "frozen_contract.csv"))
+  execution <- app_joint_aoa_read_execution_contract(file.path(scenario_root,
+    "frozen_execution_contract.csv"))
+  base <- app_joint_sw_read_contract(file.path(campaign_root,
+    "stronger_window_base_contract.csv"))
+  selector <- readRDS(row$fixture_path[[1L]])
+  full <- app_joint_qdesn_fixture_from_registry_row(selector$registry_row)
+  full$registry_row <- selector$registry_row
+  index <- as.integer(selector$detailed_split$full_time_index)
+  app_joint_aoa_r2_require(
+    isTRUE(all.equal(as.numeric(selector$y), as.numeric(full$y[index]), tolerance = 0)) &&
+      isTRUE(all.equal(as.matrix(selector$true_q),
+        as.matrix(full$true_q[index, , drop = FALSE]), tolerance = 0)),
+    "R2 oracle reconstruction does not reproduce its selector fixture")
+  origins <- as.integer(strsplit(row$origin_indices[[1L]], ";", fixed = TRUE)[[1L]])
+  forecast_map <- app_joint_aoa_forecast_map(selector, base, origins)
+  shard_seeds <- as.integer(row$oracle_seed_base[[1L]]) +
+    seq_len(execution$oracle_shards) - 1L
+  shard_paths <- vapply(seq_along(shard_seeds), function(i) {
+    shard <- app_joint_recursive_dgp_shard(full, forecast_map,
+      n_paths = execution$oracle_paths_per_shard, seed = shard_seeds[[i]])
+    path <- file.path(shard_dir, sprintf("oracle_shard_%02d.rds", i))
+    saveRDS(shard, path, version = 3L, compress = "gzip")
+    path
+  }, character(1L))
+  oracle <- app_joint_recursive_combine_oracle_shards(shard_paths, full,
+    scientific$tau, scientific$weights,
+    analytic_tolerance = execution$oracle_analytic_tolerance,
+    split_half_tolerance = execution$oracle_split_tolerance)
+  app_joint_aoa_r2_require(identical(oracle$diagnostics$status[[1L]], "pass") &&
+    identical(oracle$forecast_map, forecast_map),
+    "R2 full-origin oracle failed its stability or map gate")
+  oracle_path <- file.path(tmp, "origin_marginal_oracle.rds")
+  saveRDS(oracle, oracle_path, version = 3L, compress = "gzip")
+  summary <- cbind(row, oracle$diagnostics, data.frame(
+    protected_rows_loaded = 0L, source_git_head = contract$scientific_head,
+    worker_plan_sha256 = expected_plan, control_git_head = control_state$head,
+    control_git_branch = control_state$branch,
+    control_module_sha256 = control_state$module_sha256,
+    fixture_sha256 = app_sha256_file(row$fixture_path[[1L]]),
+    oracle_sha256 = app_sha256_file(oracle_path), stringsAsFactors = FALSE))
+  files <- c(summary = app_write_csv(summary, file.path(tmp, "summary.csv")),
+    oracle = oracle_path, shards = shard_paths)
+  app_joint_shared_write_manifest(tmp, files)
+  verified <- app_joint_shared_verify_manifest(tmp,
+    file.path(tmp, "artifact_manifest.csv"))
+  app_joint_aoa_r2_require(nrow(verified) > 0L && all(verified$verified),
+    "R2 oracle worker artifact manifest failed")
+  writeLines("completed", file.path(tmp, "DONE"))
+  if (dir.exists(out)) unlink(out, recursive = TRUE, force = TRUE)
+  app_ensure_dir(dirname(out))
+  if (!file.rename(tmp, out)) stop("Could not publish R2 oracle worker.", call. = FALSE)
+  invisible(out)
+}
+
+app_joint_aoa_r2_oracle_health <- function(scenario_root) {
+  plan <- app_read_csv(file.path(scenario_root, "r2_oracle_worker_plan.csv"))
+  dirs <- vapply(plan$r2_oracle_worker_id,
+    function(id) app_joint_aoa_r2_oracle_worker_dir(scenario_root, id), character(1L))
+  completed <- vapply(dirs, function(x) file.exists(file.path(x, "DONE")), logical(1L))
+  failed <- vapply(dirs, function(x) file.exists(file.path(x, "FAILED")), logical(1L))
+  data.frame(stage = "r2_full_origin_oracle", expected = nrow(plan),
+    completed = sum(completed), failed = sum(failed),
+    remaining = nrow(plan) - sum(completed),
+    status = if (all(completed) && !any(failed)) "complete" else if (any(failed))
+      "failed" else "running", stringsAsFactors = FALSE)
+}
+
+app_joint_aoa_r2_oracle_finalize <- function(root, control_root) {
+  scenario_root <- app_joint_aoa_scenario_root(root)
+  contract <- app_joint_aoa_r2_read_contract(control_root)
+  control_state <- app_joint_aoa_r2_control_state(control_root)
+  expected_control_head <- Sys.getenv("JOINT_AOA_CONTROL_HEAD", unset = "")
+  plan <- app_read_csv(file.path(scenario_root, "r2_oracle_worker_plan.csv"))
+  require <- app_joint_aoa_r2_require
+  require(nzchar(expected_control_head) && identical(control_state$head,
+    expected_control_head), "R2 oracle finalizer control identity failed")
+  rows <- app_bind_rows_fill(lapply(plan$r2_oracle_worker_id, function(id) {
+    directory <- app_joint_aoa_r2_oracle_worker_dir(scenario_root, id)
+    require(app_joint_aoa_r2_oracle_worker_reusable(directory,
+      contract$scientific_head, app_joint_aoa_r2_oracle_plan_hash(scenario_root),
+      control_state$head, control_state$module_sha256),
+      sprintf("R2 oracle worker %d is incomplete", id))
+    app_read_csv(file.path(directory, "summary.csv"))
+  }))
+  require(nrow(rows) == contract$oracle_worker_count &&
+    all(as.integer(rows$protected_rows_loaded) == 0L) &&
+    all(rows$source_git_head == contract$scientific_head) &&
+    all(rows$control_git_head == expected_control_head),
+    "R2 oracle terminal identity failed")
+  registry <- app_bind_rows_fill(lapply(seq_len(nrow(plan)), function(i) {
+    directory <- app_joint_aoa_r2_oracle_worker_dir(scenario_root,
+      plan$r2_oracle_worker_id[[i]])
+    path <- file.path(directory, "origin_marginal_oracle.rds")
+    data.frame(replicate_id = plan$replicate_id[[i]],
+      dgp_seed = plan$dgp_seed[[i]], oracle_path = normalizePath(path, mustWork = TRUE),
+      oracle_sha256 = app_sha256_file(path), stringsAsFactors = FALSE)
+  }))
+  decision <- data.frame(status = "R2_FULL_ORIGIN_ORACLE_READY",
+    workers = nrow(rows), origins = length(contract$origins),
+    historical_oracle_unchanged = TRUE, protected_rows_opened = FALSE,
+    scientific_head = contract$scientific_head, control_head = expected_control_head,
+    plan_sha256 = app_joint_aoa_r2_oracle_plan_hash(scenario_root),
+    stringsAsFactors = FALSE)
+  files <- c(scores = app_write_csv(rows,
+      file.path(scenario_root, "r2_oracle_scores.csv")),
+    registry = app_write_csv(registry,
+      file.path(scenario_root, "r2_oracle_registry.csv")),
+    health = app_write_csv(app_joint_aoa_r2_oracle_health(scenario_root),
+      file.path(scenario_root, "r2_oracle_health.csv")),
+    decision = app_write_csv(decision,
+      file.path(scenario_root, "r2_oracle_decision.csv")))
+  manifest <- app_joint_shared_write_manifest(scenario_root, files,
+    filename = "r2_oracle_final_manifest.csv")
+  verified <- app_joint_shared_verify_manifest(scenario_root, manifest)
+  require(nrow(verified) == length(files) && all(verified$verified),
+    "R2 oracle final manifest failed")
+  app_write_csv(verified,
+    file.path(scenario_root, "r2_oracle_final_manifest_verification.csv"))
+  decision
 }
 
 app_joint_aoa_r2_worker_reusable <- function(directory, scientific_head, plan_sha256,
@@ -142,25 +375,42 @@ app_joint_aoa_r2_preflight <- function(root, control_root,
     scientific_root = getwd(), observed_scientific_head = NULL) {
   scenario_root <- app_joint_aoa_scenario_root(root)
   contract <- app_joint_aoa_r2_read_contract(control_root)
-  if (is.null(observed_scientific_head)) {
-    observed_scientific_head <- app_joint_shared_git_state()$head[[1L]]
-  }
-  app_joint_aoa_r2_require(identical(observed_scientific_head,
-    contract$scientific_head), "scientific scorer HEAD is not frozen")
-  app_joint_aoa_r2_verify_local_closeout(scenario_root, contract)
-  audit <- app_joint_aoa_r2_plan_audit(scenario_root, contract)
-  app_joint_aoa_r2_require(all(audit$passed), "frozen R2 plan audit failed")
-  oracle <- app_read_csv(file.path(scenario_root, "oracle_registry.csv"))
+  app_joint_aoa_r2_input_preflight(root, control_root, scientific_root,
+    observed_scientific_head)
+  decision_path <- file.path(scenario_root, "r2_oracle_decision.csv")
+  manifest_path <- file.path(scenario_root, "r2_oracle_final_manifest.csv")
+  app_joint_aoa_r2_require(file.exists(decision_path) && file.exists(manifest_path),
+    "R2 full-origin oracle closeout is absent")
+  decision <- app_read_csv(decision_path)
+  verified <- app_joint_shared_verify_manifest(scenario_root, manifest_path)
+  app_joint_aoa_r2_require(nrow(decision) == 1L &&
+    identical(decision$status[[1L]], "R2_FULL_ORIGIN_ORACLE_READY") &&
+    as.integer(decision$origins[[1L]]) == length(contract$origins) &&
+    all(verified$verified), "R2 full-origin oracle closeout failed")
+  oracle <- app_read_csv(file.path(scenario_root, "r2_oracle_registry.csv"))
+  fixtures <- app_read_csv(file.path(scenario_root, "fixture_manifest.csv"))
+  campaign_root <- app_joint_aoa_campaign_root(scenario_root)
+  base <- app_joint_sw_read_contract(file.path(campaign_root,
+    "stronger_window_base_contract.csv"))
   app_joint_aoa_r2_require(nrow(oracle) == contract$fixture_count &&
     all(file.exists(oracle$oracle_path)) &&
-    all(vapply(seq_len(nrow(oracle)), function(i)
-      identical(app_sha256_file(oracle$oracle_path[[i]]), oracle$oracle_sha256[[i]]),
-      logical(1L))), "R2 oracle bank identity failed")
+    all(vapply(seq_len(nrow(oracle)), function(i) {
+      if (!identical(app_sha256_file(oracle$oracle_path[[i]]),
+          oracle$oracle_sha256[[i]])) return(FALSE)
+      fixture_index <- match(oracle$replicate_id[[i]], fixtures$replicate_id)
+      if (is.na(fixture_index)) return(FALSE)
+      fixture_path <- fixtures$fixture_path[[fixture_index]]
+      expected <- app_joint_aoa_forecast_map(readRDS(fixture_path), base,
+        contract$origins)
+      identical(readRDS(oracle$oracle_path[[i]])$forecast_map, expected)
+    }, logical(1L))), "R2 full-origin oracle identity or forecast map failed")
   data.frame(status = "R2_PREFLIGHT_PASS", scenario_id = contract$scenario_id,
     workers = contract$worker_count, candidates = contract$candidate_count,
     origins = length(contract$origins), protected_rows_opened = FALSE,
     repeated_expansion_allowed = FALSE, scientific_head = contract$scientific_head,
-    plan_sha256 = contract$r2_plan_sha256, stringsAsFactors = FALSE)
+    plan_sha256 = contract$r2_plan_sha256,
+    oracle_plan_sha256 = app_joint_aoa_r2_oracle_plan_hash(scenario_root),
+    stringsAsFactors = FALSE)
 }
 
 app_joint_aoa_r2_health <- function(scenario_root) {
@@ -195,7 +445,8 @@ app_joint_aoa_r2_run_worker <- function(root, control_root, worker_id) {
     "stronger_window_base_contract.csv"))
   execution <- app_joint_aoa_read_execution_contract(file.path(scenario_root,
     "frozen_execution_contract.csv"))
-  oracle_registry <- app_read_csv(file.path(scenario_root, "oracle_registry.csv"))
+  oracle_registry <- app_read_csv(file.path(scenario_root,
+    "r2_oracle_registry.csv"))
   oracle_row <- oracle_registry[oracle_registry$replicate_id == row$replicate_id[[1L]],
     , drop = FALSE]
   app_joint_aoa_r2_require(nrow(oracle_row) == 1L &&
@@ -221,6 +472,10 @@ app_joint_aoa_r2_run_worker <- function(root, control_root, worker_id) {
       calibration_acrps_sd = NA_real_, origin_marginal_dgp_integrated_acrps = NA_real_,
       realized_acrps = NA_real_, forecast_operator = "gaussian_posterior_predictive_mixture",
       location_functionals_finite = FALSE, hard_functional_pass = FALSE,
+      recursive_paths = execution$recursive_paths,
+      report_uniform_count = execution$report_uniforms,
+      transition_seed = as.integer(row$dgp_seed[[1L]]) +
+        execution$transition_seed_offset,
       warning_count = length(warnings), warning_messages = paste(warnings, collapse = " | "),
       runtime_seconds_total = as.numeric(difftime(Sys.time(), started, units = "secs")),
       aoa_stage = "r2", scientific_eligibility = TRUE, stringsAsFactors = FALSE))
@@ -442,6 +697,9 @@ app_joint_aoa_r2_finalize <- function(root, control_root,
     control_branch = Sys.getenv("JOINT_AOA_CONTROL_BRANCH", unset = NA_character_),
     control_module_sha256 = control_state$module_sha256,
     r2_plan_sha256 = contract$r2_plan_sha256,
+    r2_oracle_plan_sha256 = app_joint_aoa_r2_oracle_plan_hash(scenario_root),
+    r2_oracle_manifest_sha256 = app_sha256_file(file.path(scenario_root,
+      "r2_oracle_final_manifest.csv")),
     local1_manifest_sha256 = contract$local1_manifest_sha256,
     protected_rows_opened = FALSE, stringsAsFactors = FALSE)
   files <- c(scores = app_write_csv(scores, file.path(scenario_root, "r2_scores.csv")),

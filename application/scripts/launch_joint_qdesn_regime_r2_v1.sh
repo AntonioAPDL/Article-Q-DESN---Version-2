@@ -147,14 +147,6 @@ lock="$SCENARIO_ROOT/.regime_r2_launch_lock"
 mkdir "$lock" 2>/dev/null || { echo "Regime R2 launch lock exists." >&2; exit 2; }
 trap 'rmdir "$lock" 2>/dev/null || true' EXIT
 
-(
-  cd "$SCIENTIFIC_WORKTREE"
-  "$R_BIN" "$CONTROL_ROOT/application/scripts/check_joint_qdesn_regime_r2_v1.R" \
-    "$ROOT" "$CONTROL_ROOT"
-)
-for cpu in "${CPUS[@]}"; do assert_cpu_free "$cpu"; done
-
-mkdir -p "$SCENARIO_ROOT/r2_workers"
 orchestration="$SCENARIO_ROOT/orchestration/regime_r2"
 mkdir -p "$orchestration"
 printf 'recorded_at_utc,stage,cpu_list,physical_workers,reserved_free_physical_cores,data_free_gib,memory_available_gib,scientific_head,scientific_branch,control_head,control_branch,control_upstream\n' \
@@ -164,6 +156,83 @@ printf '%s,regime_r2,"%s",%d,%d,%d,%d,%s,%s,%s,%s,%s\n' \
   "$free_gib" "$available_gib" "$REQUIRED_HEAD" "$REQUIRED_BRANCH" \
   "$CONTROL_HEAD" "$CONTROL_BRANCH" "$CONTROL_UPSTREAM" \
   >> "$SCENARIO_ROOT/regime_r2_capacity_receipt.csv"
+
+# R2 scores all ten calibration origins. The historical oracle bank covers only
+# broad-screen origins 1, 5 and 10, so R2 owns a separate immutable full-origin
+# bank and never mutates the historical one.
+(
+  cd "$SCIENTIFIC_WORKTREE"
+  "$R_BIN" "$CONTROL_ROOT/application/scripts/prepare_joint_qdesn_regime_r2_oracle_v1.R" \
+    "$ROOT" "$CONTROL_ROOT"
+) >"$orchestration/r2_oracle_prepare.log" 2>&1
+for cpu in "${CPUS[@]}"; do assert_cpu_free "$cpu"; done
+
+mapfile -t ORACLE_IDS < <(
+  cd "$SCIENTIFIC_WORKTREE"
+  "$R_BIN" -e '
+    source("application/scripts/_joint_qdesn_all_scenario_operator_aligned_v1_bootstrap.R")
+    args <- commandArgs(TRUE); control_root <- normalizePath(args[[2]], mustWork=TRUE)
+    source(file.path(control_root, "application", "R", "joint_qdesn_regime_r1b_v1.R"))
+    source(file.path(control_root, "application", "R", "joint_qdesn_regime_local_expansion_v1.R"))
+    source(file.path(control_root, "application", "R", "joint_qdesn_regime_r2_v1.R"))
+    scenario_root <- app_joint_aoa_scenario_root(args[[1]])
+    plan <- app_read_csv(file.path(scenario_root, "r2_oracle_worker_plan.csv"))
+    control_state <- app_joint_aoa_r2_control_state(control_root)
+    reusable <- vapply(plan$r2_oracle_worker_id, function(id) {
+      app_joint_aoa_r2_oracle_worker_reusable(
+        app_joint_aoa_r2_oracle_worker_dir(scenario_root, id), args[[3]],
+        app_joint_aoa_r2_oracle_plan_hash(scenario_root), args[[4]],
+        control_state$module_sha256)
+    }, logical(1))
+    pending <- plan$r2_oracle_worker_id[!reusable]
+    if (length(pending)) cat(pending, sep="\n")
+  ' "$ROOT" "$CONTROL_ROOT" "$REQUIRED_HEAD" "$CONTROL_HEAD"
+)
+
+oracle_marker="$orchestration/R2_ORACLE_WORKER_FAILURE"
+rm -f "$oracle_marker"
+if (( ${#ORACLE_IDS[@]} > 0 )); then
+  fifo="$orchestration/r2_oracle_cpu_fifo"
+  rm -f "$fifo"; mkfifo "$fifo"; exec 8<>"$fifo"; rm -f "$fifo"
+  for cpu in "${CPUS[@]}"; do printf '%s\n' "$cpu" >&8; done
+  for worker_id in "${ORACLE_IDS[@]}"; do
+    IFS= read -r cpu <&8
+    {
+      log="$orchestration/r2_oracle_worker_$(printf '%05d' "$worker_id").log"
+      if ! cd "$SCIENTIFIC_WORKTREE" || ! taskset -c "$cpu" nice -n 10 \
+        env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+        BLIS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+        JOINT_AOA_CONTROL_HEAD="$CONTROL_HEAD" JOINT_AOA_CONTROL_BRANCH="$CONTROL_BRANCH" \
+        "$R_BIN" "$CONTROL_ROOT/application/scripts/run_joint_qdesn_regime_r2_oracle_v1.R" \
+        "$ROOT" "$CONTROL_ROOT" "$worker_id" >"$log" 2>&1; then
+        touch "$oracle_marker"
+      fi
+      printf '%s\n' "$cpu" >&8
+    } &
+  done
+  wait
+  exec 8>&-
+fi
+[[ ! -f $oracle_marker ]] || {
+  echo "R2 full-origin oracle worker failed." >&2
+  printf '1\n' > "$orchestration/exit_status.txt"
+  exit 1
+}
+(
+  cd "$SCIENTIFIC_WORKTREE"
+  JOINT_AOA_CONTROL_HEAD="$CONTROL_HEAD" JOINT_AOA_CONTROL_BRANCH="$CONTROL_BRANCH" \
+    "$R_BIN" "$CONTROL_ROOT/application/scripts/finalize_joint_qdesn_regime_r2_oracle_v1.R" \
+    "$ROOT" "$CONTROL_ROOT"
+) >"$orchestration/r2_oracle_finalizer.log" 2>&1
+
+(
+  cd "$SCIENTIFIC_WORKTREE"
+  "$R_BIN" "$CONTROL_ROOT/application/scripts/check_joint_qdesn_regime_r2_v1.R" \
+    "$ROOT" "$CONTROL_ROOT"
+) >"$orchestration/r2_preflight.log" 2>&1
+for cpu in "${CPUS[@]}"; do assert_cpu_free "$cpu"; done
+
+mkdir -p "$SCENARIO_ROOT/r2_workers"
 
 marker="$orchestration/R2_WORKER_FAILURE"
 rm -f "$marker"

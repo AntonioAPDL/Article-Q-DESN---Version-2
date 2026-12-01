@@ -11,6 +11,7 @@ design,r2_candidate_count,333,integer,Fit-capable candidates entering full-origi
 design,fixture_count,3,integer,Existing unprotected selector fixtures.
 design,r2_worker_count,999,integer,Exact R2 worker count.
 design,calibration_origins,1;2;3;4;5;6;7;8;9;10,integer_vector,Complete teacher-forced internal-origin set.
+design,r2_oracle_worker_count,3,integer,One complete-origin oracle worker per unprotected selector fixture.
 decision,r3_frontier_count,64,integer,Architectures retained after R2 for reservoir-seed robustness.
 decision,diversity_quota,16,integer,Best one-per-stratum candidates considered before numerical fill.
 decision,role_representative_count,1,integer,Best eligible representative retained per observed candidate role.

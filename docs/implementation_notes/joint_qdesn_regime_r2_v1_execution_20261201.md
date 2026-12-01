@@ -73,6 +73,36 @@ fixtures, DGP seeds, forecast operator, ranking metric or stopping policy.
 The production oracle-plan SHA-256 is
 `615555363713d51d5e35e9abd3a444cdcb1c09d7fb03b7f8e0f160a2911ca09d`.
 
+## Frozen R2 closeout
+
+The corrected launch used 13 distinct Muscat physical cores and retained four
+free physical cores at the recorded capacity check. The full-origin oracle
+stage completed 3/3 workers and R2 completed 999/999 workers, with zero process
+failures and zero contract disqualifications. Of 333 candidates, 302 passed the
+fit-capability rules and 246 improved the frozen baseline. The single local
+expansion contributed 146 fit-capable candidates and 124 baseline-improving
+candidates.
+
+The full-origin primary-score winner is unchanged from the pre-R2 frontier:
+`regime_shift__aoa_v1_1787`, with mean DGP-integrated aCRPS `0.4665229556`,
+training location MAE `0.0881680351`, horizon-one location MAE `0.0804318466`
+and recursive location MAE `0.2603135371`. Its primary score is 1.477654%
+lower than the historical authority's `0.4735199409`, and it wins on each of
+the three matched selector fixtures. The best newly generated local-expansion
+candidate, `regime_shift__aoa_local1_v1_0948`, has better training and
+horizon-one fit but a 0.190238% higher primary score (`0.4674121507`). It does
+not replace the frozen winner.
+
+The verified R2 manifest has SHA-256
+`009ae1c8dd1444888cfcc650eba882bb154779b8ecabae11e836c6475c398dea`.
+The finalizer froze, but did not launch, a 576-worker R3 plan containing 64
+architectures by three fixtures by reservoir-seed offsets 0, 101 and 202. Its
+SHA-256 is
+`be7c7ace57d3d29d6bd5188833204c3b712c6030c654d1da72cee43db91e7917`.
+No protected rows were opened, no article asset was changed and repeated local
+architecture expansion remains forbidden. R3 seed robustness is the next
+scientific gate; it is not another architecture screen.
+
 ## Stop conditions
 
 The launcher fails closed for any source, plan, fixture, oracle, capacity,

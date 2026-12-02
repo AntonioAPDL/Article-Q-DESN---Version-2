@@ -31,6 +31,9 @@ app_joint_regime_fvb_read_contract <- function(control_root = app_path()) {
     s1_decision_sha256 = value("required_s1_decision_sha256"),
     s1_selected_sha256 = value("required_s1_selected_sha256"),
     execution_contract_sha256 = value("required_execution_contract_sha256"),
+    scenario_freeze_manifest_sha256 = value(
+      "required_scenario_freeze_manifest_sha256"),
+    candidate_registry_sha256 = value("required_candidate_registry_sha256"),
     selected_model_id = value("selected_model_id"),
     selected_candidate_id = value("selected_candidate_id"),
     article_seed = as.integer(value("article_seed")), tau = numvec("quantile_grid"),
@@ -65,7 +68,8 @@ app_joint_regime_fvb_read_contract <- function(control_root = app_path()) {
     minimum_memory_gib = as.numeric(value("minimum_available_memory_gib")),
     pinned_r_version = value("pinned_r_version"))
   hashes <- unlist(out[c("s1_module_sha256", "s1_manifest_sha256",
-    "s1_decision_sha256", "s1_selected_sha256", "execution_contract_sha256")])
+    "s1_decision_sha256", "s1_selected_sha256", "execution_contract_sha256",
+    "scenario_freeze_manifest_sha256", "candidate_registry_sha256")])
   valid <- identical(out$version, "joint_qdesn_regime_final_vb_v1") &&
     identical(out$scenario_id, "regime_shift") &&
     identical(out$tau, c(.05, .10, .25, .50, .75, .90, .95)) &&
@@ -117,18 +121,25 @@ app_joint_regime_fvb_input_paths <- function(scenario_root, control_root) c(
   s1_manifest = file.path(scenario_root, "s1_final_manifest.csv"),
   s1_decision = file.path(scenario_root, "s1_decision.csv"),
   s1_selected = file.path(scenario_root, "s1_selected_spec.csv"),
-  execution_contract = file.path(scenario_root, "frozen_execution_contract.csv"))
+  execution_contract = file.path(scenario_root, "frozen_execution_contract.csv"),
+  scenario_freeze_manifest = file.path(scenario_root, "scenario_freeze_manifest.csv"),
+  candidate_registry = file.path(scenario_root, "candidate_registry.csv"))
 
 app_joint_regime_fvb_verify_s1 <- function(scenario_root, control_root, contract) {
   paths <- app_joint_regime_fvb_input_paths(scenario_root, control_root)
   expected <- unname(unlist(contract[c("s1_module_sha256", "s1_manifest_sha256",
-    "s1_decision_sha256", "s1_selected_sha256", "execution_contract_sha256")]))
+    "s1_decision_sha256", "s1_selected_sha256", "execution_contract_sha256",
+    "scenario_freeze_manifest_sha256", "candidate_registry_sha256")]))
   app_joint_regime_fvb_require(all(file.exists(paths)) &&
     identical(unname(vapply(paths, app_sha256_file, character(1L))), expected),
     "S1 closeout identity changed")
   verified <- app_joint_shared_verify_manifest(scenario_root, paths[["s1_manifest"]])
   app_joint_regime_fvb_require(nrow(verified) > 0L && all(verified$verified),
     "S1 final manifest no longer verifies")
+  scenario_verified <- app_joint_shared_verify_manifest(scenario_root,
+    paths[["scenario_freeze_manifest"]])
+  app_joint_regime_fvb_require(nrow(scenario_verified) > 0L &&
+    all(scenario_verified$verified), "scenario freeze manifest no longer verifies")
   decision <- app_read_csv(paths[["s1_decision"]])
   selected <- app_read_csv(paths[["s1_selected"]])
   app_joint_regime_fvb_require(nrow(decision) == 1L &&
@@ -146,7 +157,29 @@ app_joint_regime_fvb_verify_s1 <- function(scenario_root, control_root, contract
     isTRUE(all.equal(as.numeric(selected$rhs_tau0[[1L]]), contract$quantile_tau0)) &&
     isTRUE(all.equal(as.numeric(selected$rhs_zeta2_fixed[[1L]]), contract$zeta2)),
     "S1 selected architecture or prior changed")
-  list(decision = decision, selected = selected, paths = paths, verification = verified)
+  registry <- app_read_csv(paths[["candidate_registry"]])
+  design_spec <- registry[registry$candidate_id == contract$selected_candidate_id,
+    , drop = FALSE]
+  char_fields <- c("candidate_id", "structural_signature", "architecture_signature",
+    "n", "alpha", "rho", "pi_w", "pi_in")
+  architecture_match <- nrow(design_spec) == 1L && all(vapply(char_fields,
+    function(field) identical(as.character(design_spec[[field]][[1L]]),
+      as.character(selected[[field]][[1L]])), logical(1L))) &&
+    as.integer(design_spec$D[[1L]]) == as.integer(selected$D[[1L]]) &&
+    as.integer(design_spec$retained_state_budget[[1L]]) ==
+      as.integer(selected$retained_state_budget[[1L]]) &&
+    as.integer(design_spec$response_lags[[1L]]) ==
+      as.integer(selected$response_lags[[1L]]) &&
+    isTRUE(all.equal(as.numeric(design_spec$input_scale[[1L]]),
+      as.numeric(selected$input_scale[[1L]]), tolerance = 0))
+  app_joint_regime_fvb_require(architecture_match &&
+    identical(as.character(design_spec$feature_contract[[1L]]), "pure_recursive_v1") &&
+    !app_as_bool_vec(design_spec$raw_inputs_in_readout)[[1L]] &&
+    app_as_bool_vec(design_spec$full_states_all_layers)[[1L]],
+    "frozen candidate registry does not reproduce the S1 architecture contract")
+  list(decision = decision, selected = selected, design_spec = design_spec,
+    paths = paths, verification = verified,
+    scenario_verification = scenario_verified)
 }
 
 app_joint_regime_fvb_preflight <- function(root, control_root,
@@ -217,7 +250,7 @@ app_joint_regime_fvb_prepare <- function(root, control_root,
   row$seed_role <- "regime_final_vb_canonical_evaluation"
   fixture <- app_joint_qdesn_fixture_from_registry_row(row)
   fixture$registry_row <- row
-  design <- app_joint_pure_full_design(fixture, selected, base)
+  design <- app_joint_pure_full_design(fixture, s1$design_spec, base)
   app_joint_regime_fvb_require(length(design$train_local) == contract$fit_rows &&
     nrow(design$forecast_map) == contract$evaluation_rows &&
     !length(intersect(design$train_local, design$score_local)) &&
@@ -228,6 +261,8 @@ app_joint_regime_fvb_prepare <- function(root, control_root,
   saveRDS(fixture, fixture_path, version = 3L, compress = "xz")
   saveRDS(design, design_path, version = 3L, compress = "xz")
   selected_path <- app_write_csv(selected, file.path(final, "selected_spec.csv"))
+  design_spec_path <- app_write_csv(s1$design_spec,
+    file.path(final, "design_spec.csv"))
   prior_path <- app_write_csv(app_joint_regime_fvb_prior_map(selected, contract),
     file.path(final, "joint_prior_translation.csv"))
   plan <- data.frame(worker_id = 1L, scenario_id = contract$scenario_id,
@@ -244,11 +279,12 @@ app_joint_regime_fvb_prepare <- function(root, control_root,
     joint_prior_translation = contract$prior_translation, stringsAsFactors = FALSE)
   readiness_path <- app_write_csv(readiness, file.path(final, "vb_readiness.csv"))
   manifest <- app_joint_shared_write_manifest(final, c(fixture = fixture_path,
-    design = design_path, selected = selected_path, prior = prior_path,
+    design = design_path, selected = selected_path, design_spec = design_spec_path,
+    prior = prior_path,
     plan = plan_files[["plan"]], plan_hash = plan_files[["hash"]],
     readiness = readiness_path), filename = "preparation_manifest.csv")
   verified <- app_joint_shared_verify_manifest(final, manifest)
-  app_joint_regime_fvb_require(nrow(verified) == 7L && all(verified$verified),
+  app_joint_regime_fvb_require(nrow(verified) == 8L && all(verified$verified),
     "final VB preparation manifest failed")
   readiness
 }

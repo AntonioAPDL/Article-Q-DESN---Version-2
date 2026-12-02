@@ -12,7 +12,9 @@ refit and then stops before MCMC.
 The continuation is rooted at S1 closeout commit
 `34670ff4aefc906efbcf0c3c6b655951da7dc9bd`. It verifies the S1 manifest,
 decision, selected specification, inherited module and scenario execution
-contract byte-for-byte. The scientific scorer remains frozen at
+contract byte-for-byte. It also verifies the scenario freeze manifest and the
+selected architecture's canonical registry row before recovering the retained
+`pure_recursive_v1` feature contract. The scientific scorer remains frozen at
 `aee8181eab15dcd7c87b8733a5af43550cebeb01`.
 
 S1 selected `m1_rank01_scale06`: architecture

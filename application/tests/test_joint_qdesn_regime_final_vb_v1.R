@@ -27,6 +27,11 @@ local({
   check(contract$selected_model_id == "m1_rank01_scale06" &&
     contract$selected_candidate_id == "regime_shift__aoa_v1_2548",
     "S1 selection identity")
+  check(contract$scenario_freeze_manifest_sha256 ==
+      "cc86e9c4d2c3b1a42e8bf42cfd78ee0631012758eb584b91fddd2d08bea86950" &&
+    contract$candidate_registry_sha256 ==
+      "cf1d69b44dfca591c4dc97af70e9d64f454ca2f890602b50706f230543b97018",
+    "frozen architecture source identities")
   check(identical(contract$tau, c(.05, .10, .25, .50, .75, .90, .95)) &&
     contract$fit_rows == 1300L && contract$evaluation_rows == 990L &&
     contract$vb_components == 17L && contract$model_cells == 4L,
@@ -75,6 +80,10 @@ local({
   check(grepl("app_joint_regime_fvb_git_state", preflight_body, fixed = TRUE) &&
     grepl("S1 closeout identity changed", verify_body, fixed = TRUE),
     "frozen source and S1 hashes fail closed")
+  check(grepl("feature_contract", verify_body, fixed = TRUE) &&
+    grepl("raw_inputs_in_readout", verify_body, fixed = TRUE) &&
+    grepl("full_states_all_layers", verify_body, fixed = TRUE),
+    "design contract is recovered only from the frozen registry")
   check(grepl("evaluation_rows_used_for_selection = 0L", run_body, fixed = TRUE) &&
     grepl("protected_scores_computed = FALSE", run_body, fixed = TRUE) &&
     !grepl("forecast_score", run_body, fixed = TRUE),

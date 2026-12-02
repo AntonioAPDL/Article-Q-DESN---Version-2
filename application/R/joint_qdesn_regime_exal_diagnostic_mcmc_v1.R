@@ -496,6 +496,12 @@ app_joint_regime_diag_pairwise_nrmse <- function(paths, scale) {
   }, numeric(1L)))
 }
 
+app_joint_regime_diag_first_serialized_numeric <- function(x) {
+  vapply(strsplit(as.character(x), ";", fixed = TRUE), function(parts) {
+    as.numeric(parts[[1L]])
+  }, numeric(1L))
+}
+
 app_joint_regime_diag_collect_d1 <- function(runtime_root, stage) {
   health <- app_joint_regime_diag_health(runtime_root, paste0("d1_", stage))
   app_joint_regime_diag_require(health$completed == health$expected && health$failed == 0L,
@@ -547,8 +553,8 @@ app_joint_regime_diag_finalize_d1_independent <- function(runtime_root,
         collected$qhat[idx], stats::sd(design$y)),
       relative_check_loss_spread = (max(checks) - min(checks)) /
         max(abs(mean(checks)), 1e-12),
-      gamma_range = diff(range(as.numeric(vapply(strsplit(
-        collected$summary$gamma_mean[idx], ";", fixed = TRUE), `[[`, character(1L), 1L)))),
+      gamma_range = diff(range(app_joint_regime_diag_first_serialized_numeric(
+        collected$summary$gamma_mean[idx]))),
       stringsAsFactors = FALSE)
   })
   basin <- app_bind_rows_fill(summaries)

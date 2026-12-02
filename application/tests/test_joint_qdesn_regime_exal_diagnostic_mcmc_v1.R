@@ -118,6 +118,11 @@ local({
   check(constant_functionals$constant_across_all_draws[crossing_row] &&
     is.na(constant_functionals$rank_rhat[crossing_row]),
     "constant functionals are explicitly stable despite undefined R-hat")
+  check(isTRUE(all.equal(app_joint_regime_diag_first_serialized_numeric(
+      c(-2.5, 0, 3.25)), c(-2.5, 0, 3.25))) &&
+    isTRUE(all.equal(app_joint_regime_diag_first_serialized_numeric(
+      c("-2.5;1", "0;2", "3.25;3")), c(-2.5, 0, 3.25))),
+    "single-level summaries tolerate numeric CSV type inference")
 
   run_d1_body <- paste(deparse(app_joint_regime_diag_run_d1), collapse = "\n")
   run_d2_body <- paste(deparse(app_joint_regime_diag_run_d2), collapse = "\n")

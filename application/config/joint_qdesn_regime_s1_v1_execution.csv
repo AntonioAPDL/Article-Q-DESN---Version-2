@@ -1,0 +1,61 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_regime_s1_v1,character,Matched sealed confirmation of two regime-shift challengers against the operator-normalized historical authority.
+identity,scenario_id,regime_shift,character,Only authorized scenario.
+identity,required_scientific_head,aee8181eab15dcd7c87b8733a5af43550cebeb01,character,Immutable scientific scorer commit.
+identity,required_scientific_branch,work/joint-qdesn-all-scenario-operator-aligned-base-v1-20261129,character,Immutable scientific source branch.
+identity,required_control_parent_head,2c27601569b95d90920f8e6468a96ed769982db9,character,Frozen completed T1 closeout parent.
+freeze,required_t1_module_sha256,02ad7b3457501b1c167f9b9b9a3c3aca70b225874218fde0f3185b80a7810db9,character,Verified T1 implementation inherited by S1.
+freeze,required_t1_manifest_sha256,f9101a7d749507937b95999e518cd813faf38b6733628cc83fe0ca2fe5efc830,character,Verified T1 final manifest.
+freeze,required_t1_decision_sha256,80f0ee173772e62cacf6b0f5fa425159c47383e1c13bd86298834eac7a80b2e5,character,Verified T1 terminal decision.
+freeze,required_t1_selected_sha256,85b6a8a9281c0750ba66231512005cb1e43320c5b3f2d10a33bdab97525d345f,character,Verified two-profile T1 shortlist.
+freeze,required_s1_challenger_plan_sha256,4a541807775d260bc21fd0decae5e02baac06117e06dadc368f0a6df7b958f80,character,Verified frozen challenger by fixture plan.
+freeze,required_s1_fixture_manifest_sha256,eadcb341cd80d463322200158cd664ccea45d90d91899417e9c9b688e919a4d8,character,Verified five fresh unprotected S1 fixtures.
+freeze,required_candidate_registry_sha256,cf1d69b44dfca591c4dc97af70e9d64f454ca2f890602b50706f230543b97018,character,Verified scenario candidate registry containing the authority.
+freeze,required_baseline_contract_sha256,d921b1c5a39cda31e6dca908d6e718215dfa1f198f59f3e4fea8f2f9b8d15bbf,character,Verified operator-normalization contract.
+freeze,required_baseline_provenance_sha256,500646a6af605598670a79003490e1ba170143e514747838fb014595722cc1e3,character,Verified authority provenance audit.
+freeze,required_execution_contract_sha256,2abe4cd7b4292468507982fb8e620c056934eba4fc4d904ec91f0d6e2d9851d7,character,Verified reusable oracle execution contract.
+authority,authority_candidate_id,regime_shift__aoa_v1_0001,character,Historical regime-shift authority requiring operator normalization.
+authority,authority_source_candidate_id,regime_shift__stronger_0001,character,Historical source identity.
+authority,authority_normal_rhs_tau0,0.0001,numeric,Historical normal RHS global scale.
+authority,authority_al_tau0,0.0001,numeric,Historical AL RHS global scale inherited from the normal winner.
+authority,authority_slab_mode,learned,character,Historical RHS slab remains learned rather than fixed to a challenger value.
+design,challenger_profile_count,2,integer,T1-selected challengers entering matched S1.
+design,fixture_count,5,integer,Fresh sealed internal fixtures.
+design,calibration_origins,1;2;3;4;5;6;7;8;9;10,integer_vector,Complete teacher-forced internal-origin set.
+design,quantile_levels,0.05;0.50;0.95,numeric_vector,Sparse lower median upper confirmation grid.
+stage,s1_oracle_worker_count,5,integer,One reusable origin-marginal DGP oracle per S1 fixture.
+stage,s1_model_worker_count,15,integer,Authority plus two challengers by five fixtures.
+decision,minimum_favorable_fixtures,3,integer,Required matched fixtures favoring a challenger.
+decision,score_improvement_tolerance,0,numeric,Any strict mean score improvement may promote.
+decision,median_fit_relative_margin,0.10,numeric,Maximum relative median fit degradation against authority.
+decision,median_fit_absolute_margin,0.005,numeric,Minimum absolute median fit allowance against authority.
+decision,tail_fit_relative_margin,0.15,numeric,Maximum relative tail fit degradation against authority.
+decision,tail_fit_absolute_margin,0.015,numeric,Minimum absolute tail fit allowance against authority.
+decision,horizon1_relative_margin,0.15,numeric,Maximum relative horizon-one degradation against authority.
+decision,horizon1_absolute_margin,0.015,numeric,Minimum absolute horizon-one allowance against authority.
+fit,normal_rhs_max_iter,500,integer,Normal initializer iteration ceiling.
+fit,normal_rhs_min_iter,50,integer,Normal initializer minimum iterations.
+fit,normal_rhs_tolerance,0.001,numeric,Normal initializer tolerance.
+fit,al_vb_max_iter,500,integer,Median and tail AL iteration ceiling.
+fit,al_vb_min_iter,50,integer,Median and tail AL minimum iterations.
+fit,al_vb_tolerance,0.001,numeric,Median and tail AL tolerance.
+fit,rhs_vb_inner,10,integer,Inner RHS coordinate updates per AL iteration.
+fit,a_sigma,2,numeric,Inverse-gamma AL scale shape hyperparameter.
+fit,b_sigma,1,numeric,Inverse-gamma AL scale rate hyperparameter.
+fit,alpha_prior_sd_multiplier,4,numeric,Normal residual-scale multiplier for AL intercept priors.
+forecast,posterior_components,32,integer,Common-random-number VB components and recursive paths.
+forecast,median_posterior_seed_offset,23000000,integer,Candidate-independent median component seed offset.
+forecast,tail_posterior_seed_offset,24000000,integer,Candidate-independent tail component seed offset.
+forecast,transition_seed_offset,17000000,integer,Candidate-independent median-response innovation seed offset.
+forecast,mixture_quantile_method,exact_al_cdf_root,character,Exact finite AL-mixture quantiles.
+forecast,feedback_policy,median_al_posterior_predictive_path,character,Only the median AL mixture generates recursive future responses.
+forecast,median_path_tolerance,1e-10,numeric,Maximum lower-versus-upper median-path discrepancy.
+forecast,particle_half_relative_review_threshold,0.10,numeric,Review threshold for 32 versus 16 component shifts.
+score,three_level_weights,0.25;0.50;0.25,numeric_vector,Normalized weights on levels 0.05 0.50 and 0.95.
+score,primary_score,canonical_three_level_dgp_expected_quantile_score,character,Known-DGP expected score of the reported monotone action.
+score,secondary_score,canonical_three_level_realized_quantile_score,character,Realized score retained as secondary evidence.
+runtime,maximum_physical_workers,15,integer,Maximum distinct Muscat physical workers.
+runtime,minimum_reserved_physical_cores,3,integer,Physical cores retained for unrelated work and responsiveness.
+runtime,minimum_data_free_gib,80,numeric,Required durable data free space.
+runtime,minimum_available_memory_gib,128,numeric,Required available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

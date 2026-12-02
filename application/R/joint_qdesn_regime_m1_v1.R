@@ -213,7 +213,9 @@ app_joint_regime_m1_worker_reusable <- function(directory, scientific_head,
 
 app_joint_regime_m1_zeta2 <- function(candidate, normal_fit) {
   fixed <- suppressWarnings(as.numeric(candidate$rhs_zeta2_fixed[[1L]]))
-  if (is.finite(fixed) && fixed > 0) return(list(value = fixed, fixed = TRUE))
+  if (length(fixed) == 1L && is.finite(fixed) && fixed > 0) {
+    return(list(value = fixed, fixed = TRUE))
+  }
   learned <- as.numeric(normal_fit$rhs_state$e_inv_zeta2)
   if (!is.finite(learned) || learned <= 0) stop("Learned normal slab is invalid.", call. = FALSE)
   list(value = 1 / learned, fixed = FALSE)
@@ -230,7 +232,7 @@ app_joint_regime_m1_normal_initializer <- function(design, candidate, base_contr
     backend = backend)
   warm <- app_joint_shared_ridge_warm_start(ridge, candidate, design)
   fixed <- suppressWarnings(as.numeric(candidate$rhs_zeta2_fixed[[1L]]))
-  if (!is.finite(fixed) || fixed <= 0) fixed <- NA_real_
+  if (length(fixed) != 1L || !is.finite(fixed) || fixed <= 0) fixed <- NULL
   fit <- app_glofas_normal_rhs_fit(design$X[tr, , drop = FALSE], design$y[tr], warm,
     tau0 = as.numeric(candidate$normal_rhs_tau0[[1L]]), zeta2_fixed = fixed,
     max_iter = contract$normal_max_iter, min_iter = contract$normal_min_iter,

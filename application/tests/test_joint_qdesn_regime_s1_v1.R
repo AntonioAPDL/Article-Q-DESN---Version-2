@@ -26,6 +26,15 @@ local({
     contract$authority_source_id == "regime_shift__stronger_0001" &&
     contract$authority_normal_tau0 == 1e-4 && contract$authority_al_tau0 == 1e-4 &&
     contract$authority_slab_mode == "learned", "historical authority contract")
+  learned <- app_joint_regime_m1_zeta2(data.frame(rhs_zeta2_fixed = NA_real_),
+    list(rhs_state = list(e_inv_zeta2 = 0.25)))
+  fixed <- app_joint_regime_m1_zeta2(data.frame(rhs_zeta2_fixed = 3),
+    list(rhs_state = list(e_inv_zeta2 = 0.25)))
+  normal_initializer_body <- paste(deparse(app_joint_regime_m1_normal_initializer),
+    collapse = "\n")
+  check(!learned$fixed && learned$value == 4 && fixed$fixed && fixed$value == 3 &&
+    grepl("fixed <- NULL", normal_initializer_body, fixed = TRUE),
+    "learned and fixed RHS slab dispatch")
   check(contract$challenger_count == 2L && contract$fixture_count == 5L &&
     contract$model_workers == 15L && contract$oracle_workers == 5L,
     "stage cardinalities")

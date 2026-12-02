@@ -73,8 +73,9 @@ priors in this stage.
 
 The warm-start graph makes the packet serial. One reviewed Muscat physical core
 is therefore efficient and reproducible; parallelizing levels would break the
-frozen nested initialization. BLAS remains single-threaded and at least three
-physical cores remain unclaimed.
+frozen nested initialization. Preparation, fitting, finalization, and status
+checks all use the same reviewed logical CPU; BLAS remains single-threaded and
+at least three physical cores remain unclaimed.
 
 ## Terminal state
 

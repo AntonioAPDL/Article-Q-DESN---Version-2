@@ -75,6 +75,7 @@ local({
 
   preflight_body <- paste(deparse(app_joint_regime_fvb_preflight), collapse = "\n")
   run_body <- paste(deparse(app_joint_regime_fvb_run), collapse = "\n")
+  prepare_body <- paste(deparse(app_joint_regime_fvb_prepare), collapse = "\n")
   finalize_body <- paste(deparse(app_joint_regime_fvb_finalize), collapse = "\n")
   verify_body <- paste(deparse(app_joint_regime_fvb_verify_s1), collapse = "\n")
   check(grepl("app_joint_regime_fvb_git_state", preflight_body, fixed = TRUE) &&
@@ -93,6 +94,10 @@ local({
       paste(contract$table$value, collapse = "\n"), fixed = TRUE) &&
     !grepl("app_joint_aoa_run_mcmc", finalize_body, fixed = TRUE),
     "finalizer freezes MCMC without launching it")
+  check(grepl("vb_plan.sha256", prepare_body, fixed = TRUE) &&
+    grepl("mcmc_plan.sha256", finalize_body, fixed = TRUE) &&
+    grepl("vb_worker_manifest.csv", finalize_body, fixed = TRUE),
+    "manifests use localized immutable receipts")
 
   launcher <- paste(readLines(
     "application/scripts/launch_joint_qdesn_regime_final_vb_v1.sh", warn = FALSE),
@@ -102,6 +107,9 @@ local({
     grepl("minimum_reserved_physical_cores", launcher, fixed = TRUE) &&
     grepl("OPENBLAS_NUM_THREADS=1", launcher, fixed = TRUE),
     "single-worker physical-capacity gate")
+  affinity_calls <- gregexpr("taskset -c", launcher, fixed = TRUE)[[1L]]
+  check(all(affinity_calls > 0L) && length(affinity_calls) == 5L,
+    "every R execution phase is affinity-pinned")
 
   temp_control <- tempfile("regime_fvb_contract_")
   dir.create(file.path(temp_control, "application", "config"), recursive = TRUE)

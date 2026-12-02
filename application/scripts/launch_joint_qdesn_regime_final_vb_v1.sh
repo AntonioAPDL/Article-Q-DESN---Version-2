@@ -106,14 +106,20 @@ mkdir -p "$orchestration"
 
 (
   cd "$SCIENTIFIC_WORKTREE"
-  "$R_BIN" "$CONTROL_ROOT/application/scripts/check_joint_qdesn_regime_final_vb_v1.R" \
+  taskset -c "$CPU_LIST" nice -n 10 \
+    env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+    BLIS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+    "$R_BIN" "$CONTROL_ROOT/application/scripts/check_joint_qdesn_regime_final_vb_v1.R" \
     "$ROOT" "$CONTROL_ROOT"
 ) >"$orchestration/preflight.log" 2>&1
 
 if [[ ! -f $SCENARIO_ROOT/final/preparation_manifest.csv ]]; then
   (
     cd "$SCIENTIFIC_WORKTREE"
-    "$R_BIN" "$CONTROL_ROOT/application/scripts/prepare_joint_qdesn_regime_final_vb_v1.R" \
+    taskset -c "$CPU_LIST" nice -n 10 \
+      env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+      BLIS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+      "$R_BIN" "$CONTROL_ROOT/application/scripts/prepare_joint_qdesn_regime_final_vb_v1.R" \
       "$ROOT" "$CONTROL_ROOT"
   ) >"$orchestration/prepare.log" 2>&1
 fi
@@ -137,12 +143,18 @@ printf '%s,%s,%s,%d,%d,%d,%s,%s,%s,%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
 
 (
   cd "$SCIENTIFIC_WORKTREE"
-  "$R_BIN" "$CONTROL_ROOT/application/scripts/finalize_joint_qdesn_regime_final_vb_v1.R" \
+  taskset -c "$CPU_LIST" nice -n 10 \
+    env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+    BLIS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+    "$R_BIN" "$CONTROL_ROOT/application/scripts/finalize_joint_qdesn_regime_final_vb_v1.R" \
     "$ROOT" "$CONTROL_ROOT"
 ) >"$orchestration/finalizer.log" 2>&1
 
 (
   cd "$SCIENTIFIC_WORKTREE"
-  "$R_BIN" "$CONTROL_ROOT/application/scripts/status_joint_qdesn_regime_final_vb_v1.R" \
+  taskset -c "$CPU_LIST" nice -n 10 \
+    env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+    BLIS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+    "$R_BIN" "$CONTROL_ROOT/application/scripts/status_joint_qdesn_regime_final_vb_v1.R" \
     "$ROOT" "$CONTROL_ROOT"
 ) >"$orchestration/final_health.log" 2>&1

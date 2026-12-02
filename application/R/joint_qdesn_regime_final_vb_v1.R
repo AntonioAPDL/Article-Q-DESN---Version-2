@@ -272,6 +272,9 @@ app_joint_regime_fvb_prepare <- function(root, control_root,
     evaluation_rows_used_for_selection = 0L, score_computed = FALSE,
     stringsAsFactors = FALSE)
   plan_files <- app_joint_aoa_freeze_plan(scenario_root, "final_vb", plan)
+  plan_hash_receipt <- file.path(final, "vb_plan.sha256")
+  app_joint_regime_fvb_require(file.copy(plan_files[["hash"]], plan_hash_receipt,
+    overwrite = FALSE), "could not localize the final VB plan-hash receipt")
   readiness <- data.frame(status = "FINAL_CONTEXT_FROZEN_VB_READY_NOT_LAUNCHED",
     fit_rows = contract$fit_rows, evaluation_rows = contract$evaluation_rows,
     expected_components = contract$vb_components, expected_model_cells = contract$model_cells,
@@ -281,7 +284,7 @@ app_joint_regime_fvb_prepare <- function(root, control_root,
   manifest <- app_joint_shared_write_manifest(final, c(fixture = fixture_path,
     design = design_path, selected = selected_path, design_spec = design_spec_path,
     prior = prior_path,
-    plan = plan_files[["plan"]], plan_hash = plan_files[["hash"]],
+    plan = plan_files[["plan"]], plan_hash = plan_hash_receipt,
     readiness = readiness_path), filename = "preparation_manifest.csv")
   verified <- app_joint_shared_verify_manifest(final, manifest)
   app_joint_regime_fvb_require(nrow(verified) == 8L && all(verified$verified),
@@ -664,6 +667,12 @@ app_joint_regime_fvb_finalize <- function(root, control_root,
     file.path(final, "vb_fit_level_summary.csv"))
   cells_path <- app_write_csv(cells, file.path(final, "model_cells.csv"))
   plan_files <- app_joint_aoa_freeze_plan(scenario_root, "final_mcmc", workers)
+  plan_hash_receipt <- file.path(final, "mcmc_plan.sha256")
+  worker_manifest_receipt <- file.path(final, "vb_worker_manifest.csv")
+  app_joint_regime_fvb_require(file.copy(plan_files[["hash"]], plan_hash_receipt,
+    overwrite = FALSE) && file.copy(file.path(worker, "artifact_manifest.csv"),
+      worker_manifest_receipt, overwrite = FALSE),
+    "could not localize the final closeout receipts")
   decision <- data.frame(status = "FINAL_VB_COMPLETE_MCMC_FROZEN_NOT_LAUNCHED",
     vb_components = nrow(components), finite_components = sum(components$finite_output),
     converged_components = sum(app_as_bool_vec(components$converged)),
@@ -675,9 +684,9 @@ app_joint_regime_fvb_finalize <- function(root, control_root,
   health_path <- app_write_csv(health, file.path(final, "vb_health.csv"))
   manifest <- app_joint_shared_write_manifest(final, c(components = component_path,
     fit = fit_path, levels = level_path, cells = cells_path,
-    mcmc_plan = plan_files[["plan"]], mcmc_plan_hash = plan_files[["hash"]],
+    mcmc_plan = plan_files[["plan"]], mcmc_plan_hash = plan_hash_receipt,
     decision = decision_path, health = health_path,
-    worker_manifest = file.path(worker, "artifact_manifest.csv")),
+    worker_manifest = worker_manifest_receipt),
     filename = "vb_final_manifest.csv")
   receipt <- app_joint_shared_verify_manifest(final, manifest)
   app_joint_regime_fvb_require(nrow(receipt) == 9L && all(receipt$verified),

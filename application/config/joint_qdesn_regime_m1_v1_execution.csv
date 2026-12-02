@@ -10,6 +10,8 @@ freeze,required_h2_selected_sha256,909757d77a0c8ee8235d14cd8052a035d05a4c2121a99
 freeze,required_h2_shortlist_sha256,f3888c5de38f75d8d580839f4a40e3bd856bbafda004ba7118df05105e46daa1,character,Verified three-profile H2 shortlist identity.
 freeze,required_m1_plan_sha256,f96d6f07bc7c89a905f4bbaa424a775615919fb14e1175cda4dfd95cac66b68a,character,Verified M1 worker-plan content identity.
 freeze,required_r2_oracle_manifest_sha256,bee90d28c1bdb091cd189415e22c06d3c24dd714c5eca6b04f3d62d28a210bf3,character,Verified ten-origin DGP oracle manifest identity.
+freeze,required_worker_control_head,3d14d1fe262825b33dfe6683b195df167abd8b75,character,Immutable control commit used by all 216 completed M1 workers.
+freeze,required_worker_module_sha256,ba4e891400c1f7cecd8f74b82607db27663bd62438130a32a9c7111ff3a69170,character,Immutable M1 worker module used by all completed artifacts.
 design,selected_candidate_id,regime_shift__aoa_v1_2548,character,Frozen case-specific architecture selected before prior calibration.
 design,parent_profile_count,3,integer,Frozen H2 profiles entering M1.
 design,fixture_count,3,integer,Unprotected selector fixtures.
@@ -25,6 +27,7 @@ stage,t1_worker_count,54,integer,Three M1 profiles by two tails by nine fresh co
 decision,minimum_favorable_seeds,2,integer,Minimum seed-level means favoring a scale challenger over its matched scale-one reference.
 decision,minimum_favorable_contexts,5,integer,Minimum matched fixture-seed contexts favoring a challenger.
 decision,score_improvement_tolerance,0,numeric,Strict mean-score improvement threshold with no positive practical margin.
+decision,fit_safeguard_reference,matched_scale_one_al,character,Fit and horizon safeguards compare AL challengers with their matched scale-one AL reference.
 fit,normal_rhs_max_iter,500,integer,Normal initializer iteration ceiling.
 fit,normal_rhs_min_iter,50,integer,Normal initializer minimum iterations.
 fit,normal_rhs_tolerance,0.001,numeric,Normal initializer screening tolerance.

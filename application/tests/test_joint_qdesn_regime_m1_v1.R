@@ -37,6 +37,12 @@ local({
   check(contract$normal_max_iter == 500L && contract$al_max_iter == 500L &&
     contract$normal_tolerance == 0.001 && contract$al_tolerance == 0.001 &&
     contract$posterior_components == 32L, "screening controls")
+  check(contract$worker_control_head ==
+    "3d14d1fe262825b33dfe6683b195df167abd8b75" &&
+    contract$worker_module_sha256 ==
+      "ba4e891400c1f7cecd8f74b82607db27663bd62438130a32a9c7111ff3a69170" &&
+    contract$fit_safeguard_reference == "matched_scale_one_al",
+    "completed worker identity and corrected parity reference")
   check(contract$primary_score == "dgp_expected_median_quantile_score" &&
     contract$secondary_score == "realized_median_quantile_score" &&
     contract$mixture_method == "exact_al_cdf_root", "score and operator labels")

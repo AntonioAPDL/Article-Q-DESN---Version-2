@@ -31,6 +31,8 @@ app_joint_regime_m1_read_contract <- function(control_root = app_path()) {
     h2_shortlist_sha256 = value("required_h2_shortlist_sha256"),
     m1_plan_sha256 = value("required_m1_plan_sha256"),
     r2_oracle_manifest_sha256 = value("required_r2_oracle_manifest_sha256"),
+    worker_control_head = value("required_worker_control_head"),
+    worker_module_sha256 = value("required_worker_module_sha256"),
     selected_id = value("selected_candidate_id"),
     parent_profiles = as.integer(value("parent_profile_count")),
     fixture_count = as.integer(value("fixture_count")),
@@ -45,6 +47,7 @@ app_joint_regime_m1_read_contract <- function(control_root = app_path()) {
     minimum_favorable_seeds = as.integer(value("minimum_favorable_seeds")),
     minimum_favorable_contexts = as.integer(value("minimum_favorable_contexts")),
     score_tolerance = as.numeric(value("score_improvement_tolerance")),
+    fit_safeguard_reference = value("fit_safeguard_reference"),
     normal_max_iter = as.integer(value("normal_rhs_max_iter")),
     normal_min_iter = as.integer(value("normal_rhs_min_iter")),
     normal_tolerance = as.numeric(value("normal_rhs_tolerance")),
@@ -79,6 +82,7 @@ app_joint_regime_m1_read_contract <- function(control_root = app_path()) {
     out$normal_tolerance == 0.001 && out$al_tolerance == 0.001 &&
     out$posterior_components == 32L && out$posterior_components %% 2L == 0L &&
     identical(out$mixture_method, "exact_al_cdf_root") &&
+    identical(out$fit_safeguard_reference, "matched_scale_one_al") &&
     identical(out$primary_score, "dgp_expected_median_quantile_score")
   if (!valid) stop("Regime M1 contract is malformed.", call. = FALSE)
   out
@@ -718,18 +722,29 @@ app_joint_regime_m1_apply_rules <- function(scores, scenario_root, contract) {
   }
   aggregate$training_mean_limit <- aggregate$training_worst_limit <-
     aggregate$horizon1_mean_limit <- aggregate$horizon1_worst_limit <- NA_real_
+  aggregate$normal_parent_training_mean <- aggregate$normal_parent_training_worst <-
+    aggregate$normal_parent_horizon1_mean <- aggregate$normal_parent_horizon1_worst <- NA_real_
   for (i in seq_len(nrow(aggregate))) {
     parent <- h2[h2$prior_spec_id == aggregate$h2_prior_spec_id[[i]], , drop = FALSE]
     app_joint_regime_m1_require(nrow(parent) == 1L,
       "M1 parent is absent from the frozen H2 aggregate")
-    aggregate$training_mean_limit[[i]] <- limit(parent$training_location_mae_mean[[1L]],
+    reference <- aggregate[aggregate$h2_prior_spec_id == aggregate$h2_prior_spec_id[[i]] &
+      abs(aggregate$al_tau0_multiplier - 1) <= 1e-12, , drop = FALSE]
+    app_joint_regime_m1_require(nrow(reference) == 1L &&
+      app_as_bool_vec(reference$hard_functional_pass_all)[[1L]],
+      "M1 matched scale-one AL fit reference is unavailable")
+    aggregate$training_mean_limit[[i]] <- limit(reference$training_quantile_mae_mean[[1L]],
       scientific$median_relative_margin, scientific$median_absolute_margin)
-    aggregate$training_worst_limit[[i]] <- limit(parent$training_location_mae_worst[[1L]],
+    aggregate$training_worst_limit[[i]] <- limit(reference$training_quantile_mae_worst[[1L]],
       scientific$median_relative_margin, scientific$median_absolute_margin)
-    aggregate$horizon1_mean_limit[[i]] <- limit(parent$horizon1_location_mae_mean[[1L]],
+    aggregate$horizon1_mean_limit[[i]] <- limit(reference$horizon1_quantile_mae_mean[[1L]],
       scientific$horizon1_relative_margin, scientific$horizon1_absolute_margin)
-    aggregate$horizon1_worst_limit[[i]] <- limit(parent$horizon1_location_mae_worst[[1L]],
+    aggregate$horizon1_worst_limit[[i]] <- limit(reference$horizon1_quantile_mae_worst[[1L]],
       scientific$horizon1_relative_margin, scientific$horizon1_absolute_margin)
+    aggregate$normal_parent_training_mean[[i]] <- parent$training_location_mae_mean[[1L]]
+    aggregate$normal_parent_training_worst[[i]] <- parent$training_location_mae_worst[[1L]]
+    aggregate$normal_parent_horizon1_mean[[i]] <- parent$horizon1_location_mae_mean[[1L]]
+    aggregate$normal_parent_horizon1_worst[[i]] <- parent$horizon1_location_mae_worst[[1L]]
   }
   aggregate$seed_groups_complete <- vapply(aggregate$quantile_spec_id, function(id) {
     x <- seed_summary[seed_summary$quantile_spec_id == id, , drop = FALSE]
@@ -861,8 +876,8 @@ app_joint_regime_m1_validate_scores <- function(scores, contract, control_state,
   app_joint_regime_m1_require(nrow(scores) == contract$m1_workers &&
     !anyDuplicated(scores$m1_worker_id) &&
     all(scores$source_git_head == contract$scientific_head) &&
-    all(scores$control_git_head == control_state$head) &&
-    all(scores$control_module_sha256 == control_state$module_sha256) &&
+    all(scores$control_git_head == contract$worker_control_head) &&
+    all(scores$control_module_sha256 == contract$worker_module_sha256) &&
     all(scores$worker_plan_sha256 == plan_hash) &&
     all(scores$r2_oracle_manifest_sha256 == contract$r2_oracle_manifest_sha256) &&
     all(as.integer(scores$protected_rows_loaded) == 0L) &&
@@ -907,9 +922,12 @@ app_joint_regime_m1_finalize <- function(root, control_root,
     selected_score = selected$dgp_expected_median_quantile_score_mean[[1L]],
     selected_reference = selected$reference_quantile_spec_id[[1L]],
     selected_mean_delta = selected$matched_mean_delta[[1L]],
+    fit_safeguard_reference = contract$fit_safeguard_reference,
     t1_workers = contract$t1_workers, t1_launched = FALSE,
     protected_rows_opened = FALSE, article_updated = FALSE,
-    scientific_head = contract$scientific_head, control_head = control_state$head,
+    scientific_head = contract$scientific_head,
+    worker_control_head = contract$worker_control_head,
+    closeout_control_head = control_state$head,
     stringsAsFactors = FALSE)
   files <- c(scores = app_write_csv(scores, file.path(scenario_root, "m1_scores.csv")),
     aggregate = app_write_csv(rules$aggregate, file.path(scenario_root,

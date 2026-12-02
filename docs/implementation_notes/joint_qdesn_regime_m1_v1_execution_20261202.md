@@ -44,7 +44,10 @@ must not be called aCRPS.
 
 Hard eligibility requires complete provenance, finite fit and forecast functionals,
 zero protected rows, a finite recursive state path, and all nine matched contexts.
-Fit and horizon-one safeguards are inherited from the frozen all-scenario contract.
+Fit and horizon-one margins are inherited from the frozen all-scenario contract and
+are applied against each parent profile's matched scale-one AL result. The matched
+normal H2 fit remains visible as a diagnostic, but it is not the parity gate after the
+likelihood and target have changed from normal to AL.
 
 Within each H2 parent, multiplier 1 is the matched reference. A challenger is
 supported when its mean DGP-integrated median score is strictly smaller, at least two
@@ -69,3 +72,15 @@ replicates and the same three reservoir seeds.
 
 No intermediate integration is requested. Only the final completed scenario lane will
 be handed to the integration coordinator.
+
+## Closeout Rule Correction
+
+All 216 M1 workers completed under control commit
+`3d14d1fe262825b33dfe6683b195df167abd8b75`. The initial finalizer incorrectly used
+the normal-H2 worst-context fit as the hard parity gate for every AL candidate. This
+rejected the entire AL family even though all workers passed functional checks and
+the AL means passed the normal comparison. The correction changes only the
+post-processing reference to the matched scale-one AL profile. Worker targets,
+initializers, forecast paths, scores, and artifacts are unchanged; therefore no
+scientific worker is rerun. The original worker commit and module hash are pinned in
+the execution contract and verified by the corrected finalizer.

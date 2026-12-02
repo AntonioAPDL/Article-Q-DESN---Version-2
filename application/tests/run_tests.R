@@ -254,6 +254,7 @@ source(app_path("application/tests/test_joint_qdesn_recursive_predictive_mixture
 source(app_path("application/tests/test_joint_qdesn_recursive_predictive_mixture_protected_source_guard.R"))
 source(app_path("application/tests/test_joint_qdesn_persistent_tail_operator_aligned_selection_v1.R"))
 source(app_path("application/tests/test_joint_qdesn_persistent_tail_operator_aligned_source_guard.R"))
+run_standalone_glofas_test("application/tests/test_joint_qdesn_regime_final_vb_v1.R")
 source(app_path("application/tests/test_joint_qdesn_recursive_dgp_oracle.R"))
 source(app_path("application/tests/test_joint_qdesn_recursive_mean_score_packet.R"))
 source(app_path("application/tests/test_joint_qdesn_case_a_width_closure.R"))

@@ -1,0 +1,53 @@
+section,name,value,type,description
+identity,contract_version,joint_qdesn_regime_exal_diagnostic_mcmc_v1,character,Post-VB same-target exAL basin audit and exact-M0 sentinel.
+identity,scenario_id,regime_shift,character,Only authorized scenario.
+source,required_source_branch,work/joint-qdesn-all-scenario-operator-aligned-base-v1-20261129,character,Frozen scientific runtime branch.
+source,required_source_head,aee8181eab15dcd7c87b8733a5af43550cebeb01,character,Frozen scientific runtime commit.
+source,required_control_parent_head,5860db0c4d64de87e8a484cb31b223774485ad73,character,Frozen final-VB control commit.
+source,required_vb_final_manifest_sha256,e72775277df46fc708f2ebdbeef8339dba5761226f81d97b6bcf7a6d48981f68,character,Frozen final-VB manifest.
+source,required_vb_packet_sha256,74563c26a3225dc47b3e663b123496e75121ca8d52445d1334547809a78467b4,character,Frozen compact VB packet.
+source,required_design_sha256,72eb247b45889bb17ba8a2d1a15ddb5d1509ef07a0dd36aba05a572fc7217a9a,character,Frozen 1300-row fit design plus protected boundary metadata.
+source,required_mcmc_plan_sha256,b8f80165224bbd97a269027b1e33a6258203a7fed49d61e00998a9a16cf0588a,character,Frozen twelve-chain plan.
+source,required_selected_spec_sha256,381c41f2c3b9aebd03a4c75cbb0d8d15e1357717fb59e5d62a33745794e7a815,character,Frozen selected reservoir specification.
+source,required_vb_fit_summary_sha256,0bdd19d49692eb3ef42cdc230f2a5d251f1024e2c22df49833309118b2596ade,character,Frozen four-cell VB fit summary.
+scope,quantile_grid,0.05;0.10;0.25;0.50;0.75;0.90;0.95,numeric_vector,Frozen final grid.
+scope,fit_rows,1300,integer,Rows allowed in every diagnostic fit and functional.
+scope,protected_rows,990,integer,Rows that must not be read for selection or scored in this lane.
+scope,rhs_tau0,200000,numeric,Frozen quantile RHS prior scale.
+scope,rhs_zeta2,64,numeric,Frozen slab variance.
+scope,a_sigma,2,numeric,Frozen scale-prior shape.
+scope,b_sigma,1,numeric,Frozen scale-prior rate.
+scope,exal_vb_method,VB1_structured_v,character,Frozen structured-VB method.
+scope,exal_mcmc_method,M0_v_collapsed_support_logit,character,Required exact collapsed exAL kernel.
+scope,sigma_support,"(0,Inf)",character,Positive unbounded scale support.
+d1,diagnostic_tau,0.05;0.50;0.95,numeric_vector,Extreme tails and median used in the same-target basin audit.
+d1,gamma_init_policies,zero;half_default;default,character_vector,Initialization-only exAL gamma controls.
+d1,beta_freeze_warmup_iters,0;50,integer_vector,Discarded structured-VB beta warm-up controls.
+d1,vb_max_iter,1600,integer,Maximum structured-VB iterations.
+d1,vb_min_iter,150,integer,Minimum iterations so every run has at least one hundred beta updates.
+d1,min_beta_updates,100,integer,Required full beta updates after any warm-up freeze.
+d1,vb_tolerance,0.00001,numeric,Frozen structured-VB tolerance.
+d1,rhs_vb_inner,10,integer,Frozen RHS local iterations.
+d1,quadrature_nodes,4;8;12,integer_vector,Frozen structured exAL quadrature schedule.
+d1,quadrature_tolerance,0.00001,numeric,Frozen quadrature tolerance.
+d1,material_path_nrmse,0.01,numeric,Joint follow-up threshold for restart path disagreement relative to training outcome SD.
+d1,material_check_relative_spread,0.005,numeric,Joint follow-up threshold for relative fit check-loss spread.
+d2,exal_n_iter,4000,integer,Frozen exact-M0 sentinel iterations.
+d2,exal_burn,1000,integer,Frozen exact-M0 sentinel burn-in.
+d2,al_n_iter,2000,integer,Frozen corrected-AL control iterations.
+d2,al_burn,500,integer,Frozen corrected-AL control burn-in.
+d2,thin,2,integer,Frozen thinning.
+d2,functional_rhat_hard_ceiling,1.25,numeric,Hard review threshold for fit functionals.
+d2,functional_tail_ess_hard_floor,50,numeric,Hard review threshold for fit functional tail ESS.
+d2,scalar_rhat_review_ceiling,1.10,numeric,Review-only gamma and sigma threshold.
+d2,scalar_bulk_ess_review_floor,100,numeric,Review-only gamma and sigma ESS threshold.
+d2,chain_path_nrmse_review,0.05,numeric,Review threshold for posterior-mean path disagreement relative to outcome SD.
+gates,protected_scoring_forbidden,true,logical,Protected rows and scores cannot enter D1 or D2.
+gates,automatic_full_mcmc_forbidden,true,logical,The twelve-chain production plan cannot auto-launch.
+gates,automatic_target_change_forbidden,true,logical,No prior or likelihood target sensitivity can auto-launch.
+runtime,required_hostname,muscat.be.ucsc.edu,character,Authorized execution host.
+runtime,maximum_physical_workers,8,integer,Maximum concurrent workers.
+runtime,minimum_reserved_physical_cores,8,integer,Required free physical-core reserve after admission.
+runtime,minimum_data_free_gib,100,numeric,Minimum durable free storage.
+runtime,minimum_available_memory_gib,128,numeric,Minimum available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

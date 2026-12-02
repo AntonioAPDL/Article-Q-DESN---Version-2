@@ -94,6 +94,10 @@ local({
     grepl("learned_slab", prepare_body, fixed = TRUE) &&
     grepl("operator_normalized_authority", prepare_body, fixed = TRUE),
     "authority is normalized without challenger prior borrowing")
+  freeze_body <- paste(deparse(app_joint_regime_s1_freeze_table), collapse = "\n")
+  check(grepl("app_sha256_file(candidate_path) == app_sha256_file(path)",
+    freeze_body, fixed = TRUE) && !grepl("all.equal", freeze_body, fixed = TRUE),
+    "frozen plans use deterministic serialized-byte equality")
   score_body <- paste(deparse(app_joint_regime_s1_score), collapse = "\n")
   check(grepl("app_joint_qdesn_apply_monotone_contract", score_body, fixed = TRUE) &&
     grepl("sum(monotone$raw_crossing$n_crossing_pairs)", score_body, fixed = TRUE) &&

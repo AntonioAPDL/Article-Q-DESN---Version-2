@@ -201,9 +201,13 @@ app_joint_regime_s1_plan_hash <- function(scenario_root, stage = c("s1", "s1_ora
 
 app_joint_regime_s1_freeze_table <- function(path, hash_path, table) {
   if (file.exists(path) || file.exists(hash_path)) {
+    candidate_path <- tempfile(pattern = paste0(basename(path), ".verify_"),
+      tmpdir = dirname(path))
+    on.exit(unlink(candidate_path, force = TRUE), add = TRUE)
+    app_write_csv(table, candidate_path)
     app_joint_regime_s1_require(file.exists(path) && file.exists(hash_path) &&
-      isTRUE(all.equal(app_read_csv(path), table, check.attributes = FALSE)) &&
-      readLines(hash_path, warn = FALSE)[[1L]] == app_sha256_file(path),
+      readLines(hash_path, warn = FALSE)[[1L]] == app_sha256_file(path) &&
+      app_sha256_file(candidate_path) == app_sha256_file(path),
       sprintf("existing frozen plan changed: %s", basename(path)))
   } else {
     app_write_csv(table, path)

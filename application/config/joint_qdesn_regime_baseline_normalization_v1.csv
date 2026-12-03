@@ -1,0 +1,67 @@
+section,name,value,type,description
+identity,contract_version,joint_qdesn_regime_baseline_normalization_v1,character,Score-only arm-B normalization for the frozen regime-shift comparison.
+identity,run_tag,joint_qdesn_regime_baseline_normalization_v1_20261203,character,Ignored Muscat runtime tag.
+identity,scenario_id,regime_shift,character,Only authorized scenario.
+source,historical_branch,work/joint-qdesn-stronger-window-richer-screen-20261121,character,Frozen historical VB source branch.
+source,historical_head,4381c14c50aa60de93eb952e3f67965bde9904f5,character,Frozen historical VB source commit.
+source,historical_model_plan_sha256,1f223b6e57f407997578dc3a25052576f0ea87c90e492567437cfd789f153258,character,Frozen historical model-cell plan.
+source,historical_vb_packet_sha256,51110964a651f1a5dac1c6d8be107052235e2c838b5d4e269dcf67e0907a2c5f,character,Frozen regime-shift historical VB packet.
+source,historical_design_sha256,c554def99e58cee643baa2d59d00a194a4efc1d59b659831cb69c7df7556bbfd,character,Frozen historical design.
+source,historical_fixture_sha256,a30caea2b2e4ef31c694b08c383c2bdd3bebd14d9a7803e78043487cfcc57bfe,character,Frozen historical article fixture.
+source,corrected_mcmc_branch,work/joint-qdesn-superfinal-al-kernel-rerun-20261123,character,Frozen corrected AL and exact-M0 exAL source branch.
+source,corrected_mcmc_head,5ad779121e44330e5a08baee1a44d77ba722b5cd,character,Frozen corrected MCMC source commit.
+source,corrected_mcmc_plan_sha256,e2da12a9c87987cb0b9c0221a0ec8b69a8f66df77dab39420b636b8f151f9e01,character,Frozen corrected MCMC plan.
+source,corrected_mcmc_summary_sha256,d70de4b0dfe1ebd564b08484f5db79d82f7671a5f890fea0237563abfc6a4fb4,character,Frozen corrected MCMC summary.
+source,campaign_branch,work/joint-qdesn-all-scenario-operator-aligned-base-v1-20261129,character,Frozen all-scenario scientific branch.
+source,campaign_head,aee8181eab15dcd7c87b8733a5af43550cebeb01,character,Frozen all-scenario scientific commit.
+source,baseline_plan_sha256,68812a7e6b919e001aaa9ccd5fad6065cb99c76c88597203a769c1b4d671c03b,character,Frozen eight-cell arm-B plan.
+source,baseline_contract_sha256,d921b1c5a39cda31e6dca908d6e718215dfa1f198f59f3e4fea8f2f9b8d15bbf,character,Frozen arm A-B-C contract.
+source,baseline_provenance_sha256,500646a6af605598670a79003490e1ba170143e514747838fb014595722cc1e3,character,Frozen baseline provenance audit.
+source,s1_decision_sha256,670f1b4b70bf3230954c3d12d5ee726e2b008aba42079ba35379ec9d95294e8c,character,Frozen internal-selection decision.
+source,s1_aggregate_sha256,f6446fd3499bcf245828efe6c075d67e9e4a6c48e498008de355dcd3500a79d4,character,Frozen internal-selection aggregate.
+source,s1_selected_spec_sha256,381c41f2c3b9aebd03a4c75cbb0d8d15e1357717fb59e5d62a33745794e7a815,character,Frozen selected arm-C specification.
+source,arm_a_table_sha256,a0be319e4486d5be122ad6dfe5ee9e2a470cd09ce5dfafc5d0af3925aecf2d1c,character,Frozen historical arm-A score table.
+source,backbone_table_sha256,ce0e934f1297a6dce65e8f254d06aaa77d09620109c1b3af036e226cec2ae9c2,character,Frozen historical selected-backbone table.
+source,selected_branch,work/joint-qdesn-regime-final-mcmc-score-v1-20261202,character,Frozen selected-model final score branch.
+source,selected_head,a5f8d76c96e88a449a689531c2e8213bcc0ebd78,character,Frozen selected-model final score commit.
+source,selected_score_plan_sha256,5a307e943be8cbc5f25471cbb59649e251747f9bfc561a7a6a4ca249ce652a67,character,Frozen selected-model score plan and common random numbers.
+source,selected_score_summary_sha256,628c56c4c810bfd72176cd44ea6a4db22ec7f4a7277add394d5d518f83f47265,character,Frozen arm-C score summary.
+source,selected_score_manifest_sha256,f7a88be65511ddd4e802dc31a015dc74f448e2b418b26db13a5c9656f267e163,character,Frozen arm-C score manifest.
+source,selected_oracle_manifest_sha256,de9bcc40ec1a44ff4437c1588c168648f3de6663382d0551a84ec2bb59bbf772,character,Frozen DGP-oracle manifest.
+source,selected_oracle_bank_sha256,cae609ee4aba34556043b6d4d464e5b3ccf49752bc46b5c96aff49dc5722cb12,character,Frozen DGP-oracle bank.
+source,selected_design_sha256,72eb247b45889bb17ba8a2d1a15ddb5d1509ef07a0dd36aba05a572fc7217a9a,character,Frozen arm-C design used for compatibility checks.
+source,selected_fixture_sha256,403783eac6eb1e9e80d30d1b8ca7ab45861f903fcdd09d5443a8b72728dd9548,character,Frozen final evaluation fixture.
+source,selected_final_decision_sha256,f6770e691ecdea4137744f41214ddf17c3908bdc68795c5d53fa0aacf712e8fb,character,Frozen arm-C fail-closed decision.
+source,score_module_sha256,75679e2aa9e9e79fe519d85a4bf89de54ff303be469c470ef2cf67a7f68df6c6,character,Frozen score implementation reused without modification.
+source,score_contract_sha256,449a212185035114c65b4b8431e7323a4fe514b157e2cd950d18f654871f3183,character,Frozen score contract reused without modification.
+scope,historical_candidate_id,regime_shift__stronger_0001,character,Frozen historical geometry candidate.
+scope,historical_architecture_signature,f35835baa22c69a9eb6af7292bfe9e69366909a2f089ec6c4f7d618333adaf52,character,Frozen historical architecture signature.
+scope,model_ids,independent_qdesn_rhs;joint_qdesn_rhs;independent_exqdesn_rhs;joint_exqdesn_rhs,character_vector,Four model cells.
+scope,mcmc_worker_ids,157;158;159;160;161;162;163;164;165;166;167;168,integer_vector,Twelve frozen historical MCMC workers.
+scope,score_cells,8,integer,Four model cells under VB and MCMC.
+scope,chains_per_cell,3,integer,Frozen chain allocation.
+scope,quantile_grid,0.05;0.10;0.25;0.50;0.75;0.90;0.95,numeric_vector,Frozen seven-level grid.
+scope,trapezoidal_weights,0.025;0.100;0.200;0.250;0.200;0.100;0.025,numeric_vector,Frozen finite-grid aCRPS weights.
+scope,fit_rows,1300,integer,Development rows used by both fitted specifications.
+scope,evaluation_rows,990,integer,Final rolling evaluation rows.
+forecast,forecast_operator,posterior_predictive_mixture,character,Common deployable recursive operator for arms B and C.
+forecast,posterior_draws,126,integer,Posterior coefficient rows per score cell.
+forecast,inner_paths_per_draw,16,integer,Recursive paths per coefficient row.
+forecast,posterior_particles,2016,integer,Total response particles per score cell.
+forecast,independent_product_posterior_seed,202611290,integer,Frozen independent product-posterior coupling seed.
+forecast,contrast_coupling,frozen_index_common_random_numbers_descriptive,character,Descriptive arm-C minus arm-B draw pairing.
+inference,exal_method,M0_v_collapsed_support_logit,character,Required exact-M0 exAL sampler identity.
+inference,exal_scale_update,exact_M0_v_collapsed_scale_shape,character,Required exact-M0 collapsed scale update.
+inference,al_sigma_support,"(0,Inf)",character,Required positive unbounded AL scale support.
+inference,al_scale_update,direct_inverse_gamma_unbounded_v1,character,Required corrected AL scale update.
+gates,score_only,true,logical,No fit or sampler may run in this lane.
+gates,refit_allowed,false,logical,Historical posterior artifacts are compatible and must be reused.
+gates,selection_reopened,false,logical,Final evaluation cannot reopen internal selection.
+gates,automatic_article_promotion,false,logical,This lane cannot edit or publish article assets.
+gates,dense_grid_forbidden,true,logical,K19 K37 and K73 experiments are outside this lane.
+runtime,required_hostname,muscat.be.ucsc.edu,character,Authorized host.
+runtime,maximum_physical_workers,8,integer,Maximum concurrent score workers.
+runtime,minimum_reserved_physical_cores,8,integer,Physical cores retained for unrelated work and responsiveness.
+runtime,minimum_data_free_gib,80,numeric,Minimum durable free space.
+runtime,minimum_available_memory_gib,64,numeric,Minimum available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

@@ -1,0 +1,54 @@
+section,name,value,type,description
+identity,contract_version,joint_qdesn_regime_rnnc_benchmark_v1,character,Native RNNC benchmark for the frozen regime-shift rolling-origin task.
+identity,run_tag,joint_qdesn_regime_rnnc_benchmark_v1_20261203,character,Ignored runtime tag.
+identity,scenario_id,regime_shift,character,Only authorized scenario.
+identity,required_control_branch,work/joint-qdesn-regime-rnnc-benchmark-v1-20261203,character,Dedicated implementation and execution branch.
+source,required_control_base_head,a5f8d76c96e88a449a689531c2e8213bcc0ebd78,character,Frozen K7 regime-shift authority used as the comparison base.
+source,required_selector_branch,work/joint-qdesn-all-scenario-operator-aligned-base-v1-20261129,character,Frozen unprotected S1 selector source branch.
+source,required_selector_head,aee8181eab15dcd7c87b8733a5af43550cebeb01,character,Frozen unprotected S1 selector source commit.
+source,required_final_branch,work/joint-qdesn-regime-final-mcmc-score-v1-20261202,character,Frozen final regime-shift score source branch.
+source,required_final_head,a5f8d76c96e88a449a689531c2e8213bcc0ebd78,character,Frozen final regime-shift score source commit.
+source,rnnc_repository,AntonioAPDL/esn,character,Private RNNC reconstruction repository.
+source,rnnc_branch,feature/copula-mqdesn-comparison-20261130,character,Frozen RNNC source branch.
+source,rnnc_commit,49bef91ab4a3edf58e37e17de02f9f964b5bfa0a,character,Frozen RNNC source commit.
+source,rnnc_status,independent_reconstruction_not_verified_matlab_port,character,Scientific provenance limitation that must remain visible.
+scope,quantile_grid,0.05;0.10;0.25;0.50;0.75;0.90;0.95,numeric_vector,Frozen K7 comparison grid.
+scope,trapezoidal_weights,0.025;0.100;0.200;0.250;0.200;0.100;0.025,numeric_vector,Frozen finite-grid score weights.
+scope,context_rows,500,integer,Reservoir washout and state context excluded from marginal and readout fitting.
+scope,selection_fit_rows,1000,integer,Internal fit rows used before the S1 calibration window.
+scope,selection_calibration_rows,300,integer,Unprotected S1 rolling-origin calibration rows.
+scope,selection_origins,10,integer,Internal teacher-forced origins.
+scope,final_fit_rows,1300,integer,Development rows used after selection is frozen.
+scope,final_evaluation_rows,990,integer,Final held-out rows scored once after selection.
+scope,final_origins,33,integer,Final teacher-forced origins.
+scope,forecast_horizon,30,integer,Recursive steps within each origin.
+scope,origin_stride,30,integer,Observed teacher-forcing block between origins.
+scope,primary_score,origin_marginal_dgp_integrated_acrps,character,Primary finite-grid expected quantile score.
+scope,mq_validation_reference_score,0.437355917717022,numeric,Unprotected S1 selected MQ-DESN reference used only for the expansion trigger.
+forecast,primary_operator,parameter_mean_plugin,character,Paper-aligned posterior-mean parameter recursive simulator.
+forecast,secondary_operator,posterior_integrated,character,One joint beta-lambda draw fixed for each entire recursive path.
+forecast,primary_quantile_type,1,integer,Generalized empirical inverse used for the primary pooled action.
+forecast,sensitivity_quantile_type,8,integer,Interpolated empirical quantile sensitivity.
+forecast,teacher_forcing_between_origins,true,logical,Observed outcomes update states only after an origin block closes.
+forecast,recursive_within_origin,true,logical,No future observed outcome enters a recursive block.
+forecast,pool_paths_before_quantiles,true,logical,Equal-weight reservoir mixture is formed before quantile extraction.
+inference,selection_reservoir_members,10,integer,Members per candidate and S1 replicate.
+inference,selection_paths_per_member,20,integer,Recursive paths per member and origin during selection.
+inference,selection_lambda_draws,400,integer,Stored scalar posterior draws during selection.
+inference,selection_lambda_warmup,400,integer,Collapsed log-lambda slice warmup during selection.
+inference,final_reservoir_members,100,integer,Paper-scale final reservoir ensemble.
+inference,final_shards,10,integer,Independent final worker shards.
+inference,final_paths_per_member,20,integer,Recursive paths per member and origin for final scoring.
+inference,final_lambda_draws,1000,integer,Stored scalar posterior draws for final fits.
+inference,final_lambda_warmup,1000,integer,Collapsed log-lambda slice warmup for final fits.
+selection,anchor_material_inferiority_fraction,0.25,numeric,Bounded expansion triggers only if every anchor is more than 25 percent worse than the unprotected MQ reference.
+selection,expansion_is_single_stage,true,logical,At most one prespecified expansion may run.
+selection,test_rows_forbidden_until_selection_freeze,true,logical,Final data cannot be opened before a verified selection receipt exists.
+selection,shared_mq_features_can_select_native_rnnc,false,logical,Matched-feature readout remains diagnostic and cannot select the native architecture.
+selection,automatic_article_promotion,false,logical,The benchmark cannot alter article authority.
+runtime,required_hostname,muscat.be.ucsc.edu,character,Authorized execution host.
+runtime,maximum_physical_workers,12,integer,Maximum concurrent numerical workers.
+runtime,minimum_reserved_physical_cores,8,integer,Physical cores retained for active unrelated work and responsiveness.
+runtime,minimum_data_free_gib,100,numeric,Minimum free data volume.
+runtime,minimum_available_memory_gib,96,numeric,Minimum available RAM.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

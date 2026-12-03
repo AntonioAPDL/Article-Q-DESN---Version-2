@@ -1,0 +1,13 @@
+candidate_id,candidate_role,n_units,lags,leak,spectral_radius,connection_probability,input_probability,input_scale,bias_scale,prior_shape,prior_scale,selection_eligible,description
+rnnc_exp_01,bounded_expansion,48,1;2;3,0.35,0.20,0.10,0.10,0.01,0.05,0.5,2.5,true,Prespecified compact low-memory region.
+rnnc_exp_02,bounded_expansion,48,1;2;3;4;5;6,0.70,0.50,0.20,0.10,0.03,0.10,0.5,2.5,true,Prespecified moderate-memory region.
+rnnc_exp_03,bounded_expansion,48,1;2;3;4;5;6;12,1.00,0.80,0.30,0.20,0.10,0.10,0.5,2.5,true,Prespecified long-lag region.
+rnnc_exp_04,bounded_expansion,80,1;2;3,0.70,0.20,0.20,0.20,0.10,0.05,0.5,2.5,true,Prespecified larger low-radius region.
+rnnc_exp_05,bounded_expansion,80,1;2;3;4;5;6,1.00,0.50,0.10,0.10,0.01,0.10,0.5,2.5,true,Prespecified paper-neighborhood region.
+rnnc_exp_06,bounded_expansion,80,1;2;3;4;5;6;12,0.35,0.80,0.30,0.20,0.03,0.10,0.5,2.5,true,Prespecified nonlinear long-memory region.
+rnnc_exp_07,bounded_expansion,120,1;2;3,1.00,0.20,0.10,0.20,0.03,0.05,0.5,2.5,true,Prespecified paper-width low-radius region.
+rnnc_exp_08,bounded_expansion,120,1;2;3;4;5;6,0.35,0.50,0.20,0.10,0.10,0.10,0.5,2.5,true,Prespecified leaky paper-width region.
+rnnc_exp_09,bounded_expansion,120,1;2;3;4;5;6;12,0.70,0.80,0.30,0.20,0.01,0.10,0.5,2.5,true,Prespecified broad paper-width region.
+rnnc_exp_10,bounded_expansion,160,1;2;3,0.35,0.20,0.20,0.10,0.10,0.05,0.5,2.5,true,Prespecified wide short-memory region.
+rnnc_exp_11,bounded_expansion,160,1;2;3;4;5;6,0.70,0.50,0.10,0.20,0.03,0.10,0.5,2.5,true,Prespecified wide moderate region.
+rnnc_exp_12,bounded_expansion,160,1;2;3;4;5;6;12,1.00,0.80,0.30,0.10,0.10,0.10,0.5,2.5,true,Prespecified wide long-memory region.

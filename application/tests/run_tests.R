@@ -405,6 +405,7 @@ run_standalone_glofas_test("application/tests/test_mq_native_qualification_backe
 run_standalone_glofas_test("application/tests/test_mq_native_source_qualification.R")
 run_standalone_glofas_test("application/tests/test_mq_native_runtime_enrollment.R")
 run_standalone_glofas_test("application/tests/test_mq_qualified_pilot_typed.R")
+run_standalone_glofas_test("application/tests/test_joint_qdesn_regime_rnnc_benchmark_v1.R")
 stopifnot(system2("/usr/bin/python3.11", c("-I", "-B", app_path("application/tests/test_build_mq_native_replay.py"))) == 0L)
 stopifnot(system2("/usr/bin/python3.11", c("-I", "-B", app_path("application/tests/test_mq_native_external_terminal.py"))) == 0L)
 stopifnot(system2("/usr/bin/python3.11", app_path("application/tests/test_forecast_reconstruction_admission.py")) == 0L)

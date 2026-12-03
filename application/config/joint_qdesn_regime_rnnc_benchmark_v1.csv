@@ -48,7 +48,7 @@ selection,shared_mq_features_can_select_native_rnnc,false,logical,Matched-featur
 selection,automatic_article_promotion,false,logical,The benchmark cannot alter article authority.
 runtime,required_hostname,muscat.be.ucsc.edu,character,Authorized execution host.
 runtime,maximum_physical_workers,12,integer,Maximum concurrent numerical workers.
-runtime,minimum_reserved_physical_cores,8,integer,Physical cores retained for active unrelated work and responsiveness.
+runtime,minimum_reserved_physical_cores,6,integer,Physical cores retained under the user-authorized five-core launch while active unrelated work continues.
 runtime,minimum_data_free_gib,100,numeric,Minimum free data volume.
 runtime,minimum_available_memory_gib,96,numeric,Minimum available RAM.
 runtime,pinned_r_version,4.6.0,character,Required R runtime.

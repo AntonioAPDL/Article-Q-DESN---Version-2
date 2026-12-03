@@ -171,7 +171,8 @@ the four frozen MCMC MQ-DESN rows. It is review evidence only.
 - Per-worker artifact manifests and `DONE` markers written last
 - Final manifest over all decision-bearing artifacts
 - Distinct physical-core affinity and single-thread numerical libraries
-- At least eight physical cores, 100 GiB disk and 96 GiB RAM reserved
+- At least six physical cores, 100 GiB disk and 96 GiB RAM reserved; the
+  six-core reserve records the user-authorized five-core launch on 2026-12-03
 - Any source, split, plan, hash, dimensional or chronology mismatch fails closed
 
 ## Execution order

@@ -259,6 +259,8 @@ run_standalone_glofas_test("application/tests/test_joint_qdesn_regime_exal_diagn
 run_standalone_glofas_test("application/tests/test_joint_qdesn_regime_final_mcmc_score_v1.R")
 run_standalone_glofas_test("application/tests/test_joint_qdesn_regime_baseline_normalization_v1.R")
 run_standalone_glofas_test("application/tests/test_joint_qdesn_regime_baseline_normalization_v1_source_guard.R")
+run_standalone_glofas_test("application/tests/test_joint_qdesn_asymmetric_tail_r1a_v1.R")
+run_standalone_glofas_test("application/tests/test_joint_qdesn_asymmetric_tail_r1a_v1_source_guard.R")
 source(app_path("application/tests/test_joint_qdesn_recursive_dgp_oracle.R"))
 source(app_path("application/tests/test_joint_qdesn_recursive_mean_score_packet.R"))
 source(app_path("application/tests/test_joint_qdesn_case_a_width_closure.R"))

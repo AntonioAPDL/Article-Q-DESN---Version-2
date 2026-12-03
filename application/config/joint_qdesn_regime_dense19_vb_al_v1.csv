@@ -1,0 +1,71 @@
+section,name,value,type,description
+identity,contract_version,joint_qdesn_regime_dense19_vb_al_v1,character,One-shot nested-grid sensitivity for the selected regime-shift joint AL VB model.
+identity,run_tag,joint_qdesn_regime_dense19_vb_al_v1_20261202,character,Ignored Muscat runtime tag.
+identity,scenario_id,regime_shift,character,Only authorized scenario.
+source,required_scientific_branch,work/joint-qdesn-all-scenario-operator-aligned-base-v1-20261129,character,Frozen selected architecture and seven-level VB source branch.
+source,required_scientific_head,aee8181eab15dcd7c87b8733a5af43550cebeb01,character,Frozen selected architecture and seven-level VB source commit.
+source,required_score_branch,work/joint-qdesn-regime-final-mcmc-score-v1-20261202,character,Frozen branch containing the finalized DGP oracle shards.
+source,required_score_head,a5f8d76c96e88a449a689531c2e8213bcc0ebd78,character,Frozen score-lane commit.
+source,scientific_runtime_relative,application/cache/joint_qdesn_all_scenario_operator_aligned_v1_20261129/scenarios/regime_shift,character,Relative source scenario runtime.
+source,score_runtime_relative,application/cache/joint_qdesn_regime_final_mcmc_score_v1_20261202,character,Relative finalized oracle runtime.
+source,required_design_sha256,72eb247b45889bb17ba8a2d1a15ddb5d1509ef07a0dd36aba05a572fc7217a9a,character,Frozen seven-level design.
+source,required_fixture_sha256,403783eac6eb1e9e80d30d1b8ca7ab45861f903fcdd09d5443a8b72728dd9548,character,Frozen regime-shift fixture.
+source,required_selected_spec_sha256,381c41f2c3b9aebd03a4c75cbb0d8d15e1357717fb59e5d62a33745794e7a815,character,Frozen selected regime-shift row.
+source,required_design_spec_sha256,2c1987f1821bb18af0b2e2f6c37f532985abd63dce29baa0f065ab27ff1c2c58,character,Frozen executable architecture row.
+source,required_vb_packet_sha256,74563c26a3225dc47b3e663b123496e75121ca8d52445d1334547809a78467b4,character,Frozen seven-level VB packet.
+source,required_vb_manifest_sha256,ac97ac176e9adafd72c98e22869a657dafa8068c00e1cfa876527bf861538d41,character,Frozen seven-level VB worker manifest.
+source,required_base_contract_sha256,e4cf3b86bb096e8b4ba7bc73e1cf63fba0cab2b4127597011b2dc0f1dd3fd50d,character,Frozen stronger-window base contract.
+source,required_oracle_manifest_sha256,de9bcc40ec1a44ff4437c1588c168648f3de6663382d0551a84ec2bb59bbf772,character,Finalized oracle-stage manifest.
+source,required_oracle_plan_sha256,d126e295f13a20d13a0e5b2e62ce534c221ab0ec3adfdcaedaeca65365e03a23,character,Finalized eight-shard oracle plan.
+source,required_oracle_shard_sha256,1a528214d90591278143467292e990e9e20be4b1358ba48dc2ca548031fb1201;f6149640cd2081d021ebec88e70e38579f72f2850bcec419c11350840dd2fc98;c973f6943bad110946d4e7045b24e60a8c7027a0a42ead7e949b109faea9dfcd;6fcbd750ea8305e15b8cfa9e111ddc567d5b43f71860319e9ec9b85b1d3c2609;5038f297676c24de3b63b91a71725a804d6abc169e51180efe4329b2cb2957c3;11c31a7d945c8cc8b3d6f78697811e66f61a2f653d01b0b60304e5a80962c299;ad6a8d09dccb1341d95aee5eaa53b40c90b473c830424443fdaf4795e3ad4a30;d02af6f734216c6d7b847d5639b9bb4d7bb8a596e6ab7245d23702b515de08ba,character_vector,Ordered SHA-256 identities for the eight finalized DGP oracle shards.
+source,required_predictive_mixture_sha256,a280b477eaa0c160364e555f93965ce1b951bf300501623310b31629110defb1,character,Frozen predictive-mixture implementation.
+source,required_dgp_oracle_sha256,54b2a1a692869436d2fc3d955dcaf6994ca5871948ae14d4359b779df98f5db1,character,Frozen DGP oracle implementation.
+source,required_quantile_fit_sha256,2e5a541968771c85dc09f63bb924d534599e01ecf64b0ad57cd4e3b7d2110ee4,character,Frozen AL VB continuation implementation.
+source,required_qvp_sha256,cbccd049adde09ee66ba0f703f6ddced2585d32190443b10825f795d01757e14,character,Frozen joint quantile VB engine.
+scope,reference_quantile_grid,0.05;0.10;0.25;0.50;0.75;0.90;0.95,numeric_vector,Frozen seven-level comparison grid.
+scope,reference_trapezoidal_weights,0.025;0.100;0.200;0.250;0.200;0.100;0.025,numeric_vector,Frozen seven-level aCRPS weights.
+scope,dense_quantile_grid,0.05;0.0666666666666667;0.0833333333333333;0.10;0.15;0.20;0.25;0.3333333333333333;0.4166666666666667;0.50;0.5833333333333333;0.6666666666666667;0.75;0.80;0.85;0.90;0.9166666666666667;0.9333333333333333;0.95,numeric_vector,Nested nineteen-level grid retaining every reference level.
+scope,dense_trapezoidal_weights,0.008333333333333345;0.016666666666666649;0.016666666666666656;0.033333333333333347;0.050000000000000003;0.050000000000000003;0.066666666666666652;0.083333333333333343;0.083333333333333343;0.083333333333333287;0.083333333333333370;0.083333333333333370;0.066666666666666652;0.049999999999999989;0.049999999999999989;0.033333333333333381;0.016666666666666663;0.016666666666666608;0.008333333333333304,numeric_vector,Nineteen-level trapezoidal aCRPS weights.
+scope,fit_rows,1300,integer,Frozen development rows.
+scope,evaluation_rows,990,integer,Frozen rolling-origin evaluation rows.
+scope,model_id,joint_qdesn_rhs,character,Only fitted dense-grid model.
+scope,likelihood_family,AL,character,Only authorized likelihood.
+scope,inference_method,VB,character,Only authorized inference method.
+scope,retained_state_dimension,72,integer,Frozen selected readout dimension.
+inference,normal_rhs_tau0,100000,numeric,Frozen Gaussian RHS scale used by the source initializer.
+inference,quantile_rhs_tau0,200000,numeric,Frozen quantile RHS scale.
+inference,rhs_zeta2,64,numeric,Frozen slab variance.
+inference,vb_max_iter,1600,integer,Frozen AL VB iteration ceiling.
+inference,vb_min_iter,5,integer,Frozen AL VB minimum iterations.
+inference,vb_tolerance,0.00001,numeric,Frozen AL VB convergence tolerance.
+inference,rhs_vb_inner,10,integer,Frozen RHS inner updates.
+inference,a_sigma,2,numeric,Frozen AL scale prior shape.
+inference,b_sigma,1,numeric,Frozen AL scale prior rate.
+inference,max_dense_dimension,1368,integer,Exact nineteen-level coefficient dimension.
+inference,inserted_level_initializer,linear_bracket_interpolation_then_level_specific_al_vb,character,Only the twelve inserted levels are refitted before the joint model.
+forecast,forecast_operator,posterior_predictive_mixture,character,Frozen deployable recursive operator.
+forecast,tail_rule,exponential_tail,character,Frozen finite-grid tail completion.
+forecast,tail_slope_cap_multiplier,10,numeric,Frozen exponential-tail slope cap.
+forecast,posterior_draws,126,integer,VB coefficient draws per grid.
+forecast,inner_paths_per_draw,16,integer,Recursive response paths per coefficient draw.
+forecast,posterior_particles,2016,integer,Total particles per forecast.
+forecast,report_uniform_count,32,integer,Deterministic reporting quadrature size.
+forecast,beta_draw_seed,2026121901,integer,Frozen dense/reference VB draw seed namespace.
+forecast,propagation_seed,2026121902,integer,Frozen shared recursive propagation uniforms.
+forecast,primary_comparison,dense19_projected_to_shared7_minus_reference7,character,Only comparable headline contrast.
+oracle,shards,8,integer,Number of reused finalized DGP shards.
+oracle,total_paths,32768,integer,Total reused DGP trajectories.
+oracle,split_half_tolerance,0.003,numeric,Maximum split-half relative oracle difference.
+oracle,horizon1_analytic_tolerance,0.01,numeric,Maximum empirical-versus-analytic horizon-one difference.
+gates,one_shot_exploratory,true,logical,No protected-result retuning is authorized.
+gates,automatic_promotion,false,logical,This lane cannot replace the seven-level authority.
+gates,independent_comparator_forbidden,true,logical,No dense independent fit is authorized in this first probe.
+gates,mcmc_forbidden,true,logical,No dense-grid MCMC is authorized.
+gates,article_changes_forbidden,true,logical,No article asset may be changed.
+gates,overleaf_forbidden,true,logical,No Overleaf operation is authorized.
+runtime,required_hostname,muscat.be.ucsc.edu,character,Authorized host.
+runtime,maximum_physical_workers,1,integer,Exactly one numerical worker.
+runtime,minimum_reserved_physical_cores,8,integer,Physical cores retained for unrelated work and responsiveness.
+runtime,minimum_data_free_gib,100,numeric,Minimum durable free space.
+runtime,minimum_available_memory_gib,128,numeric,Minimum available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

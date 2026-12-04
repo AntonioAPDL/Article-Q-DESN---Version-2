@@ -1,0 +1,53 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_asymmetric_tail_final_vb_v1,character,Asymmetric-Laplace-tail final seven-level VB continuation.
+identity,scenario_id,asymmetric_laplace_tail,character,Only authorized scenario.
+source,required_scientific_head,4fae1006d8b67622c61853e05d085e8fb32e0165,character,Frozen scientific scorer commit.
+source,required_scientific_branch,work/joint-qdesn-asymmetric-tail-r1a-v1-20261203,character,Frozen scientific scorer branch.
+source,required_control_parent_head,1b8951ba5fe68474eb0b806bbbf9e8886849fa49,character,Frozen S1 closeout parent.
+source,required_s1_module_sha256,89daf814a1186250695d0751a8e07ce83cebde92acabf9b2f16211075333c193,character,Frozen S1 implementation.
+source,required_s1_manifest_sha256,405ce66470c0995089a736028994802800957e97945ceabe533e5c30c72c776d,character,Frozen S1 final manifest.
+source,required_s1_decision_sha256,4f8e6f32c35846781b2d7e7b76a6ee8674b6ffd482fb2898f8fcfbc173394cd6,character,Frozen S1 decision.
+source,required_s1_selected_sha256,fcf76192339764771722c2eb3b9e23967ed9e5048051ef00bb23d817183eeb6f,character,Frozen S1 selected specification.
+source,required_execution_contract_sha256,2abe4cd7b4292468507982fb8e620c056934eba4fc4d904ec91f0d6e2d9851d7,character,Frozen scenario execution contract.
+source,required_architecture_manifest_sha256,403d0652a0257ab5ca3568bd9cb5d8e8eada08b515aa6e9ae730f28480b6f010,character,Frozen R3 architecture-selection manifest.
+source,required_candidate_registry_sha256,935db9c4982de275c9641d386517292e63c0b187b456360bc9b6b9a7a75d5f19,character,Frozen architecture registry containing the selected feature contract.
+scope,selected_model_id,m1_rank01_scale07,character,S1-selected model.
+scope,selected_candidate_id,asymmetric_laplace_tail__aoa_v1_1770,character,S1-selected architecture.
+scope,article_seed,202607205,integer,Frozen canonical evaluation realization seed.
+scope,quantile_grid,0.05;0.10;0.25;0.50;0.75;0.90;0.95,numeric_vector,Frozen seven-level grid.
+scope,fit_rows,1300,integer,Development rows used by final VB.
+scope,evaluation_rows,990,integer,Protected rows retained for later scoring only.
+scope,expected_vb_components,17,integer,One Gaussian initializer plus sixteen quantile components.
+scope,expected_model_cells,4,integer,Independent and joint AL and exAL cells.
+prior,normal_rhs_tau0,100000,numeric,S1-selected Gaussian RHS scale.
+prior,quantile_rhs_tau0,1000000,numeric,S1-selected AL RHS scale.
+prior,rhs_slab_mode,learned,character,S1-selected learned slab branch.
+prior,joint_prior_translation,selected_learned_slab_anchor_innovation_v1,character,Use the selected quantile scale and freshly learned Gaussian slab initialization for both anchor and adjacent-difference blocks.
+fit,vb_max_iter,500,integer,Final VB iteration cap.
+fit,vb_min_iter,50,integer,Minimum final VB iterations.
+fit,vb_tolerance,0.001,numeric,Final VB tolerance.
+fit,rhs_vb_inner,10,integer,RHS local-update iterations.
+fit,a_sigma,2,numeric,Scale prior shape.
+fit,b_sigma,1,numeric,Scale prior rate.
+fit,alpha_prior_sd_multiplier,4,numeric,Ordered-intercept prior scale multiplier.
+fit,exal_vb_method,VB1_structured_v,character,Structured exAL variational method.
+fit,quadrature_nodes,4;8;12,integer_vector,Structured exAL quadrature nodes.
+fit,quadrature_tolerance,0.00001,numeric,Structured exAL quadrature tolerance.
+inference,final_model_ids,independent_qdesn_rhs;joint_qdesn_rhs;independent_exqdesn_rhs;joint_exqdesn_rhs,character_vector,Four frozen final cells.
+inference,chains_per_cell,3,integer,Planned MCMC chains per cell.
+inference,al_n_iter,2000,integer,Planned AL MCMC iterations.
+inference,al_burn,500,integer,Planned AL burn-in.
+inference,exal_n_iter,4000,integer,Planned exAL MCMC iterations.
+inference,exal_burn,1000,integer,Planned exAL burn-in.
+inference,thin,2,integer,Planned MCMC thinning.
+inference,exal_method,M0_v_collapsed_support_logit,character,Required exact-M0 exAL kernel.
+inference,al_sigma_support,"(0,Inf)",character,Required positive unbounded AL scale support.
+gates,protected_selection_forbidden,true,logical,Evaluation outcomes cannot change the frozen selection.
+gates,automatic_mcmc_launch,false,logical,Final VB must close before MCMC launch.
+gates,scalar_convergence_is_hard_gate,false,logical,Finite stable functionals dominate scalar convergence labels.
+runtime,required_hostname,muscat.be.ucsc.edu,character,Authorized execution host.
+runtime,maximum_physical_workers,1,integer,Final VB packet is serial by dependency.
+runtime,minimum_reserved_physical_cores,3,integer,Minimum host reserve.
+runtime,minimum_data_free_gib,80,numeric,Minimum durable free storage.
+runtime,minimum_available_memory_gib,128,numeric,Minimum available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

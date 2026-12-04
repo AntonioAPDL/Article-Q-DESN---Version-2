@@ -1,0 +1,63 @@
+section,name,value,type,description
+identity,contract_version,joint_qdesn_asymmetric_tail_final_mcmc_score_v1,character,Selected asymmetric-Laplace-tail final MCMC and predictive-mixture score packet.
+identity,run_tag,joint_qdesn_asymmetric_tail_final_mcmc_score_v1_20261204,character,Ignored Muscat runtime tag.
+identity,scenario_id,asymmetric_laplace_tail,character,Only authorized scenario.
+source,required_scientific_branch,work/joint-qdesn-asymmetric-tail-r1a-v1-20261203,character,Frozen scientific runtime branch.
+source,required_scientific_head,4fae1006d8b67622c61853e05d085e8fb32e0165,character,Frozen scientific runtime commit.
+source,required_final_vb_branch,work/joint-qdesn-asymmetric-tail-final-vb-v1-20261204,character,Frozen final-VB closeout branch.
+source,required_final_vb_head,f8cc18eff6ada2f41358f7ae9a07229e65a24a93,character,Frozen final-VB closeout commit.
+source,required_final_vb_closeout_sha256,1c12b0c48eace058b7fa40fa79fc2e0bcd188deb70a9d47ac8704254ee869aed,character,Frozen final-VB closeout note.
+source,required_vb_manifest_sha256,82476a4f9b475f55c3641bfabc441322c3d4c700b7fe470d5673a7aa8b501f71,character,Frozen final-VB artifact manifest.
+source,required_mcmc_plan_sha256,27d08445ae4d4562e55846685a39309bd51123610c531497512dc63861761dfa,character,Frozen twelve-chain plan.
+source,required_vb_packet_sha256,95f458e61776786677b9fb9bc06f218f22b951c93b57da0ce7975360bf81b8f3,character,Frozen final seven-level VB packet.
+source,required_final_design_sha256,d3b24a6bc989fc6c9bd7dc9ac2c07752ca0965dbd8ecfc331dae698a371b1e5e,character,Frozen 1300-row development and 990-row evaluation design.
+source,required_fixture_sha256,2a8c8507bd10e2dffe9023f1726c30074aaefdfa60dcd364f292606d6c5a69c7,character,Frozen asymmetric-tail article fixture.
+source,required_selected_spec_sha256,fcf76192339764771722c2eb3b9e23967ed9e5048051ef00bb23d817183eeb6f,character,Frozen selected asymmetric-tail specification.
+source,required_campaign_contract_sha256,23b920ed79aafff7d42ffcbef9deadca2c6a92f2d943331823073cf1b240431c,character,Frozen all-scenario campaign contract.
+source,required_campaign_execution_sha256,1547d5bc85d6d2751c760be63e7418a819b663f207d2cb80236a13c927d89057,character,Frozen all-scenario execution contract.
+source,required_predictive_mixture_sha256,a280b477eaa0c160364e555f93965ce1b951bf300501623310b31629110defb1,character,Frozen predictive-mixture implementation.
+source,required_dgp_oracle_sha256,54b2a1a692869436d2fc3d955dcaf6994ca5871948ae14d4359b779df98f5db1,character,Frozen DGP oracle implementation.
+source,required_score_helper_sha256,ce6c46c5069a1f0877248967d2a79470d56b6eb8016c751f2b3ba38c4fff7899,character,Frozen predictive-mixture score helper.
+scope,quantile_grid,0.05;0.10;0.25;0.50;0.75;0.90;0.95,numeric_vector,Frozen seven-level grid.
+scope,trapezoidal_weights,0.025;0.100;0.200;0.250;0.200;0.100;0.025,numeric_vector,Frozen finite-grid aCRPS quadrature weights.
+scope,fit_rows,1300,integer,Development rows used by final fits.
+scope,evaluation_rows,990,integer,Fixed final rolling evaluation rows.
+scope,model_ids,independent_qdesn_rhs;joint_qdesn_rhs;independent_exqdesn_rhs;joint_exqdesn_rhs,character_vector,Four selected model cells.
+scope,chains_per_cell,3,integer,Frozen final MCMC allocation.
+scope,reused_mcmc_workers,0,integer,No compatible chain is reused for this scenario.
+scope,remaining_mcmc_workers,12,integer,All frozen chains are computed fresh.
+prior,rhs_tau0,1000000,numeric,S1-selected quantile RHS global-scale hyperparameter.
+prior,rhs_zeta2_initial,0.294623327747991,numeric,Fresh Gaussian RHS posterior slab initialization.
+prior,rhs_slab_fixed,false,logical,Slab variance remains learned in MCMC.
+prior,rhs_a_zeta,2,numeric,Learned-slab inverse-gamma shape.
+prior,rhs_b_zeta,4,numeric,Learned-slab inverse-gamma rate.
+prior,a_sigma,2,numeric,Quantile likelihood scale-prior shape.
+prior,b_sigma,1,numeric,Quantile likelihood scale-prior rate.
+prior,joint_prior_translation,selected_learned_slab_anchor_innovation_v1,character,Selected scale and learned slab applied to anchor and adjacent-difference blocks.
+forecast,forecast_operator,posterior_predictive_mixture,character,Common deployable recursive operator.
+forecast,tail_rule,exponential_tail,character,Frozen finite-grid tail completion.
+forecast,tail_slope_cap_multiplier,10,numeric,Frozen exponential-tail slope cap.
+forecast,posterior_draws,126,integer,Posterior coefficient rows per model cell.
+forecast,inner_paths_per_draw,16,integer,Recursive response paths per coefficient row.
+forecast,posterior_particles,2016,integer,Total particles per model cell.
+forecast,report_uniform_count,32,integer,Deterministic reporting quadrature size.
+forecast,independent_product_posterior_seed,202612041,integer,Frozen independent product-posterior coupling seed.
+forecast,primary_score,origin_marginal_dgp_integrated_acrps,character,Primary recursive forecast score.
+oracle,shards,8,integer,Independent DGP oracle shards.
+oracle,paths_per_shard,4096,integer,DGP paths per shard.
+oracle,seed_base,2026127400,integer,Frozen oracle seed namespace.
+oracle,split_half_tolerance,0.003,numeric,Maximum oracle split-half relative score difference.
+oracle,horizon1_analytic_tolerance,0.01,numeric,Maximum empirical versus analytic horizon-one difference.
+inference,exal_method,M0_v_collapsed_support_logit,character,Required exact-M0 exAL method.
+inference,al_sigma_support,"(0,Inf)",character,Correct positive unbounded AL scale support.
+inference,scalar_mixing_is_hard_gate,false,logical,Scalar gamma and sigma mixing remains review evidence.
+gates,selection_reopened,false,logical,The final evaluation cannot reopen architecture or prior selection.
+gates,automatic_scenario_promotion,false,logical,Completion creates review evidence and does not promote authority automatically.
+gates,automatic_article_promotion,false,logical,This packet cannot update article authority.
+gates,dense_grid_forbidden,true,logical,Dense-grid fitting is outside this lane.
+runtime,required_hostname,muscat.be.ucsc.edu,character,Authorized host.
+runtime,maximum_physical_workers,12,integer,Maximum concurrent numerical workers.
+runtime,minimum_reserved_physical_cores,6,integer,Physical cores retained for unrelated work and responsiveness.
+runtime,minimum_data_free_gib,80,numeric,Minimum durable free space.
+runtime,minimum_available_memory_gib,128,numeric,Minimum available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

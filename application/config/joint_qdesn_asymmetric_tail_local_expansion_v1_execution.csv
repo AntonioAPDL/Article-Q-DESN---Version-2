@@ -1,0 +1,37 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_asymmetric_tail_local_expansion_v1,character,Single predeclared asymmetric-tail local expansion control.
+identity,scenario_id,asymmetric_laplace_tail,character,Only authorized scenario.
+identity,required_scientific_head,4fae1006d8b67622c61853e05d085e8fb32e0165,character,Immutable scorer commit shared by R1A R1B and local workers.
+identity,required_scientific_branch,work/joint-qdesn-asymmetric-tail-r1a-v1-20261203,character,Immutable scientific source branch.
+identity,required_control_branch,work/joint-qdesn-asymmetric-tail-local-expansion-v1-20261204,character,Only authorized local-expansion control branch.
+freeze,required_r1b_plan_sha256,08b59f8b5c6c3b4d5533d196d07e625d0f9bc4a9ef924ccef4824bb157f923f5,character,Frozen tranche-B plan.
+freeze,required_r1b_final_manifest_sha256,d1aa91637df79af5537d304ae29b7d42b19eb221c89c72ccb8b96f82c7f0e03f,character,Frozen R1B closeout manifest.
+freeze,required_r1b_decision_sha256,33111ca15047eb9b78b267f99f3c9a2a24f61a525d1e99e9f5e6afee17cd388e,character,Frozen R1B decision.
+freeze,required_r1b_postscreen_sha256,305e735d6491c2056db70c8d19c39aacadb901d7bc95c50ff8ac358e2df34a2b,character,Frozen R1B boundary decision.
+freeze,required_r1ab_scores_sha256,a30a9b9a2f8bce110f9a03a78e1d9570bce586cd82376e7669c1308a827c5b54,character,Frozen combined worker evidence.
+freeze,required_r1ab_aggregate_sha256,5a30945b6524122a67e2e3efe98e81cc40d6605e0846c32b4131b56eda4ad8f1,character,Frozen combined candidate evidence.
+freeze,required_r1b_terminal_workers,12288,integer,Required completed tranche-B workers.
+design,source_anchor_count,32,integer,Combined-screen top stable eligible anchors used equally.
+design,candidates_per_anchor,32,integer,Unique perturbations retained per anchor.
+design,proposal_multiplier,6,integer,Deterministic proposal oversupply before deduplication.
+design,local_candidate_count,1024,integer,Exact local candidate count.
+design,fixture_count,3,integer,Existing unprotected selector fixtures.
+design,local_worker_count,3072,integer,Exact local worker count.
+design,expanded_input_scale,0.0005;0.001;0.002;0.003;0.004;0.005;0.0075;0.01;0.015;0.02;0.03;0.05;0.075;0.10;0.15;0.25;0.50;1;2;3,numeric_vector,Low-scale expansion plus retained controls.
+design,local_response_lags,1;2;3;4;5;6;8;10;12;15;24,integer_vector,Short-memory neighborhood including the natural lower boundary.
+design,local_state_budgets,8;10;12;16;20;24;32;40;48;56;64;72;80;84,integer_vector,Joint-eligible local state budgets.
+design,alpha_grid,0.50;0.65;0.75;0.85;0.90;0.94;0.96;0.975;0.985;0.9925;0.9975;0.9995;1,numeric_vector,High-resolution leakage grid including the exact physical endpoint.
+design,alpha_lower,0.25,numeric,Lower support retained for anchor-relative leakage controls.
+design,alpha_upper,1,numeric,Closed physical leakage endpoint included explicitly.
+design,rho_grid,0.05;0.15;0.25;0.45;0.65;0.75;0.85;0.91;0.95;0.99;1.02;1.05;1.08;1.12;1.16;1.20,numeric_vector,Subcritical neighborhood and explicit supercritical controls.
+design,rho_lower,0.005,numeric,Positive local radius lower support.
+design,rho_upper,1.20,numeric,Frozen maximum supercritical radius.
+design,pi_lower,0.0005,numeric,Positive sparsity lower support.
+design,pi_upper,1,numeric,Sparsity upper support.
+decision,r2_candidate_ceiling,1024,integer,Maximum candidates entering ten-origin R2.
+decision,local_expansion_maximum,1,integer,No repeated local architecture expansion.
+runtime,maximum_physical_workers,12,integer,Maximum distinct Muscat physical workers.
+runtime,minimum_reserved_physical_cores,8,integer,Physical cores retained for concurrent frozen work and responsiveness.
+runtime,minimum_data_free_gib,80,numeric,Required durable data free space.
+runtime,minimum_available_memory_gib,128,numeric,Required available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

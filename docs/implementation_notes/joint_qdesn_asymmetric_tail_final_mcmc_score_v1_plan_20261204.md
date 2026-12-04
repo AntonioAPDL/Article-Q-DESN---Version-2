@@ -103,7 +103,15 @@ Run on Muscat only. Use at most 12 distinct physical cores, one numerical
 worker per core and one BLAS thread per worker. Leave at least six physical
 cores, 128 GiB of available memory, and 80 GiB of free `/data` space. The
 launcher rejects occupied sibling cores and writes a capacity receipt before
-production work begins. It never stops or modifies unrelated jobs.
+production work begins. A bounded dynamic queue assigns the next worker to the
+first released selected core, avoiding a batch barrier while preserving the
+one-worker-per-physical-core rule. It never stops or modifies unrelated jobs.
+
+The first launch preflight exposed the inherited batch barrier immediately
+after workers 1--11 started. That attempt was interrupted before any worker
+published a `DONE` artifact, its ignored runtime was removed, and no output was
+accepted. The dynamic queue correction is therefore part of the frozen source,
+not a change to a completed scientific result.
 
 ## Qualification
 

@@ -10,7 +10,7 @@ app_joint_asym_final_mcmc_score_source_constants <- function() {
     manifest = paste0("docs/reproducibility/",
       "joint_qdesn_asymmetric_tail_final_mcmc_score_v1_sources_20261204.csv"),
     manifest_sha256 =
-      "6afbd0f3272a05497f3554efa544f049d0ca864297c90ccb00e1d1de6927892b",
+      "5d06b5e1db4ec53f69a0de7fadee74aa977db00ae7c294bfbaf8c3ca58411e8a",
     expected_paths = 7L,
     scopes = "application"
   )

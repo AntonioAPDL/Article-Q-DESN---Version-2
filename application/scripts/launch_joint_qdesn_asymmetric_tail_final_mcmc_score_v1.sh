@@ -168,18 +168,53 @@ run_r() {
 }
 
 run_workers() {
-  local stage=$1 action=$2 count=$3 first slot id cpu pid failed
-  local -a pids
-  for ((first=1; first<=count; first+=${#CPUS[@]})); do
-    pids=(); failed=0
-    for ((slot=0; slot<${#CPUS[@]} && first+slot<=count; slot++)); do
-      id=$((first+slot)); cpu=${CPUS[$slot]}
-      run_r "$cpu" "$DRIVER" "$action" "$CONTROL_ROOT" "$RUNTIME_ROOT" "$id" \
-        >"$LOG_ROOT/${stage}_worker_$(printf '%04d' "$id").log" 2>&1 &
-      pids+=("$!")
+  local stage=$1 action=$2 count=$3 next=1 active=0
+  local slot id cpu pid finished failed any_completed
+  declare -A PID_CPU=()
+  declare -A PID_ID=()
+
+  launch_worker() {
+    local worker_cpu=$1 worker_id=$2 worker_pid
+    run_r "$worker_cpu" "$DRIVER" "$action" "$CONTROL_ROOT" \
+      "$RUNTIME_ROOT" "$worker_id" \
+      >"$LOG_ROOT/${stage}_worker_$(printf '%04d' "$worker_id").log" 2>&1 &
+    worker_pid=$!
+    PID_CPU[$worker_pid]=$worker_cpu
+    PID_ID[$worker_pid]=$worker_id
+    active=$((active + 1))
+  }
+
+  for ((slot=0; slot<${#CPUS[@]} && next<=count; slot++)); do
+    launch_worker "${CPUS[$slot]}" "$next"
+    next=$((next + 1))
+  done
+
+  while (( active > 0 )); do
+    any_completed=0
+    failed=0
+    for pid in "${!PID_CPU[@]}"; do
+      if ! kill -0 "$pid" 2>/dev/null; then
+        any_completed=1
+        cpu=${PID_CPU[$pid]}
+        id=${PID_ID[$pid]}
+        if ! wait "$pid"; then
+          echo "$stage worker $id failed on logical CPU $cpu." >&2
+          failed=1
+        fi
+        unset "PID_CPU[$pid]" "PID_ID[$pid]"
+        active=$((active - 1))
+        if (( failed == 0 && next <= count )); then
+          launch_worker "$cpu" "$next"
+          next=$((next + 1))
+        fi
+      fi
     done
-    for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
-    (( failed == 0 )) || { echo "$stage worker batch failed." >&2; exit 1; }
+    if (( failed != 0 )); then
+      for pid in "${!PID_CPU[@]}"; do kill "$pid" 2>/dev/null || true; done
+      for pid in "${!PID_CPU[@]}"; do wait "$pid" 2>/dev/null || true; done
+      exit 1
+    fi
+    if (( any_completed == 0 )); then sleep 2; fi
   done
 }
 

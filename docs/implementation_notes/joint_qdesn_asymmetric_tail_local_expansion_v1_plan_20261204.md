@@ -65,16 +65,17 @@ The deterministic Halton perturbations vary:
 - nearby joint-eligible state budgets up to 84;
 - short response lags from 1 through 24;
 - input scales from 0.0005 through 3, with extra resolution below 0.01;
-- leakage on a high-resolution grid through the exact physical endpoint
-  alpha=1, plus anchor-relative layer-specific perturbations;
+- leakage on a high-resolution grid through the expanded strict-subunit
+  endpoint alpha=0.9999, plus anchor-relative layer-specific perturbations;
 - subcritical radii and explicit supercritical controls through 1.20; and
 - recurrent and input sparsity over the positive support through 1.
 
-At least one exact-alpha=1 proposal is guaranteed per source anchor. This is
-important because the broad screen stopped at 0.9995: a legitimate endpoint
-must be evaluated directly, while values above one would change the leaky-state
-contract and are not scientifically justified. Candidate generation rejects
-duplicates against both the 8,192 prior signatures and the new registry.
+At least one alpha=0.9999 proposal is guaranteed per source anchor. This is
+important because the broad screen stopped at 0.9995. A prelaunch sentinel at
+alpha=1 was correctly rejected by the frozen reservoir implementation, whose
+support is strictly 0 < alpha < 1. The correction therefore extends resolution
+inside the existing model instead of changing its support. Candidate generation
+rejects duplicates against both the 8,192 prior signatures and the new registry.
 
 ## Gates and stopping rule
 

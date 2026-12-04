@@ -10,7 +10,7 @@ app_joint_asym_local_source_constants <- function() {
     manifest = paste0("docs/reproducibility/",
       "joint_qdesn_asymmetric_tail_local_expansion_v1_sources_20261204.csv"),
     manifest_sha256 =
-      "cc4a6ceab6d05f2e5cad7039248099bf5d59cd6b091c0260103c51411ad017f0",
+      "c919328972bb335d8688ccaed1c3f2505c24992072f7fba5e4ebcc7ee9ed7e10",
     expected_paths = 9L,
     scopes = "application")
 }

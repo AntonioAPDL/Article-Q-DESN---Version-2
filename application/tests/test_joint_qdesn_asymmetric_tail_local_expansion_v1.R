@@ -29,8 +29,8 @@ local({
     "single expansion and downstream stop")
   check(contract$maximum_workers == 12L && contract$minimum_reserved_cores == 8L &&
     identical(contract$pinned_r_version, "4.6.0"), "capacity contract")
-  check(contract$alpha_upper == 1 &&
-    any(abs(contract$alpha_grid - 1) < 1e-12) &&
+  check(contract$alpha_upper == 0.9999 &&
+    any(abs(contract$alpha_grid - contract$alpha_upper) < 1e-12) &&
     contract$rho_upper == 1.20, "local physical endpoint and radius support")
 
   prior <- data.frame(candidate_id = "a", screen_worker_id = 1L,
@@ -85,7 +85,8 @@ local({
       !anyDuplicated(generated$candidates$structural_signature) &&
       all(table(generated$provenance$source_candidate_id) == 32L) &&
       sum(vapply(generated$candidates$alpha, function(value)
-        any(abs(app_joint_shared_parse_num_vec(value) - 1) < 1e-12),
+        any(abs(app_joint_shared_parse_num_vec(value) -
+          contract$alpha_upper) < 1e-12),
         logical(1L))) >= 32L,
       "deterministic production candidate generation")
     if (file.exists(file.path(scenario_root, "local1_worker_plan.csv"))) {

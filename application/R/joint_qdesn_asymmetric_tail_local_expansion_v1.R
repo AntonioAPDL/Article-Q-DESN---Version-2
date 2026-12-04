@@ -62,8 +62,8 @@ app_joint_asym_local_read_contract <- function(control_root = app_path()) {
     out$fixture_count == 3L &&
     out$worker_count == out$candidate_count * out$fixture_count &&
     out$proposal_multiplier >= 4L && out$local_expansion_maximum == 1L &&
-    out$alpha_lower > 0 && out$alpha_upper == 1 &&
-    any(abs(out$alpha_grid - 1) < 1e-12) &&
+    out$alpha_lower > 0 && out$alpha_upper == 0.9999 &&
+    any(abs(out$alpha_grid - out$alpha_upper) < 1e-12) &&
     all(out$alpha_grid >= out$alpha_lower & out$alpha_grid <= out$alpha_upper) &&
     out$rho_lower > 0 && out$rho_upper == 1.20 &&
     all(out$rho_grid >= out$rho_lower & out$rho_grid <= out$rho_upper) &&
@@ -273,9 +273,10 @@ app_joint_asym_local_candidates <- function(scenario_root, control_root) {
     all(!app_as_bool_vec(candidates$diagnostic_only)) &&
     all(candidates$retained_state_budget <= 84L) &&
     all(vapply(candidates$alpha, function(value)
-      all(app_joint_shared_parse_num_vec(value) <= 1 + 1e-12), logical(1L))) &&
+      all(app_joint_shared_parse_num_vec(value) < 1), logical(1L))) &&
     sum(vapply(candidates$alpha, function(value)
-      any(abs(app_joint_shared_parse_num_vec(value) - 1) < 1e-12), logical(1L))) >=
+      any(abs(app_joint_shared_parse_num_vec(value) - contract$alpha_upper) < 1e-12),
+      logical(1L))) >=
       contract$anchor_count,
     "local-expansion candidate registry is malformed")
   list(candidates = candidates, provenance = candidate_provenance, anchors = top)
@@ -360,8 +361,8 @@ app_joint_asym_local_plan_audit <- function(scenario_root, contract) {
     three_contexts = all(table(plan$candidate_id) == contract$fixture_count),
     joint_eligible = all(app_as_bool_vec(registry$joint_backend_eligible)),
     budget_cap = all(registry$retained_state_budget <= 84L),
-    exact_alpha_endpoint = sum(vapply(registry$alpha, function(value)
-      any(abs(app_joint_shared_parse_num_vec(value) - 1) < 1e-12),
+    upper_alpha_endpoint = sum(vapply(registry$alpha, function(value)
+      any(abs(app_joint_shared_parse_num_vec(value) - contract$alpha_upper) < 1e-12),
       logical(1L))) >= contract$anchor_count,
     alpha_support = all(vapply(registry$alpha, function(value) {
       alpha <- app_joint_shared_parse_num_vec(value)

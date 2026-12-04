@@ -13,5 +13,7 @@ source(file.path(control_root, "application", "R",
 source(file.path(control_root, "application", "R", "joint_qdesn_asymmetric_tail_r2_v1.R"))
 source(file.path(control_root, "application", "R", "joint_qdesn_asymmetric_tail_r3_v1.R"))
 source(file.path(control_root, "application", "R", "joint_qdesn_asymmetric_tail_rhs_v1.R"))
-print(app_joint_aoa_health(app_joint_aoa_scenario_root(args[[1L]]), args[[3L]]),
+contract <- app_joint_asymmetric_tail_rhs_read_contract(control_root)
+scenario_root <- app_joint_aoa_scenario_root(args[[1L]], contract$scenario_id)
+print(app_joint_aoa_health(scenario_root, args[[3L]]),
   row.names = FALSE)

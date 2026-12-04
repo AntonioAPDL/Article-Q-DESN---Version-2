@@ -10,7 +10,7 @@ app_joint_asym_rhs_source_constants <- function() {
     manifest = paste0("docs/reproducibility/",
       "joint_qdesn_asymmetric_tail_rhs_v1_sources_20261204.csv"),
     manifest_sha256 =
-      "4541a4f29a46c7b1ac2890c5637b0dc738c3dfe8f0b757c0b7233121e762cdb7",
+      "5864dc54d07809e5005d69ab5902bc6b182c0c99e2c93764681eb615a2f19ba7",
     expected_paths = 10L,
     scopes = "application"
   )

@@ -121,6 +121,12 @@ local({
     grepl("app_joint_aoa_scenario_root(args[[1]], contract$scenario_id)",
       resolver_bodies, fixed = TRUE),
     "every runtime entry point resolves the frozen non-default scenario")
+  status_wrapper <- paste(readLines(
+    "application/scripts/status_joint_qdesn_asymmetric_tail_rhs_v1.R",
+    warn = FALSE), collapse = "\n")
+  check(grepl("app_joint_aoa_scenario_root(args[[1L]], contract$scenario_id)",
+      status_wrapper, fixed = TRUE),
+    "status wrapper resolves the frozen non-default scenario")
 
   production_root <- Sys.getenv("JOINT_ASYMMETRIC_TAIL_RHS_PRODUCTION_ROOT", unset = "")
   scientific_root <- Sys.getenv("JOINT_ASYMMETRIC_TAIL_RHS_SCIENTIFIC_ROOT", unset = "")

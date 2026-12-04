@@ -168,10 +168,29 @@ run_r() {
 }
 
 run_workers() {
-  local stage=$1 action=$2 count=$3 next=1 active=0
+  local stage=$1 action=$2 count=$3 next=0 active=0
   local slot id cpu pid finished failed any_completed
+  shift 3
+  local -a WORKER_IDS=("$@")
   declare -A PID_CPU=()
   declare -A PID_ID=()
+  declare -A SEEN_WORKER=()
+
+  if (( ${#WORKER_IDS[@]} == 0 )); then
+    for ((id=1; id<=count; id++)); do WORKER_IDS+=("$id"); done
+  fi
+  (( ${#WORKER_IDS[@]} == count )) || {
+    echo "$stage worker order must contain exactly $count IDs." >&2
+    exit 2
+  }
+  for id in "${WORKER_IDS[@]}"; do
+    [[ $id =~ ^[0-9]+$ && $id -ge 1 && $id -le $count &&
+       -z ${SEEN_WORKER[$id]+x} ]] || {
+      echo "$stage worker order contains an invalid or duplicate ID: $id" >&2
+      exit 2
+    }
+    SEEN_WORKER[$id]=1
+  done
 
   launch_worker() {
     local worker_cpu=$1 worker_id=$2 worker_pid
@@ -184,8 +203,8 @@ run_workers() {
     active=$((active + 1))
   }
 
-  for ((slot=0; slot<${#CPUS[@]} && next<=count; slot++)); do
-    launch_worker "${CPUS[$slot]}" "$next"
+  for ((slot=0; slot<${#CPUS[@]} && next<count; slot++)); do
+    launch_worker "${CPUS[$slot]}" "${WORKER_IDS[$next]}"
     next=$((next + 1))
   done
 
@@ -203,8 +222,8 @@ run_workers() {
         fi
         unset "PID_CPU[$pid]" "PID_ID[$pid]"
         active=$((active - 1))
-        if (( failed == 0 && next <= count )); then
-          launch_worker "$cpu" "$next"
+        if (( failed == 0 && next < count )); then
+          launch_worker "$cpu" "${WORKER_IDS[$next]}"
           next=$((next + 1))
         fi
       fi
@@ -236,7 +255,7 @@ printf '%s,"%s","%s",%d,%d,%d,%s,%s,%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   "$REQUIRED_SCIENTIFIC_HEAD" "$REQUIRED_FINAL_VB_HEAD" "$CONTROL_HEAD" \
   >> "$RUNTIME_ROOT/capacity_receipt.csv"
 
-run_workers mcmc mcmc 12
+run_workers mcmc mcmc 12 7 8 9 10 11 12 1 2 3 4 5 6
 run_r "${CPUS[0]}" "$DRIVER" finalize_mcmc "$CONTROL_ROOT" "$RUNTIME_ROOT" \
   >"$LOG_ROOT/mcmc_finalizer.log" 2>&1
 run_workers oracle oracle 8

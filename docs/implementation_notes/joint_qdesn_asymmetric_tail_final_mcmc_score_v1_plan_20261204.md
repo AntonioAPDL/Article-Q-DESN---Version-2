@@ -107,11 +107,13 @@ production work begins. A bounded dynamic queue assigns the next worker to the
 first released selected core, avoiding a batch barrier while preserving the
 one-worker-per-physical-core rule. It never stops or modifies unrelated jobs.
 
-The first launch preflight exposed the inherited batch barrier immediately
-after workers 1--11 started. That attempt was interrupted before any worker
-published a `DONE` artifact, its ignored runtime was removed, and no output was
-accepted. The dynamic queue correction is therefore part of the frozen source,
-not a change to a completed scientific result.
+The initial launch audits exposed an inherited batch barrier and then a
+long-job ordering inefficiency immediately after workers started. Both attempts
+were interrupted before any worker published a `DONE` artifact, their ignored
+runtimes were removed, and no output was accepted. The frozen launcher uses a
+dynamic queue and schedules all six longer exAL chains before the shorter AL
+chains. These are orchestration corrections, not changes to a completed
+scientific result.
 
 ## Qualification
 

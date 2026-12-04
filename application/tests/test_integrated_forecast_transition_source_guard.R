@@ -23,7 +23,14 @@ local({
     "joint_qdesn_recursive_predictive_mixture_protected_v1_sources_20261129.csv")
   ptoa_manifest <- file.path(root, "docs/reproducibility",
     "joint_qdesn_persistent_tail_operator_aligned_selection_v1_sources_20261129.csv")
-  if (file.exists(ptoa_manifest)) {
+  rnnc_v2_manifest <- file.path(root, "docs/reproducibility",
+    "joint_qdesn_regime_rnnc_calibration_v2_sources_20261203.csv")
+  if (file.exists(rnnc_v2_manifest)) {
+    source(file.path(root,
+      "scripts/joint_regime_rnnc_calibration_v2_source_guard.R"), local = TRUE)
+    checks <- app_check_rnnc_v2_sources(root)
+    stopifnot(length(attr(checks, "extension_authorized_paths")) == 6L)
+  } else if (file.exists(ptoa_manifest)) {
     source(file.path(root,
       "scripts/joint_persistent_tail_operator_aligned_source_guard.R"),
       local = TRUE)

@@ -1,0 +1,35 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_asymmetric_tail_rhs_v1,character,Operator-aligned normal-RHS calibration for the frozen asymmetric-Laplace-tail R3 architecture.
+identity,scenario_id,asymmetric_laplace_tail,character,Only authorized scenario.
+identity,required_scientific_head,4fae1006d8b67622c61853e05d085e8fb32e0165,character,Immutable asymmetric-tail scientific scorer commit.
+identity,required_scientific_branch,work/joint-qdesn-asymmetric-tail-r1a-v1-20261203,character,Immutable asymmetric-tail scientific source branch.
+identity,required_control_parent_head,65aff446b66aeb0b8cf21c9793d51802aaf24f73,character,Frozen completed asymmetric-tail R3 control parent.
+freeze,required_r3_manifest_sha256,403d0652a0257ab5ca3568bd9cb5d8e8eada08b515aa6e9ae730f28480b6f010,character,Verified R3 final-manifest identity.
+freeze,required_r3_decision_sha256,5e21c69d15ff54b993f5d467430e5d1efb32a342a521d9efc44065b5a3408553,character,Verified R3 decision identity.
+freeze,required_r3_selected_sha256,3eb210273663728aa813531018e8f5d66cebb02090e74cc7020a6dc484388f34,character,Verified selected-architecture identity.
+freeze,required_r2_oracle_manifest_sha256,5e2e9c28881939b4bfc5fb8f24e2fe108932d1d7af0635cb30f5afd409999904,character,Verified ten-origin oracle-manifest identity.
+design,selected_candidate_id,asymmetric_laplace_tail__aoa_v1_1770,character,Frozen seed-robust architecture selected by R3.
+design,historical_authority_id,asymmetric_laplace_tail__aoa_v1_0001,character,Historical architecture retained only as a comparator.
+design,r2_incumbent_id,asymmetric_laplace_tail__aoa_v1_1154,character,Canonical-seed R2 winner retained only as a sensitivity comparator.
+design,fixture_count,3,integer,Unprotected selector fixtures.
+design,reservoir_seed_offsets,0;101;202,integer_vector,Frozen robustness seeds integrated rather than selected.
+design,calibration_origins,1;2;3;4;5;6;7;8;9;10,integer_vector,Complete teacher-forced internal-origin set.
+prior,rhs_tau0_values,0.00000000000000000001;0.000000000000001;0.0000000001;0.00000001;0.000001;0.0001;0.01;1;100;1000;10000;100000,numeric_vector,Frozen broad normal-RHS global scales with two predeclared extreme-shrinkage boundary probes.
+prior,rhs_zeta2_values,learned;0.01;0.10;0.25;1;4;16;64,character_vector,Frozen normal-RHS slab profiles inherited from the all-scenario contract.
+prior,al_scale_multipliers,0.001;0.01;0.10;0.50;1;2;10;100,numeric_vector,Frozen M1 scale multipliers; M1 is prepared but not launched here.
+stage,h1_worker_count,108,integer,Twelve scales by three fixtures by three reservoir seeds.
+stage,h1_advance_count,4,integer,Top fit-capable scales entering slab refinement.
+stage,h2_worker_count,288,integer,Four scales by eight slab profiles by nine contexts.
+stage,h2_advance_count,3,integer,Top robust RHS profiles entering the frozen M1 plan.
+stage,m1_worker_count,216,integer,Three RHS profiles by eight AL multipliers by nine contexts.
+decision,minimum_favorable_seeds,2,integer,Minimum seed-level means favoring a fixed-slab challenger over its learned-slab reference.
+decision,minimum_favorable_contexts,5,integer,Minimum matched fixture-seed contexts favoring a challenger.
+decision,score_improvement_tolerance,0,numeric,Strict mean-score improvement threshold with no positive practical margin.
+fit,rhs_max_iter,500,integer,Screening normal-RHS VB iteration ceiling.
+fit,rhs_min_iter,50,integer,Minimum normal-RHS VB iterations.
+fit,rhs_tolerance,0.001,numeric,Screening normal-RHS VB tolerance.
+runtime,maximum_physical_workers,15,integer,Maximum distinct Muscat physical workers.
+runtime,minimum_reserved_physical_cores,3,integer,Physical cores retained for other work and responsiveness.
+runtime,minimum_data_free_gib,80,numeric,Required durable data free space.
+runtime,minimum_available_memory_gib,128,numeric,Required available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

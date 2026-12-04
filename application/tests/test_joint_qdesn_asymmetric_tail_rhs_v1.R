@@ -110,6 +110,17 @@ local({
   check(grepl("STAGE must be h1 or h2", launcher, fixed = TRUE) &&
     !grepl('run_joint_qdesn_asymmetric_tail_rhs_v1.R".*m1', launcher),
     "launcher cannot execute M1")
+  resolver_bodies <- paste(c(
+    deparse(app_joint_asymmetric_tail_rhs_prepare_h1),
+    deparse(app_joint_asymmetric_tail_rhs_preflight),
+    deparse(app_joint_asymmetric_tail_rhs_run_worker),
+    deparse(app_joint_asymmetric_tail_rhs_finalize_h1),
+    deparse(app_joint_asymmetric_tail_rhs_finalize_h2), launcher), collapse = "\n")
+  check(grepl("app_joint_aoa_scenario_root(root, contract$scenario_id)",
+      resolver_bodies, fixed = TRUE) &&
+    grepl("app_joint_aoa_scenario_root(args[[1]], contract$scenario_id)",
+      resolver_bodies, fixed = TRUE),
+    "every runtime entry point resolves the frozen non-default scenario")
 
   production_root <- Sys.getenv("JOINT_ASYMMETRIC_TAIL_RHS_PRODUCTION_ROOT", unset = "")
   scientific_root <- Sys.getenv("JOINT_ASYMMETRIC_TAIL_RHS_SCIENTIFIC_ROOT", unset = "")

@@ -188,7 +188,8 @@ mapfile -t IDS < <(
     source(file.path(control_root, "application", "R", "joint_qdesn_asymmetric_tail_r2_v1.R"))
     source(file.path(control_root, "application", "R", "joint_qdesn_asymmetric_tail_r3_v1.R"))
     source(file.path(control_root, "application", "R", "joint_qdesn_asymmetric_tail_rhs_v1.R"))
-    scenario_root <- app_joint_aoa_scenario_root(args[[1]])
+    contract <- app_joint_asymmetric_tail_rhs_read_contract(control_root)
+    scenario_root <- app_joint_aoa_scenario_root(args[[1]], contract$scenario_id)
     stage <- args[[3]]; spec <- app_joint_aoa_stage_spec(stage)
     plan <- app_read_csv(file.path(scenario_root, spec[["plan"]]))
     plan_hash <- readLines(file.path(scenario_root, paste0(stage, "_plan.sha256")), warn=FALSE)[[1]]

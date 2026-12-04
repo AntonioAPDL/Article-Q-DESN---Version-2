@@ -150,8 +150,8 @@ app_joint_asymmetric_tail_rhs_worker_reusable <- function(directory, scientific_
 
 app_joint_asymmetric_tail_rhs_prepare_h1 <- function(root, control_root,
     scientific_root = getwd()) {
-  scenario_root <- app_joint_aoa_scenario_root(root)
   contract <- app_joint_asymmetric_tail_rhs_read_contract(control_root)
+  scenario_root <- app_joint_aoa_scenario_root(root, contract$scenario_id)
   observed <- system2("git", c("-C", scientific_root, "rev-parse", "HEAD"),
     stdout = TRUE)
   app_joint_asymmetric_tail_rhs_require(identical(trimws(observed[[1L]]),
@@ -241,7 +241,7 @@ app_joint_asymmetric_tail_rhs_plan_audit <- function(scenario_root, stage, contr
 app_joint_asymmetric_tail_rhs_preflight <- function(root, control_root, stage = "h1",
     scientific_root = getwd()) {
   contract <- app_joint_asymmetric_tail_rhs_read_contract(control_root)
-  scenario_root <- app_joint_aoa_scenario_root(root)
+  scenario_root <- app_joint_aoa_scenario_root(root, contract$scenario_id)
   observed_head <- trimws(system2("git", c("-C", scientific_root, "rev-parse", "HEAD"),
     stdout = TRUE)[[1L]])
   observed_branch <- trimws(system2("git", c("-C", scientific_root,
@@ -366,8 +366,8 @@ app_joint_asymmetric_tail_rhs_score <- function(fixture, candidate, base_contrac
 
 app_joint_asymmetric_tail_rhs_run_worker <- function(root, control_root, stage, worker_id) {
   if (!stage %in% c("h1", "h2")) stop("Unsupported asymmetric-tail RHS stage.", call. = FALSE)
-  scenario_root <- app_joint_aoa_scenario_root(root)
   contract <- app_joint_asymmetric_tail_rhs_read_contract(control_root)
+  scenario_root <- app_joint_aoa_scenario_root(root, contract$scenario_id)
   git_state <- app_joint_shared_git_state()
   app_joint_asymmetric_tail_rhs_require(identical(git_state$head[[1L]], contract$scientific_head) &&
     identical(git_state$branch[[1L]], contract$scientific_branch),
@@ -623,8 +623,8 @@ app_joint_asymmetric_tail_rhs_validate_scores <- function(scores, stage, contrac
 
 app_joint_asymmetric_tail_rhs_finalize_h1 <- function(root, control_root,
     scientific_root = getwd()) {
-  scenario_root <- app_joint_aoa_scenario_root(root)
   contract <- app_joint_asymmetric_tail_rhs_read_contract(control_root)
+  scenario_root <- app_joint_aoa_scenario_root(root, contract$scenario_id)
   preflight <- app_joint_asymmetric_tail_rhs_preflight(root, control_root, "h1", scientific_root)
   scores <- app_joint_aoa_collect(scenario_root, "h1")
   control_state <- app_joint_asymmetric_tail_rhs_control_state(control_root)
@@ -689,8 +689,8 @@ app_joint_asymmetric_tail_rhs_finalize_h1 <- function(root, control_root,
 
 app_joint_asymmetric_tail_rhs_finalize_h2 <- function(root, control_root,
     scientific_root = getwd()) {
-  scenario_root <- app_joint_aoa_scenario_root(root)
   contract <- app_joint_asymmetric_tail_rhs_read_contract(control_root)
+  scenario_root <- app_joint_aoa_scenario_root(root, contract$scenario_id)
   preflight <- app_joint_asymmetric_tail_rhs_preflight(root, control_root, "h2", scientific_root)
   scores <- app_joint_aoa_collect(scenario_root, "h2")
   control_state <- app_joint_asymmetric_tail_rhs_control_state(control_root)

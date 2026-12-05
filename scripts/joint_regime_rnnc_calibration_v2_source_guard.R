@@ -8,7 +8,7 @@ app_rnnc_v2_source_constants <- function() list(
   expected_paths = 6L,
   additive_manifest = paste0("docs/reproducibility/",
     "joint_qdesn_rnnc_post_v2_additive_sources_20261205.csv"),
-  additive_manifest_sha256 = "db2b26f9725a55c6e04005738a511bbb3acb0bf9302c3ad9473bbe2a43a57829",
+  additive_manifest_sha256 = "2dd88b215e8a61fb4ef726a12dc5cc7f7a0395c459d0cb116d53973193b572ca",
   expected_additive_paths = 13L,
   scopes = c("application/R", "application/config", "application/scripts"))
 

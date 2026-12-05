@@ -37,7 +37,7 @@ rm -f "$LOG_ROOT/CONTROLLER_FAILED" "$LOG_ROOT/COMPLETE"
 trap 'status=$?; if (( status != 0 )); then printf "%s\n" "controller exit $status" >"$LOG_ROOT/CONTROLLER_FAILED"; fi' EXIT
 
 export RNNC_TEST_MODULE_ROOT="$RNNC_MODULE_ROOT"
-rnnc_all_wait_for_capacity "$CONFIG" focused_test >>"$LOG_ROOT/capacity.log"
+rnnc_all_wait_for_capacity "$CONFIG" focused_test >>"$LOG_ROOT/capacity.log" 2>&1
 rnnc_all_run "${RNNC_CPUS[0]}" \
   "$CONTROL_ROOT/application/tests/test_joint_qdesn_rnnc_all_scenario_fixed_seed_v1.R" \
   >"$LOG_ROOT/focused_test.log" 2>&1
@@ -56,7 +56,8 @@ record_capacity() {
 
 refresh_for_stage() {
   local scenario=$1 stage=$2
-  rnnc_all_wait_for_capacity "$CONFIG" "${scenario}:${stage}" >>"$LOG_ROOT/capacity.log"
+  rnnc_all_wait_for_capacity "$CONFIG" "${scenario}:${stage}" \
+    >>"$LOG_ROOT/capacity.log" 2>&1
   record_capacity "$scenario" "$stage"
 }
 

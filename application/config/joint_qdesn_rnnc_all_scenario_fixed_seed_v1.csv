@@ -1,7 +1,7 @@
 section,name,value,type,description
 identity,contract_version,joint_qdesn_rnnc_all_scenario_fixed_seed_v1,character,Fixed-seed all-scenario RNNC comparator campaign.
-identity,run_tag,joint_qdesn_rnnc_all_scenario_fixed_seed_v1_20261205,character,Ignored runtime tag.
-identity,required_control_branch,work/joint-rnnc-all-scenario-fixed-seed-v1-20261205,character,Dedicated additive RNNC execution branch.
+identity,run_tag,joint_qdesn_rnnc_all_scenario_rho_support_fix_v1_20261205,character,Fresh ignored runtime after correcting the RNNC spectral-radius support.
+identity,required_control_branch,work/joint-rnnc-all-scenario-rho-support-fix-v1-20261205,character,Dedicated RNNC support-correction execution branch.
 source,required_control_base_head,5992c6b9,character,Frozen completed regime RNNC posterior-UQ authority.
 source,rnnc_repository,AntonioAPDL/esn,character,Private RNNC reconstruction repository.
 source,rnnc_branch,feature/copula-mqdesn-comparison-20261130,character,Frozen RNNC source branch.

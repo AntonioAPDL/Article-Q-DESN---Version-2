@@ -32,7 +32,10 @@ for (scenario_id in enabled$scenario_id) {
     min(broad$n_units) >= 16L, max(broad$n_units) <= 512L,
     min(broad$leak) >= .02, max(broad$leak) <= 1,
     min(broad$spectral_radius) >= .05,
-    max(broad$spectral_radius) <= 1.1,
+    max(broad$spectral_radius) <= .99,
+    max(optional$spectral_radius) <= .99,
+    all(broad$spectral_radius < 1),
+    all(optional$spectral_radius < 1),
     any(broad$candidate_role == "scenario_mq_projection"),
     any(grepl("60", broad$lags, fixed = TRUE)))
   plan <- app_rnnc_all_plan(broad, "broad", contract,

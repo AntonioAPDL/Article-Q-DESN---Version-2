@@ -152,8 +152,8 @@ app_rnnc_all_projection_rows <- function(control_root, scenario_id) {
     lags = c("1;2;3;4;5;6", "1;2;3;4;5;6;7;8;9;10;11;12",
       "1;2;3;6;12;24", "1;2;3;6;12;24;36;60"),
     leak = pmin(1, pmax(.02, c(leak, leak, .7 * leak + .15, .5 * leak + .25))),
-    spectral_radius = pmin(1.1, pmax(.05, c(rho, min(1.1, 1.05 * rho),
-      .75 * rho + .1, min(1.1, rho + .1)))),
+    spectral_radius = pmin(.99, pmax(.05, c(rho, min(.99, 1.05 * rho),
+      .75 * rho + .1, min(.99, rho + .1)))),
     connection_probability = pmin(.5, pmax(.01,
       c(connection, connection, max(.03, connection / 2), min(.5, 2 * connection)))),
     input_probability = pmin(1, pmax(.02, c(input_probability, .5,
@@ -186,7 +186,7 @@ app_rnnc_all_architecture_grid <- function(control_root, scenario_id,
         candidate_role = "optional_boundary_expansion",
         n_units = units[pmin(length(units), floor(h[[1L]] * length(units)) + 1L)],
         lags = lag_sets[pmin(length(lag_sets), floor(h[[2L]] * length(lag_sets)) + 1L)],
-        leak = .70 + .30 * h[[3L]], spectral_radius = .85 + .25 * h[[4L]],
+        leak = .70 + .30 * h[[3L]], spectral_radius = .80 + .19 * h[[4L]],
         connection_probability = log_map(.01, .20, h[[5L]]),
         input_probability = log_map(.02, 1, h[[6L]]),
         input_scale = log_map(.001, 1, h[[7L]]),
@@ -215,7 +215,7 @@ app_rnnc_all_architecture_grid <- function(control_root, scenario_id,
         candidate_role = "deterministic_space_filling",
         n_units = units[pmin(length(units), floor(h[[1L]] * length(units)) + 1L)],
         lags = lag_sets[pmin(length(lag_sets), floor(h[[2L]] * length(lag_sets)) + 1L)],
-        leak = .02 + .98 * h[[3L]], spectral_radius = .05 + 1.05 * h[[4L]],
+        leak = .02 + .98 * h[[3L]], spectral_radius = .05 + .94 * h[[4L]],
         connection_probability = log_map(.01, .5, h[[5L]]),
         input_probability = log_map(.02, 1, h[[6L]]),
         input_scale = log_map(.001, 1, h[[7L]]),
@@ -231,7 +231,7 @@ app_rnnc_all_architecture_grid <- function(control_root, scenario_id,
   grid$bandwidth_multiplier <- 1
   grid$on_search_boundary <- grid$n_units %in% c(16L, 512L) |
     grid$leak <= .021 | grid$leak >= .999 | grid$spectral_radius <= .051 |
-    grid$spectral_radius >= 1.099 | grid$connection_probability <= .011 |
+    grid$spectral_radius >= .98 | grid$connection_probability <= .011 |
     grid$connection_probability >= .499 | grid$input_scale <= .0011 |
     grid$input_scale >= .999
   grid <- grid[, c("configuration_id", "architecture_id", base_columns,
@@ -243,7 +243,7 @@ app_rnnc_all_architecture_grid <- function(control_root, scenario_id,
   if (nrow(grid) != expected || anyDuplicated(grid$configuration_id) ||
       anyDuplicated(signatures) || min(grid$n_units) < 16L || max(grid$n_units) > 512L ||
       any(grid$leak < .02 | grid$leak > 1) ||
-      any(grid$spectral_radius < .05 | grid$spectral_radius > 1.1)) {
+      any(grid$spectral_radius < .05 | grid$spectral_radius >= 1)) {
     app_rnnc_stop("RNNC all-scenario architecture grid is malformed.")
   }
   grid

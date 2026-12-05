@@ -37,6 +37,14 @@ The analysis uses 100 product-posterior draws. For each outer draw, one paired
 reservoir members. The selected parameters remain fixed over all rows, forecast
 origins, and recursive horizons.
 
+The production UQ plan uses 20 workers with five complete posterior draws per
+worker. This is a computational sharding choice only: draw indices, innovations,
+quantile actions, and all scientific estimands are invariant to the number of
+workers. A superseded 10-worker attempt produced no complete or partial UQ
+artifact and is retained only as an execution audit; its verified refit objects
+may be copied into the successor runtime because they reproduce the frozen
+winner diagnostics to tolerance and are protected by per-worker manifests.
+
 At each row, the predictive distribution is integrated using two antithetic
 innovation paths per reservoir member, giving 200 equally weighted particles.
 The same innovation design is reused across outer posterior draws so that

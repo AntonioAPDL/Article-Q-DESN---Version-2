@@ -16,7 +16,7 @@ app_rnnc_uq_contract <- function() {
     members = 100L,
     fit_workers = 10L,
     posterior_draws = 100L,
-    uq_workers = 10L,
+    uq_workers = 20L,
     inner_paths_per_member = 2L,
     lambda_draws = 1000L,
     lambda_warmup = 1000L,

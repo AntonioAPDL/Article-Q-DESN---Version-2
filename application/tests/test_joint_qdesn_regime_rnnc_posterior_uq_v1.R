@@ -16,7 +16,7 @@ contract <- app_rnnc_uq_contract()
 stopifnot(contract$selected_id == "rnnc_sf_13__cal_07")
 stopifnot(contract$members == 100L, contract$posterior_draws == 100L)
 stopifnot(contract$inner_paths_per_member == 2L)
-stopifnot(contract$fit_workers == 10L, contract$uq_workers == 10L)
+stopifnot(contract$fit_workers == 10L, contract$uq_workers == 20L)
 stopifnot(identical(contract$tau, c(.05, .10, .25, .50, .75, .90, .95)))
 
 innovations <- app_rnnc_uq_antithetic(17L, 2L, 123L)
@@ -53,13 +53,14 @@ temporary <- tempfile("rnnc_uq_status_")
 dir.create(temporary)
 app_rnnc_write_csv(data.frame(worker_id = 1:10),
   file.path(temporary, "fit_plan.csv"))
-app_rnnc_write_csv(data.frame(worker_id = 1:10),
+app_rnnc_write_csv(data.frame(worker_id = 1:20),
   file.path(temporary, "uq_plan.csv"))
 app_rnnc_write_csv(data.frame(status = "PREPARED_NOT_LAUNCHED"),
   file.path(temporary, "workflow_state.csv"))
 status <- app_rnnc_uq_status(temporary)
-stopifnot(nrow(status) == 2L, all(status$expected == 10L),
-  all(status$completed == 0L), all(status$remaining == 10L))
+stopifnot(nrow(status) == 2L, status$expected[[1L]] == 10L,
+  status$expected[[2L]] == 20L, all(status$completed == 0L),
+  identical(status$remaining, c(10L, 20L)))
 unlink(temporary, recursive = TRUE)
 
 cat("RNNC posterior UQ focused test: PASS\n")

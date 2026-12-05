@@ -21,11 +21,11 @@ LOG_ROOT="$CONTROL_ROOT/local_trackers/joint_qdesn_regime_rnnc_posterior_uq_v1_2
 mkdir -p "$LOG_ROOT" "$OUTPUT_DIR"
 printf '%s\n' "$$" > "$LOG_ROOT/controller.pid"
 IFS=',' read -r -a CPUS <<< "$CPU_LIST"
-if [[ ${#CPUS[@]} -ne 10 ]]; then
-  echo "Exactly 10 distinct logical CPU IDs are required." >&2
+if [[ ${#CPUS[@]} -ne 20 ]]; then
+  echo "Exactly 20 distinct logical CPU IDs are required." >&2
   exit 3
 fi
-if [[ $(printf '%s\n' "${CPUS[@]}" | sort -u | wc -l) -ne 10 ]]; then
+if [[ $(printf '%s\n' "${CPUS[@]}" | sort -u | wc -l) -ne 20 ]]; then
   echo "CPU IDs must be distinct." >&2
   exit 3
 fi
@@ -72,7 +72,7 @@ run_stage fit-worker fit_worker 10
   "$LOG_ROOT/status_after_fit.log" 2>&1
 "$R_BIN" "$RUNNER" mark-state "$CONTROL_ROOT" "$RUNTIME_ROOT" \
   POSTERIOR_UQ_RUNNING "Refit gate passed; posterior quantile-action UQ is active."
-run_stage uq-worker uq_worker 10
+run_stage uq-worker uq_worker 20
 "$R_BIN" "$RUNNER" finalize "$CONTROL_ROOT" "$RUNTIME_ROOT" > \
   "$LOG_ROOT/finalize.log" 2>&1 || fail "finalize failed"
 "$R_BIN" "$ATLAS" "$RUNTIME_ROOT" "$MQ_RUNTIME" "$OUTPUT_DIR" > \

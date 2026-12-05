@@ -193,6 +193,19 @@ app_rnnc_uq_verify_runtime <- function(runtime_root, control_root) {
   invisible(metadata)
 }
 
+app_rnnc_uq_mark_state <- function(runtime_root, status, note = "") {
+  metadata <- readRDS(file.path(runtime_root, "runtime_metadata.rds"))
+  app_rnnc_write_csv(data.frame(
+    recorded_at_utc = format(Sys.time(), tz = "UTC", usetz = TRUE),
+    status = as.character(status),
+    posterior_draws = metadata$contract$posterior_draws,
+    inner_paths_per_member = metadata$contract$inner_paths_per_member,
+    article_promotion_authorized = FALSE,
+    note = as.character(note),
+    stringsAsFactors = FALSE), file.path(runtime_root, "workflow_state.csv"))
+  invisible(status)
+}
+
 app_rnnc_uq_fit_directory <- function(runtime_root, worker_id) {
   file.path(runtime_root, "fit_workers",
     sprintf("worker_%05d", as.integer(worker_id)))

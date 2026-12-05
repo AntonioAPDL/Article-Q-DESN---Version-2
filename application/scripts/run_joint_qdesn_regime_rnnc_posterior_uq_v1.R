@@ -28,6 +28,9 @@ if (command == "prepare" && length(rest) == 3L) {
   print(app_rnnc_uq_finalize(rest[[1L]], control_root), row.names = FALSE)
 } else if (command == "status" && length(rest) == 1L) {
   print(app_rnnc_uq_status(rest[[1L]]), row.names = FALSE)
+} else if (command == "mark-state" && length(rest) %in% c(2L, 3L)) {
+  app_rnnc_uq_mark_state(rest[[1L]], rest[[2L]],
+    if (length(rest) == 3L) rest[[3L]] else "")
 } else {
   stop("Invalid RNNC posterior-UQ command or arguments.", call. = FALSE)
 }

@@ -34,6 +34,8 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 export VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 
 fail() {
+  "$R_BIN" "$RUNNER" mark-state "$CONTROL_ROOT" "$RUNTIME_ROOT" \
+    FAILED "$1" >/dev/null 2>&1 || true
   printf '%s\n' "$1" > "$LOG_ROOT/FAILED"
   exit 1
 }
@@ -44,6 +46,8 @@ if [[ ! -d "$RUNTIME_ROOT" ]]; then
     fail "prepare failed"
 fi
 
+"$R_BIN" "$RUNNER" mark-state "$CONTROL_ROOT" "$RUNTIME_ROOT" \
+  POSTERIOR_REFIT_RUNNING "Ten exact frozen-winner refit workers are active."
 run_stage() {
   local command=$1
   local prefix=$2
@@ -66,6 +70,8 @@ run_stage() {
 run_stage fit-worker fit_worker 10
 "$R_BIN" "$RUNNER" status "$CONTROL_ROOT" "$RUNTIME_ROOT" > \
   "$LOG_ROOT/status_after_fit.log" 2>&1
+"$R_BIN" "$RUNNER" mark-state "$CONTROL_ROOT" "$RUNTIME_ROOT" \
+  POSTERIOR_UQ_RUNNING "Refit gate passed; posterior quantile-action UQ is active."
 run_stage uq-worker uq_worker 10
 "$R_BIN" "$RUNNER" finalize "$CONTROL_ROOT" "$RUNTIME_ROOT" > \
   "$LOG_ROOT/finalize.log" 2>&1 || fail "finalize failed"

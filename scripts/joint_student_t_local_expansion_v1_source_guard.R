@@ -10,7 +10,7 @@ app_joint_stt_local_source_constants <- function() {
     manifest = paste0("docs/reproducibility/",
       "joint_qdesn_student_t_local_expansion_v1_sources_20261205.csv"),
     manifest_sha256 =
-      "7cd00b4149613f9f8970d79200513739f26e23ebc4266453bf5cf52fa4350fd7",
+      "6ef9eb5e8f848c25affea034039e2396c2ca58b59e380d6aebb28a1ca8ae8bb4",
     expected_paths = 9L,
     scopes = "application")
 }

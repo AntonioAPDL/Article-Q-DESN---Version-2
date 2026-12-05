@@ -32,6 +32,20 @@ local({
   check(contract$alpha_upper == 0.9999 &&
     any(abs(contract$alpha_grid - contract$alpha_upper) < 1e-12) &&
     contract$rho_upper == 1.20, "local physical endpoint and radius support")
+  control_state <- app_joint_stt_local_control_state(root, contract)
+  check(identical(control_state$head,
+      trimws(system2("git", c("-C", root, "rev-parse", "HEAD"), stdout = TRUE))) &&
+    identical(control_state$branch, contract$control_branch),
+    "control identity is derived from Git")
+  old_head <- Sys.getenv("JOINT_AOA_CONTROL_HEAD", unset = NA_character_)
+  on.exit({
+    if (is.na(old_head)) Sys.unsetenv("JOINT_AOA_CONTROL_HEAD") else
+      Sys.setenv(JOINT_AOA_CONTROL_HEAD = old_head)
+  }, add = TRUE)
+  Sys.setenv(JOINT_AOA_CONTROL_HEAD = paste(rep("0", 40L), collapse = ""))
+  reject(app_joint_stt_local_control_state(root, contract),
+    "mismatched declared control HEAD rejected")
+  Sys.setenv(JOINT_AOA_CONTROL_HEAD = control_state$head)
 
   prior <- data.frame(candidate_id = "a", screen_worker_id = 1L,
     score = 0.5, stringsAsFactors = FALSE)

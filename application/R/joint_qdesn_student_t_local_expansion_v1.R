@@ -81,6 +81,27 @@ app_joint_stt_local_require <- function(ok, message) {
     call. = FALSE)
 }
 
+app_joint_stt_local_control_state <- function(control_root, contract) {
+  require <- app_joint_stt_local_require
+  get <- function(args) {
+    value <- suppressWarnings(system2("git", c("-C", control_root, args),
+      stdout = TRUE, stderr = TRUE))
+    status <- attr(value, "status")
+    require(is.null(status) || status == 0L,
+      paste("control Git query failed:", paste(args, collapse = " ")))
+    trimws(as.character(value[[1L]]))
+  }
+  head <- get(c("rev-parse", "HEAD"))
+  branch <- get(c("branch", "--show-current"))
+  declared_head <- Sys.getenv("JOINT_AOA_CONTROL_HEAD", unset = head)
+  declared_branch <- Sys.getenv("JOINT_AOA_CONTROL_BRANCH", unset = branch)
+  require(grepl("^[a-f0-9]{40}$", head) && identical(branch,
+    contract$control_branch), "control worktree identity is not authorized")
+  require(identical(declared_head, head) && identical(declared_branch, branch),
+    "declared control identity does not match the control worktree")
+  list(head = head, branch = branch)
+}
+
 app_joint_stt_local_worker_dir <- function(scenario_root, worker_id) file.path(
   scenario_root, "local1_workers", sprintf("worker_%05d", as.integer(worker_id)))
 
@@ -285,6 +306,7 @@ app_joint_stt_local_candidates <- function(scenario_root, control_root) {
 app_joint_stt_local_prepare <- function(root, control_root,
     scientific_root = getwd()) {
   contract <- app_joint_stt_local_read_contract(control_root)
+  control_state <- app_joint_stt_local_control_state(control_root, contract)
   scenario_root <- app_joint_aoa_scenario_root(root, contract$scenario_id)
   app_joint_stt_local_require(identical(app_joint_shared_git_state()$head[[1L]],
     contract$scientific_head), "scientific scorer HEAD is not frozen")
@@ -312,9 +334,8 @@ app_joint_stt_local_prepare <- function(root, control_root,
     !any(grepl("final|evaluation|arm_b", plan$fixture_path, ignore.case = TRUE)),
     "local-expansion worker plan is malformed or opens protected paths")
   r1b_manifest_sha <- app_sha256_file(file.path(scenario_root, "r1b_final_manifest.csv"))
-  control_head <- Sys.getenv("JOINT_AOA_CONTROL_HEAD", unset = NA_character_)
   freeze <- data.frame(control_version = contract$version,
-    scientific_head = contract$scientific_head, control_head = control_head,
+    scientific_head = contract$scientific_head, control_head = control_state$head,
     r1b_final_manifest_sha256 = r1b_manifest_sha,
     r1b_decision_sha256 = app_sha256_file(file.path(scenario_root, "r1b_decision.csv")),
     candidates = nrow(generated$candidates), workers = nrow(plan),
@@ -383,6 +404,7 @@ app_joint_stt_local_plan_audit <- function(scenario_root, contract) {
 app_joint_stt_local_preflight <- function(root, control_root,
     scientific_root = getwd(), observed_scientific_head = NULL) {
   contract <- app_joint_stt_local_read_contract(control_root)
+  app_joint_stt_local_control_state(control_root, contract)
   scenario_root <- app_joint_aoa_scenario_root(root, contract$scenario_id)
   if (is.null(observed_scientific_head)) {
     observed_scientific_head <- app_joint_shared_git_state()$head[[1L]]
@@ -538,6 +560,7 @@ app_joint_stt_local_combine_scores <- function(prior, local) {
 app_joint_stt_local_finalize <- function(root, control_root,
     scientific_root = getwd()) {
   contract <- app_joint_stt_local_read_contract(control_root)
+  control_state <- app_joint_stt_local_control_state(control_root, contract)
   scenario_root <- app_joint_aoa_scenario_root(root, contract$scenario_id)
   preflight <- app_joint_stt_local_preflight(root, control_root, scientific_root)
   local <- app_joint_stt_local_collect(scenario_root)
@@ -585,7 +608,7 @@ app_joint_stt_local_finalize <- function(root, control_root,
     r2_launched = FALSE, repeated_expansion_allowed = FALSE,
     protected_rows_opened = FALSE, article_updated = FALSE,
     scientific_head = contract$scientific_head,
-    control_head = Sys.getenv("JOINT_AOA_CONTROL_HEAD", unset = NA_character_),
+    control_head = control_state$head,
     stringsAsFactors = FALSE)
   comparison <- data.frame(group = c("prior", "local", "combined"),
     candidates = c(8192L, nrow(local_rows), nrow(aggregate)),
@@ -596,8 +619,8 @@ app_joint_stt_local_finalize <- function(root, control_root,
       sum(aggregate$improves_baseline)), stringsAsFactors = FALSE)
   provenance <- data.frame(control_version = contract$version,
     scientific_head = contract$scientific_head,
-    control_head = Sys.getenv("JOINT_AOA_CONTROL_HEAD", unset = NA_character_),
-    control_branch = Sys.getenv("JOINT_AOA_CONTROL_BRANCH", unset = NA_character_),
+    control_head = control_state$head,
+    control_branch = control_state$branch,
     local_plan_sha256 = app_joint_stt_local_plan_hash(scenario_root),
     protected_rows_opened = FALSE, stringsAsFactors = FALSE)
   files <- c(local_scores = app_write_csv(local,

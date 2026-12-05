@@ -97,3 +97,28 @@ for RNNC and all four MQ-DESN MCMC cells.
 - No replacement of the frozen canonical RNNC action.
 - Predictive outcome intervals must not be relabeled as posterior credible
   intervals for quantile actions.
+
+## Closeout
+
+The clean 20-worker successor runtime is complete. All 10 posterior-refit
+workers and all 20 posterior-UQ workers finished, with zero failed workers.
+The final state is `COMPLETE_REVIEW_ONLY`: 100 posterior quantile-action draws,
+two antithetic innovation paths per reservoir member, RNNC and MQ posterior
+score means inside their corresponding equal-tail 95% intervals, and no
+article-promotion authorization.
+
+On the matched regime-shift forecast task, the posterior mean DGP-integrated
+finite-grid score is `0.476737` for tuned RNNC with 95% interval
+`[0.476534, 0.476955]`, compared with `0.465736` and
+`[0.465265, 0.466317]` for the best MQ-DESN. RNNC is therefore 2.36% worse on
+the primary forecast score. It is also 1.80% worse on the realized forecast
+score and 3.94% worse on the realized fit score. Mean forecast oracle-quantile
+RMSE is `0.23593` for RNNC versus `0.12569` for MQ-DESN; mean fit RMSE is
+`0.24233` versus `0.11736`.
+
+These results close the requested calibrated RNNC comparison. RNNC remains a
+supplementary benchmark rather than a replacement for the selected MQ-DESN,
+and no further RNNC screening or posterior simulation is justified by this
+task. The analysis atlas is retained in the ignored runtime at
+`local_trackers/joint_qdesn_regime_rnnc_posterior_uq_v1_20261205_analysis/`
+with its five-file SHA-256 output manifest.

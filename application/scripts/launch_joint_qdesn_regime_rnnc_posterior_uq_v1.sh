@@ -19,6 +19,7 @@ ATLAS="$CONTROL_ROOT/application/scripts/build_joint_qdesn_regime_rnnc_posterior
 LOG_ROOT="$CONTROL_ROOT/local_trackers/joint_qdesn_regime_rnnc_posterior_uq_v1_20261205_orchestration"
 
 mkdir -p "$LOG_ROOT" "$OUTPUT_DIR"
+printf '%s\n' "$$" > "$LOG_ROOT/controller.pid"
 IFS=',' read -r -a CPUS <<< "$CPU_LIST"
 if [[ ${#CPUS[@]} -ne 10 ]]; then
   echo "Exactly 10 distinct logical CPU IDs are required." >&2

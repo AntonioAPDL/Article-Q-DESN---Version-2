@@ -6,6 +6,10 @@ app_rnnc_v2_source_constants <- function() list(
     "joint_qdesn_regime_rnnc_calibration_v2_sources_20261203.csv"),
   manifest_sha256 = "a48b1ffb3690d039c5dfa1ff02fab5bc70ef807134ee3d72f064741f767c32b9",
   expected_paths = 6L,
+  additive_manifest = paste0("docs/reproducibility/",
+    "joint_qdesn_rnnc_post_v2_additive_sources_20261205.csv"),
+  additive_manifest_sha256 = "db2b26f9725a55c6e04005738a511bbb3acb0bf9302c3ad9473bbe2a43a57829",
+  expected_additive_paths = 13L,
   scopes = c("application/R", "application/config", "application/scripts"))
 
 app_rnnc_v2_source_require <- function(ok, message) {
@@ -33,6 +37,34 @@ app_rnnc_v2_source_bytes <- function(manifest, observed) {
   app_rnnc_v2_source_structure(manifest)
   app_rnnc_v2_source_require(identical(observed, manifest),
     "every authorized source byte and mode matches")
+  invisible(TRUE)
+}
+
+app_rnnc_v2_additive_structure <- function(manifest) {
+  constants <- app_rnnc_v2_source_constants()
+  roles <- c("joint_regime_rnnc_post_v2",
+    "joint_rnnc_all_scenario_fixed_seed_v1")
+  app_rnnc_v2_source_require(
+    identical(names(manifest), c("path", "role", "mode", "sha256", "blob")) &&
+      nrow(manifest) == constants$expected_additive_paths && !anyNA(manifest) &&
+      !anyDuplicated(manifest$path) &&
+      identical(manifest$path, sort(manifest$path, method = "radix")),
+    "additive manifest schema and thirteen sorted paths are exact")
+  app_rnnc_v2_source_require(
+    setequal(unique(manifest$role), roles) &&
+      sum(manifest$role == roles[[1L]]) == 6L &&
+      sum(manifest$role == roles[[2L]]) == 7L &&
+      all(manifest$mode %in% c("100644", "100755")) &&
+      all(grepl("^[a-f0-9]{64}$", manifest$sha256)) &&
+      all(grepl("^[a-f0-9]{40}$", manifest$blob)),
+    "post-V2 authorization cannot broaden")
+  invisible(TRUE)
+}
+
+app_rnnc_v2_additive_bytes <- function(manifest, observed) {
+  app_rnnc_v2_additive_structure(manifest)
+  app_rnnc_v2_source_require(identical(observed, manifest),
+    "every post-V2 additive source byte and mode matches")
   invisible(TRUE)
 }
 
@@ -67,6 +99,13 @@ app_check_rnnc_v2_sources <- function(repo_root,
   manifest <- utils::read.csv(manifest_file, colClasses = "character",
     check.names = FALSE, stringsAsFactors = FALSE)
   app_rnnc_v2_source_structure(manifest)
+  additive_file <- file.path(root, constants$additive_manifest)
+  check(regular(additive_file) && identical(unname(tools::sha256sum(
+      additive_file)[[1L]]), constants$additive_manifest_sha256),
+    "post-V2 additive manifest matches its immutable pin")
+  additive <- utils::read.csv(additive_file, colClasses = "character",
+    check.names = FALSE, stringsAsFactors = FALSE)
+  app_rnnc_v2_additive_structure(additive)
   files <- file.path(root, manifest$path)
   check(all(vapply(files, regular, logical(1L))),
     "authorized scientific sources are regular files")
@@ -77,25 +116,37 @@ app_check_rnnc_v2_sources <- function(repo_root,
   observed$mode <- ifelse(bitwAnd(as.integer(file.info(files)$mode), 73L) == 0L,
     "100644", "100755")
   app_rnnc_v2_source_bytes(manifest, observed)
+  additive_files <- file.path(root, additive$path)
+  check(all(vapply(additive_files, regular, logical(1L))),
+    "post-V2 additive scientific sources are regular files")
+  additive_observed <- additive
+  additive_observed$sha256 <- unname(tools::sha256sum(additive_files))
+  additive_observed$blob <- vapply(additive$path, function(path) git(c("hash-object",
+    "--no-filters", "--", shQuote(path)))[[1L]], character(1L))
+  additive_observed$mode <- ifelse(bitwAnd(as.integer(file.info(
+    additive_files)$mode), 73L) == 0L, "100644", "100755")
+  app_rnnc_v2_additive_bytes(additive, additive_observed)
+  authorized <- rbind(manifest, additive)
   changes <- union(git(c("diff", "--no-ext-diff", "--no-renames", "--name-only",
     constants$parent_head, "--", constants$scopes)),
     git(c("diff", "--cached", "--no-ext-diff", "--no-renames", "--name-only",
       constants$parent_head, "--", constants$scopes)))
-  check(setequal(changes, manifest$path) && length(changes) == nrow(manifest),
-    "scientific delta is exactly the six authorized V2 paths")
+  check(setequal(changes, authorized$path) && length(changes) == nrow(authorized),
+    "scientific delta is exactly the V2 and post-V2 authorized paths")
   untracked <- git(c("ls-files", "--others", "--", constants$scopes))
   check(length(untracked) == 0L, "untracked scientific implementations are absent")
   indexed <- git(c("ls-files", "--stage", "--",
-    vapply(manifest$path, shQuote, character(1L))))
-  check(length(indexed) == nrow(manifest) &&
+    vapply(authorized$path, shQuote, character(1L))))
+  check(length(indexed) == nrow(authorized) &&
     all(grepl("^(100644|100755) [a-f0-9]{40} 0\\t", indexed)),
     "all authorized sources are tracked without conflicts")
   indexed_paths <- sub("^[^\\t]+\\t", "", indexed)
   indexed_modes <- sub("^([0-9]{6}) .*$", "\\1", indexed)
   indexed_blobs <- sub("^[0-9]{6} ([a-f0-9]{40}) 0\\t.*$", "\\1", indexed)
-  check(identical(unname(indexed_modes[match(manifest$path, indexed_paths)]),
-    manifest$mode) && identical(unname(indexed_blobs[match(manifest$path,
-      indexed_paths)]), manifest$blob), "index matches every authorization")
+  check(identical(unname(indexed_modes[match(authorized$path, indexed_paths)]),
+    authorized$mode) && identical(unname(indexed_blobs[match(authorized$path,
+      indexed_paths)]), authorized$blob), "index matches every authorization")
   attr(checks, "extension_authorized_paths") <- manifest$path
+  attr(checks, "additive_authorized_paths") <- additive$path
   invisible(checks)
 }

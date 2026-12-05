@@ -1,0 +1,9 @@
+enabled,scenario_id,campaign_order,status,selector_seed_base,article_seed,canonical_reservoir_seed
+true,persistent_heavy_tail,1,pending_fixed_seed_selection,202631600,202607207,202609250
+false,regime_shift,2,complete_frozen_rnnc_reference,202631700,202607208,202609250
+true,asymmetric_laplace_tail,3,pending_fixed_seed_selection,202631100,202607205,202609250
+true,student_t_location_scale,4,pending_fixed_seed_selection,202631800,202607204,202609250
+true,gaussian_mixture_bridge,5,pending_fixed_seed_selection,202631200,202607203,202609250
+true,nonlinear_reservoir_friendly,6,pending_fixed_seed_selection,202631400,202607209,202609250
+true,laplace_bridge,7,pending_fixed_seed_selection,202631300,202607202,202609250
+true,normal_bridge,8,pending_fixed_seed_selection,202631500,202607201,202609250

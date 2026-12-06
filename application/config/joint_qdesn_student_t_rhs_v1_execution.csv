@@ -1,0 +1,36 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_student_t_rhs_v1,character,Operator-aligned normal-RHS calibration for the frozen student-t location-scale R3 architecture.
+identity,scenario_id,student_t_location_scale,character,Only authorized scenario.
+identity,required_scientific_head,31460efca76482ca596112e6d12a0e20d21b158f,character,Immutable student-t scientific scorer commit.
+identity,required_scientific_branch,work/joint-qdesn-student-t-location-scale-v1-20261204,character,Immutable student-t scientific source branch.
+identity,required_control_parent_head,5d9bfa921a3246ac174d209eaa07e8ccc44b7a97,character,Frozen completed student-t R3 control parent.
+identity,required_control_branch,work/joint-qdesn-student-t-rhs-v1-20261205,character,Only authorized RHS execution branch.
+freeze,required_r3_manifest_sha256,e0df6b38c08b8b03356d153c65a78c49c0bf187f1101e10782f7303885e1fb24,character,Verified R3 final-manifest identity.
+freeze,required_r3_decision_sha256,88cd5a29abc7d039a399dc6b24181503c0e97b8ae473314c917924c8a5878db7,character,Verified R3 decision identity.
+freeze,required_r3_selected_sha256,d0e8ff3d4ffb5556ca0a5b2032f22d9777e885f45e402e6833ec4cf42064175f,character,Verified selected-architecture identity.
+freeze,required_r2_oracle_manifest_sha256,1051288c692420051c0a2d396e43e09f61f9e1512f3e578932594ff3ee566114,character,Verified ten-origin oracle-manifest identity.
+design,selected_candidate_id,student_t_location_scale__aoa_local1_v1_0601,character,Frozen seed-robust architecture selected by R3.
+design,historical_authority_id,student_t_location_scale__aoa_v1_0001,character,Historical architecture retained only as a comparator.
+design,r2_incumbent_id,student_t_location_scale__aoa_local1_v1_0437,character,Canonical-seed R2 winner retained only as a sensitivity comparator.
+design,fixture_count,3,integer,Unprotected selector fixtures.
+design,reservoir_seed_offsets,0;101;202,integer_vector,Frozen robustness seeds integrated rather than selected.
+design,calibration_origins,1;2;3;4;5;6;7;8;9;10,integer_vector,Complete teacher-forced internal-origin set.
+prior,rhs_tau0_values,0.00000000000000000001;0.000000000000001;0.0000000001;0.00000001;0.000001;0.0001;0.01;1;100;1000;10000;100000,numeric_vector,Frozen broad normal-RHS global scales with two predeclared extreme-shrinkage boundary probes.
+prior,rhs_zeta2_values,learned;0.01;0.10;0.25;1;4;16;64,character_vector,Frozen normal-RHS slab profiles inherited from the all-scenario contract.
+prior,al_scale_multipliers,0.001;0.01;0.10;0.50;1;2;10;100,numeric_vector,Frozen M1 scale multipliers; M1 is prepared but not launched here.
+stage,h1_worker_count,108,integer,Twelve scales by three fixtures by three reservoir seeds.
+stage,h1_advance_count,4,integer,Top fit-capable scales entering slab refinement.
+stage,h2_worker_count,288,integer,Four scales by eight slab profiles by nine contexts.
+stage,h2_advance_count,3,integer,Top robust RHS profiles entering the frozen M1 plan.
+stage,m1_worker_count,216,integer,Three RHS profiles by eight AL multipliers by nine contexts.
+decision,minimum_favorable_seeds,2,integer,Minimum seed-level means favoring a fixed-slab challenger over its learned-slab reference.
+decision,minimum_favorable_contexts,5,integer,Minimum matched fixture-seed contexts favoring a challenger.
+decision,score_improvement_tolerance,0,numeric,Strict mean-score improvement threshold with no positive practical margin.
+fit,rhs_max_iter,500,integer,Screening normal-RHS VB iteration ceiling.
+fit,rhs_min_iter,50,integer,Minimum normal-RHS VB iterations.
+fit,rhs_tolerance,0.001,numeric,Screening normal-RHS VB tolerance.
+runtime,maximum_physical_workers,15,integer,Maximum distinct Muscat physical workers.
+runtime,minimum_reserved_physical_cores,3,integer,Physical cores retained for other work and responsiveness.
+runtime,minimum_data_free_gib,80,numeric,Required durable data free space.
+runtime,minimum_available_memory_gib,128,numeric,Required available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

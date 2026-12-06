@@ -921,13 +921,73 @@ app_joint_student_t_m1_validate_scores <- function(scores, contract, control_sta
   invisible(TRUE)
 }
 
+app_joint_student_t_m1_plan <- function(scenario_root, required = TRUE) {
+  path <- file.path(scenario_root, "rhsf_m1_worker_plan.csv")
+  receipt <- file.path(scenario_root, "rhsf_m1_plan.sha256")
+  present <- file.exists(c(path, receipt))
+  if (!all(present)) {
+    if (!required && !any(present)) return(NULL)
+    stop("Student-t private M1 plan or hash receipt is absent.", call. = FALSE)
+  }
+  expected <- trimws(readLines(receipt, warn = FALSE)[[1L]])
+  observed <- app_sha256_file(path)
+  app_joint_student_t_m1_require(nzchar(expected) && identical(observed, expected),
+    "Student-t private M1 plan hash failed")
+  plan <- app_read_csv(path)
+  app_check_required_columns(plan, "m1_worker_id", "Student-t private M1 plan")
+  app_joint_student_t_m1_require(nrow(plan) > 0L && !anyNA(plan$m1_worker_id) &&
+    !anyDuplicated(plan$m1_worker_id), "Student-t private M1 plan IDs are malformed")
+  list(data = plan, path = path, receipt = receipt, sha256 = expected)
+}
+
+app_joint_student_t_m1_health <- function(scenario_root) {
+  frozen <- app_joint_student_t_m1_plan(scenario_root, required = FALSE)
+  if (is.null(frozen)) {
+    return(data.frame(stage = "m1", expected = 0L, completed = 0L,
+      failed = 0L, remaining = 0L, status = "not_prepared",
+      stringsAsFactors = FALSE))
+  }
+  ids <- frozen$data$m1_worker_id
+  directories <- vapply(ids, function(id) {
+    app_joint_aoa_worker_dir(scenario_root, "m1", id)
+  }, character(1L))
+  completed <- file.exists(file.path(directories, "DONE")) &
+    file.exists(file.path(directories, "artifact_manifest.csv"))
+  failed <- file.exists(file.path(directories, "FAILED")) |
+    file.exists(file.path(directories, "failure.csv"))
+  data.frame(stage = "m1", expected = length(ids), completed = sum(completed),
+    failed = sum(failed), remaining = sum(!completed & !failed),
+    status = if (any(failed)) "failed" else if (all(completed)) "complete" else
+      if (any(completed)) "running" else "ready", stringsAsFactors = FALSE)
+}
+
+app_joint_student_t_m1_collect <- function(scenario_root) {
+  health <- app_joint_student_t_m1_health(scenario_root)
+  app_joint_student_t_m1_require(health$failed[[1L]] == 0L &&
+    health$completed[[1L]] == health$expected[[1L]] &&
+    health$expected[[1L]] > 0L, "Student-t M1 is not complete and failure-free")
+  frozen <- app_joint_student_t_m1_plan(scenario_root)
+  app_bind_rows_fill(lapply(frozen$data$m1_worker_id, function(worker_id) {
+    directory <- app_joint_aoa_worker_dir(scenario_root, "m1", worker_id)
+    manifest <- file.path(directory, "artifact_manifest.csv")
+    verified <- app_joint_shared_verify_manifest(directory, manifest)
+    app_joint_student_t_m1_require(nrow(verified) > 0L && all(verified$verified),
+      "Student-t M1 worker artifact mismatch")
+    summary <- app_read_csv(file.path(directory, "summary.csv"))
+    app_joint_student_t_m1_require(nrow(summary) == 1L &&
+      as.integer(summary$m1_worker_id[[1L]]) == as.integer(worker_id),
+      "Student-t M1 worker summary identity failed")
+    summary
+  }))
+}
+
 app_joint_student_t_m1_finalize <- function(root, source_root, control_root,
     scientific_root = getwd()) {
   contract <- app_joint_student_t_m1_read_contract(control_root)
   scenario_root <- app_joint_student_t_m1_scenario_root(root, contract)
   preflight <- app_joint_student_t_m1_preflight(root, source_root, control_root,
     scientific_root)
-  scores <- app_joint_aoa_collect(scenario_root, "m1")
+  scores <- app_joint_student_t_m1_collect(scenario_root)
   control_state <- app_joint_student_t_m1_control_state(control_root)
   plan_hash <- readLines(file.path(scenario_root, "rhsf_m1_plan.sha256"),
     warn = FALSE)[[1L]]
@@ -972,7 +1032,7 @@ app_joint_student_t_m1_finalize <- function(root, source_root, control_root,
     initializers = app_write_csv(initializers, file.path(scenario_root,
       "m1_selected_initializer_registry.csv")),
     decision = app_write_csv(decision, file.path(scenario_root, "m1_decision.csv")),
-    health = app_write_csv(app_joint_aoa_health(scenario_root, "m1"),
+    health = app_write_csv(app_joint_student_t_m1_health(scenario_root),
       file.path(scenario_root, "m1_health.csv")),
     preflight = app_write_csv(preflight, file.path(scenario_root, "m1_preflight.csv")),
     next_files)

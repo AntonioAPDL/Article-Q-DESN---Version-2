@@ -16,7 +16,7 @@ source(file.path(control_root, "application", "R", "joint_qdesn_student_t_rhs_v1
 source(file.path(control_root, "application", "R", "joint_qdesn_student_t_m1_v1.R"))
 contract <- app_joint_student_t_m1_read_contract(control_root)
 scenario_root <- app_joint_student_t_m1_scenario_root(args[[1L]], contract)
-print(app_joint_aoa_health(scenario_root, "m1"), row.names = FALSE)
+print(app_joint_student_t_m1_health(scenario_root), row.names = FALSE)
 if (file.exists(file.path(scenario_root, "m1_decision.csv"))) {
   print(app_read_csv(file.path(scenario_root, "m1_decision.csv")), row.names = FALSE)
 }

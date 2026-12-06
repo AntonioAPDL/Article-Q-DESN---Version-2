@@ -128,6 +128,23 @@ local({
       "plan-a", "control-b", "module-a"),
     "worker reuse includes source control target and kernel identity")
 
+  private_root <- file.path(tmp, "private_plan"); dir.create(private_root)
+  private_plan <- app_write_csv(data.frame(m1_worker_id = 1:2),
+    file.path(private_root, "rhsf_m1_worker_plan.csv"))
+  writeLines(app_sha256_file(private_plan),
+    file.path(private_root, "rhsf_m1_plan.sha256"))
+  worker_one <- app_joint_aoa_worker_dir(private_root, "m1", 1L)
+  dir.create(worker_one, recursive = TRUE)
+  file.create(file.path(worker_one, "artifact_manifest.csv"),
+    file.path(worker_one, "DONE"))
+  private_health <- app_joint_student_t_m1_health(private_root)
+  check(private_health$expected == 2L && private_health$completed == 1L &&
+    private_health$remaining == 1L && private_health$status == "running",
+    "private M1 plan drives health accounting")
+  writeLines("not-the-plan-hash", file.path(private_root, "rhsf_m1_plan.sha256"))
+  reject(app_joint_student_t_m1_health(private_root),
+    "private M1 plan hash mismatch fails closed")
+
   operator_body <- paste(deparse(app_joint_student_t_m1_recursive_al_mixture),
     collapse = "\n")
   check(grepl("app_joint_qvp_qal", operator_body, fixed = TRUE) &&
@@ -141,8 +158,10 @@ local({
     "M1 reports a single-level DGP-integrated median score")
   finalizer_body <- paste(deparse(app_joint_student_t_m1_finalize), collapse = "\n")
   check(grepl("M1_COMPLETE_T1_FROZEN_NOT_LAUNCHED", finalizer_body, fixed = TRUE) &&
+    grepl("app_joint_student_t_m1_collect", finalizer_body, fixed = TRUE) &&
+    grepl("app_joint_student_t_m1_health", finalizer_body, fixed = TRUE) &&
     !grepl("run_worker", finalizer_body, fixed = TRUE),
-    "M1 finalizer freezes but cannot launch T1")
+    "M1 finalizer uses private-plan accounting and cannot launch T1")
 
   launcher <- paste(readLines("application/scripts/launch_joint_qdesn_student_t_m1_v1.sh",
     warn = FALSE), collapse = "\n")
@@ -150,7 +169,9 @@ local({
     grepl("m1_sentinel_receipt.csv", launcher, fixed = TRUE) &&
     grepl("taskset -c", launcher, fixed = TRUE) &&
     grepl("OPENBLAS_NUM_THREADS=1", launcher, fixed = TRUE) &&
-    grepl("minimum_reserved_physical_cores", launcher, fixed = TRUE),
+    grepl("minimum_reserved_physical_cores", launcher, fixed = TRUE) &&
+    grepl("The production sentinel receipt is stale or incompatible", launcher,
+      fixed = TRUE),
     "sentinel and physical-capacity gates are wired")
   resolver_bodies <- paste(c(
     deparse(app_joint_student_t_m1_scenario_root),

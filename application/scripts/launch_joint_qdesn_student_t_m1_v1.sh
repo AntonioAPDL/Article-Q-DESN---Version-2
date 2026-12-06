@@ -247,6 +247,30 @@ fi
   echo "A passing production sentinel receipt is required before the full launch." >&2
   exit 2
 }
+(
+  cd "$SCIENTIFIC_WORKTREE"
+  JOINT_STUDENT_T_M1_CONTROL_HEAD="$CONTROL_HEAD" "$R_BIN" -e '
+    source("application/scripts/_joint_qdesn_all_scenario_operator_aligned_v1_bootstrap.R")
+    args <- commandArgs(TRUE); control <- normalizePath(args[[2]], mustWork=TRUE)
+    source(file.path(control,"application","R","joint_qdesn_student_t_r1b_v1.R"))
+    source(file.path(control,"application","R","joint_qdesn_student_t_local_expansion_v1.R"))
+    source(file.path(control,"application","R","joint_qdesn_student_t_r2_v1.R"))
+    source(file.path(control,"application","R","joint_qdesn_student_t_r3_v1.R"))
+    source(file.path(control,"application","R","joint_qdesn_student_t_rhs_v1.R"))
+    source(file.path(control,"application","R","joint_qdesn_student_t_m1_v1.R"))
+    contract <- app_joint_student_t_m1_read_contract(control)
+    scenario <- app_joint_student_t_m1_scenario_root(args[[1]], contract)
+    receipt <- app_read_csv(file.path(scenario,"m1_sentinel_receipt.csv"))
+    state <- app_joint_student_t_m1_control_state(control)
+    stopifnot(nrow(receipt) == 1L, receipt$status == "M1_SENTINEL_PASS",
+      receipt$control_head == state$head,
+      app_joint_student_t_m1_worker_reusable(
+        app_joint_aoa_worker_dir(scenario,"m1",receipt$worker_id),
+        contract$scientific_head,
+        app_joint_student_t_m1_plan(scenario)$sha256,
+        state$head,state$module_sha256))
+  ' "$ROOT" "$CONTROL_ROOT"
+) || { echo "The production sentinel receipt is stale or incompatible." >&2; exit 2; }
 
 marker="$orchestration/M1_WORKER_FAILURE"
 rm -f "$marker"

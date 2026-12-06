@@ -17,6 +17,8 @@ CONT_CONFIG="$CONTROL_ROOT/application/config/joint_qdesn_rnnc_all_scenario_fit_
 REGISTRY="$CONTROL_ROOT/application/config/joint_qdesn_rnnc_all_scenario_fixed_seed_v1_registry.csv"
 BASE_DRIVER="$CONTROL_ROOT/application/scripts/run_joint_qdesn_rnnc_all_scenario_fixed_seed_v1.R"
 CONT_DRIVER="$CONTROL_ROOT/application/scripts/run_joint_qdesn_rnnc_all_scenario_fit_frontier_continuation_v1.R"
+# The inherited worker-pool helper dispatches through this global name.
+DRIVER="$BASE_DRIVER"
 source "$CONTROL_ROOT/application/scripts/_joint_qdesn_rnnc_all_scenario_capacity_v1.sh"
 
 continuation_value() {

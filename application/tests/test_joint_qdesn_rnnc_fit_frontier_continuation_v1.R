@@ -61,6 +61,11 @@ downstream_body <- paste(deparse(body(app_rnnc_all_finalize_architecture)),
 stopifnot(grepl("nrow(fit_capable) < contract$calibration_architectures",
   downstream_body, fixed = TRUE))
 
+launcher <- readLines(file.path(root, "application", "scripts",
+  "launch_joint_qdesn_rnnc_all_scenario_fit_frontier_continuation_v1.sh"),
+  warn = FALSE)
+stopifnot(any(trimws(launcher) == 'DRIVER="$BASE_DRIVER"'))
+
 source_campaign <- Sys.getenv("RNNC_FRONTIER_SOURCE_CAMPAIGN", unset = "")
 if (nzchar(source_campaign)) {
   verified <- app_rnnc_frontier_verify_source(root, source_campaign,

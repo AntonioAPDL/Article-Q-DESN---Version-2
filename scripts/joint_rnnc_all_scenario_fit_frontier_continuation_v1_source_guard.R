@@ -6,7 +6,7 @@ app_rnnc_frontier_source_constants <- function() {
     manifest = paste0("docs/reproducibility/",
       "joint_rnnc_all_scenario_fit_frontier_continuation_v1_sources_20261205.csv"),
     manifest_sha256 =
-      "047b4ad9fb37734b8df89c7360b1ade4186ab80540feeb1a6f5b83b59d278d68",
+      "d25ace304c234f116e3736db35adfc5ce371081df7ef5bedba4d6d3718dd0771",
     expected_paths = 6L,
     scopes = "application")
 }

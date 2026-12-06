@@ -81,3 +81,9 @@ passing verification receipt, and repeated controller invocations append to
 rather than overwrite the capacity record. A higher-fidelity architecture
 stage producing fewer than four fit-capable architectures ends the scenario
 rather than authorizing another search.
+
+The first production controller invocation exposed an inherited shell-interface
+mismatch (`DRIVER` versus `BASE_DRIVER`) and stopped before launching any new
+scientific worker. The continuation now binds the inherited worker dispatcher
+explicitly, and the focused test guards that binding. The verified import and
+original source runtime were not changed by that stopped invocation.

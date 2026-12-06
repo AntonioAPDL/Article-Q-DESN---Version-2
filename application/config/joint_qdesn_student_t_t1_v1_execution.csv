@@ -1,0 +1,61 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_student_t_t1_v1,character,Operator-aligned lower and upper AL qualification after the frozen Student-t M1 closeout.
+identity,scenario_id,student_t_location_scale,character,Only authorized scenario.
+identity,required_scientific_head,31460efca76482ca596112e6d12a0e20d21b158f,character,Immutable Student-t scientific scorer commit.
+identity,required_scientific_branch,work/joint-qdesn-student-t-location-scale-v1-20261204,character,Immutable Student-t scientific source branch.
+identity,required_control_parent_head,4dcb34215eb03aff648b81256a4baf4d7f3a9ef6,character,Frozen completed Student-t M1 closeout parent.
+identity,required_control_branch,work/joint-qdesn-student-t-t1-v1-20261206,character,Only authorized T1 control branch.
+freeze,required_m1_module_sha256,be985804442b81814de0ab6d12232ede9461cffbce19d12524a16999bcde7b4a,character,Verified corrected M1 helper implementation inherited by T1.
+freeze,required_m1_manifest_sha256,193580180ff6d84ae8574df1c47e86d53779109ecc83e3358b158538347eb8b3,character,Verified M1 final manifest.
+freeze,required_m1_decision_sha256,22b5854c7d13b76b6ba4020d67d88c29b87da683c271e9289d996944c9ad1b4c,character,Verified M1 decision.
+freeze,required_m1_selected_sha256,7b188f7a052cd4a31323110bef75a3001da864be6ddec7d46e275cb25f79d136,character,Verified three-profile M1 shortlist.
+freeze,required_m1_initializer_registry_sha256,cddd3e7c87190d07ddfd8bb26bb052f68aa16260b8ae03fad1ed863c3fc9b914,character,Verified retained M1 initializer registry.
+freeze,required_t1_plan_sha256,925e3d7e396158ec062c77d11fcbf30b124ef0ae61cf3b9bf79184f9dd9b5fec,character,Verified frozen T1 worker plan.
+freeze,required_t1_fixture_manifest_sha256,7a059b27448e325465b8d1df315117d09d4ba58458ec9d1290f8109cbc071ea0,character,Verified fresh unprotected T1 fixture manifest.
+freeze,required_execution_contract_sha256,2abe4cd7b4292468507982fb8e620c056934eba4fc4d904ec91f0d6e2d9851d7,character,Verified reusable oracle execution contract in the immutable source runtime.
+freeze,required_source_contract_sha256,92371f45ad2c65969a1e369972eb82f74a510a67547d04b6c6b2681c0f7952b4,character,Verified immutable source campaign contract.
+freeze,required_source_base_contract_sha256,e4cf3b86bb096e8b4ba7bc73e1cf63fba0cab2b4127597011b2dc0f1dd3fd50d,character,Verified immutable stronger-window base contract.
+design,selected_candidate_ids,student_t_location_scale__aoa_local1_v1_0321;student_t_location_scale__aoa_local1_v1_0741;student_t_location_scale__aoa_local1_v1_0543,character_vector,Three frozen case-specific architectures selected by M1.
+design,selected_profile_count,3,integer,Frozen M1 profiles entering T1.
+design,fixture_count,3,integer,Fresh unprotected T1 DGP fixtures.
+design,reservoir_seed_offsets,0;101;202,integer_vector,Frozen robustness seeds integrated rather than selected.
+design,calibration_origins,1;2;3;4;5;6;7;8;9;10,integer_vector,Complete teacher-forced internal-origin set.
+design,tail_levels,0.05;0.95,numeric_vector,Lower and upper AL targets.
+stage,t1_oracle_worker_count,3,integer,One reusable origin-marginal oracle bank per fresh fixture.
+stage,t1_worker_count,54,integer,Three profiles by two tails by nine fresh contexts.
+stage,t1_advance_count,2,integer,Fit-capable tail profiles retained for sealed confirmation.
+stage,s1_fixture_count,5,integer,Fresh unprotected sealed contexts to freeze after T1.
+stage,s1_fixture_seed_offset,70000,integer,Disjoint DGP seed offset for sealed confirmation.
+decision,median_fit_relative_margin,0.10,numeric,Maximum relative median fit degradation within the complete T1 pool.
+decision,median_fit_absolute_margin,0.005,numeric,Minimum absolute median fit allowance within the complete T1 pool.
+decision,tail_fit_relative_margin,0.15,numeric,Maximum relative tail fit degradation within the complete T1 pool.
+decision,tail_fit_absolute_margin,0.015,numeric,Minimum absolute tail fit allowance within the complete T1 pool.
+decision,horizon1_relative_margin,0.15,numeric,Maximum relative horizon-one degradation within the complete T1 pool.
+decision,horizon1_absolute_margin,0.015,numeric,Minimum absolute horizon-one allowance within the complete T1 pool.
+decision,score_improvement_tolerance,0,numeric,No positive practical margin is imposed on mean score ranking.
+fit,normal_rhs_max_iter,500,integer,Normal initializer iteration ceiling.
+fit,normal_rhs_min_iter,50,integer,Normal initializer minimum iterations.
+fit,normal_rhs_tolerance,0.001,numeric,Normal initializer screening tolerance.
+fit,al_vb_max_iter,500,integer,Median and tail AL screening iteration ceiling.
+fit,al_vb_min_iter,50,integer,Median and tail AL minimum iterations.
+fit,al_vb_tolerance,0.001,numeric,Median and tail AL screening tolerance.
+fit,rhs_vb_inner,10,integer,Inner RHS coordinate updates per AL iteration.
+fit,a_sigma,2,numeric,Inverse-gamma AL scale shape hyperparameter.
+fit,b_sigma,1,numeric,Inverse-gamma AL scale rate hyperparameter.
+fit,alpha_prior_sd_multiplier,4,numeric,Normal residual-scale multiplier for the AL intercept prior.
+forecast,posterior_components,32,integer,Common-random-number VB components and recursive response paths.
+forecast,median_posterior_seed_offset,23000000,integer,Candidate-independent median component seed offset inherited from M1.
+forecast,tail_posterior_seed_offset,24000000,integer,Candidate-independent target-tail component seed offset.
+forecast,transition_seed_offset,17000000,integer,Candidate-independent median-response innovation seed offset.
+forecast,mixture_quantile_method,exact_al_cdf_root,character,Exact finite-component AL mixture quantiles by CDF root finding.
+forecast,feedback_policy,median_al_posterior_predictive_path,character,Only the matched median AL mixture generates recursive future response inputs.
+forecast,median_path_tolerance,1e-10,numeric,Maximum paired lower-versus-upper median path discrepancy.
+forecast,particle_half_relative_review_threshold,0.10,numeric,Review threshold for 32-component versus 16-component score shifts.
+score,three_level_weights,0.25;0.50;0.25,numeric_vector,Normalized trapezoidal weights on levels 0.05 0.50 and 0.95.
+score,primary_score,three_level_dgp_expected_quantile_score,character,Known-DGP expected three-level score for recursive forecasts.
+score,secondary_score,three_level_realized_quantile_score,character,Realized three-level score retained as secondary evidence.
+runtime,maximum_physical_workers,15,integer,Maximum distinct Muscat physical workers.
+runtime,minimum_reserved_physical_cores,3,integer,Physical cores retained for other work and responsiveness.
+runtime,minimum_data_free_gib,80,numeric,Required durable data free space.
+runtime,minimum_available_memory_gib,128,numeric,Required available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

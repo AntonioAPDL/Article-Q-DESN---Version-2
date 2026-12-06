@@ -1,0 +1,40 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_student_t_rhs_frontier_v2,character,Fit-first normal-RHS architecture and prior selection for Student-t.
+identity,scenario_id,student_t_location_scale,character,Only authorized scenario.
+identity,required_scientific_head,31460efca76482ca596112e6d12a0e20d21b158f,character,Immutable scientific scorer commit.
+identity,required_scientific_branch,work/joint-qdesn-student-t-location-scale-v1-20261204,character,Immutable scientific source branch.
+identity,required_control_parent_head,b57f84d1023bc27d2a86024f63c1fa57448dc822,character,Frozen failed single-architecture RHS parent.
+identity,required_control_branch,work/joint-qdesn-student-t-rhs-frontier-v2-20261205,character,Only authorized frontier execution branch.
+freeze,required_r3_manifest_sha256,e0df6b38c08b8b03356d153c65a78c49c0bf187f1101e10782f7303885e1fb24,character,Verified R3 final manifest.
+freeze,required_r3_aggregate_sha256,bae2b705f3c7028978514e8384b383d364385cd0caeb28e4f29e6d87aeaa567e,character,Verified R3 aggregate.
+freeze,required_r3_plan_sha256,0a190eb498d358eeacad6240f1108cb512f9b8833f624d3e4b6ed5bcf600a21b,character,Verified R3 worker plan.
+freeze,required_oracle_manifest_sha256,1051288c692420051c0a2d396e43e09f61f9e1512f3e578932594ff3ee566114,character,Verified ten-origin oracle manifest.
+freeze,failed_h1_plan_sha256,cf251061b32ef48471fd61d386abda165ee64c0f7684b15486663b9b7bff2d33,character,Immutable failed single-architecture H1 plan.
+freeze,failed_h1_control_head,b57f84d1023bc27d2a86024f63c1fa57448dc822,character,Control commit that produced the failed H1 workers.
+freeze,failed_h1_module_sha256,abe3ed52175b733bce8211053e9936a52b047a11d89de33a5badc49de78b91cb,character,Module identity that produced the failed H1 workers.
+design,r3_fit_capable_candidates,20,integer,Complete R3 fit-capable architecture frontier.
+design,fixture_count,3,integer,Unprotected selector fixtures.
+design,reservoir_seed_offsets,0;101;202,integer_vector,Frozen robustness seeds integrated rather than selected.
+design,canonical_seed_offset,0,integer,Cheap frontier screening seed.
+design,calibration_origins,1;2;3;4;5;6;7;8;9;10,integer_vector,Complete teacher-forced internal-origin set.
+prior,rhs_tau0_values,0.00000000000000000001;0.000000000000001;0.0000000001;0.00000001;0.000001;0.0001;0.01;1;100;1000;10000;100000,numeric_vector,Broad normal-RHS global-scale grid.
+prior,rhs_zeta2_values,learned;0.01;0.10;0.25;1;4;16;64,character_vector,Matched learned and fixed slab profiles.
+prior,al_scale_multipliers,0.001;0.01;0.10;0.50;1;2;10;100,numeric_vector,Frozen downstream M1 grid.
+stage,f1_worker_count,720,integer,Twenty architectures by twelve scales by three canonical-seed fixtures.
+stage,f1_advance_count,12,integer,One best scale per architecture then twelve architecture-diverse finalists.
+stage,f2_worker_count,72,integer,Twelve finalists by two additional seeds by three fixtures.
+stage,f2_advance_count,4,integer,Four robust architecture-scale profiles entering slab calibration.
+stage,f3_worker_count,288,integer,Four profiles by eight slabs by nine contexts.
+stage,f3_advance_count,3,integer,Three profiles entering the frozen M1 plan.
+stage,m1_worker_count,216,integer,Three RHS profiles by eight AL multipliers by nine contexts.
+decision,minimum_favorable_seeds,2,integer,Minimum seed-level means favoring a fixed slab.
+decision,minimum_favorable_contexts,5,integer,Minimum matched contexts favoring a fixed slab.
+decision,score_improvement_tolerance,0,numeric,Any supported positive mean improvement may advance.
+fit,rhs_max_iter,500,integer,Normal-RHS VB iteration ceiling.
+fit,rhs_min_iter,50,integer,Minimum normal-RHS VB iterations.
+fit,rhs_tolerance,0.001,numeric,Normal-RHS VB tolerance.
+runtime,maximum_physical_workers,15,integer,Maximum distinct Muscat physical workers.
+runtime,minimum_reserved_physical_cores,3,integer,Physical cores retained for other work and responsiveness.
+runtime,minimum_data_free_gib,80,numeric,Required durable data free space.
+runtime,minimum_available_memory_gib,128,numeric,Required available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

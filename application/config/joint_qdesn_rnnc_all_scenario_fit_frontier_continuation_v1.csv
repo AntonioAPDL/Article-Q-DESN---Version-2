@@ -1,0 +1,28 @@
+section,name,value,type,description
+identity,continuation_version,joint_qdesn_rnnc_all_scenario_fit_frontier_continuation_v1,character,Additive continuation after the fixed-seed coarse fit frontier produced three qualified candidates.
+identity,run_tag,joint_qdesn_rnnc_all_scenario_fit_frontier_continuation_v1_20261205,character,Fresh ignored continuation runtime that imports verified immutable coarse evidence.
+identity,required_control_branch,work/joint-rnnc-all-scenario-fit-frontier-continuation-v1-20261205,character,Dedicated RNNC fit-frontier continuation branch.
+source,required_parent_head,9f6255a3b667451a0a4ad64de1cb034530b9e738,character,Frozen spectral-radius support correction commit.
+source,required_source_branch,work/joint-rnnc-all-scenario-rho-support-fix-v1-20261205,character,Frozen source campaign branch.
+source,required_source_head,9f6255a3b667451a0a4ad64de1cb034530b9e738,character,Frozen source campaign commit.
+source,required_source_run_tag,joint_qdesn_rnnc_all_scenario_rho_support_fix_v1_20261205,character,Frozen failed-controller runtime tag.
+source,required_source_scenario,persistent_heavy_tail,character,Only completed coarse scenario imported into the continuation.
+source,required_source_state,EXPANSION_READY,character,Source state before the failed expansion finalizer.
+source,required_source_contract_sha256,4f00c5aba508237202bbf39a13f49a8f87221cba5eb8bf32ce94b8bac8e256dc,character,Frozen base scientific contract hash.
+source,required_source_registry_sha256,5dc172c9e7527d2eca14c45f263eff98025ccb2f11be91972b553800c877f669,character,Frozen eight-scenario registry hash.
+source,required_source_aggregate_sha256,02bbd7ee1ecfb69179ca05cdcb984f074bd9f50a63b9bc95de889a5562ead72b,character,Frozen 128-row persistent-tail aggregate hash.
+source,required_broad_workers,96,integer,Completed broad workers required before import.
+source,required_expansion_workers,32,integer,Completed optional-expansion workers required before import.
+source,required_eligible_candidates,128,integer,Numerically eligible coherent candidates in the frozen aggregate.
+source,required_fit_capable_candidates,3,integer,Candidates satisfying the unchanged frozen fit-RMSE margin.
+source,required_fit_limit,0.28392910050979703,numeric,Frozen fit-RMSE limit reproduced from the source aggregate.
+source,required_fourth_fit_rmse,0.288229629579904,numeric,Fourth-best coarse fit RMSE retained as audit evidence only.
+policy,coarse_fit_capable_minimum,3,integer,Minimum coarse qualifiers permitted to enter higher-fidelity architecture refinement.
+policy,downstream_fit_capable_minimum,4,integer,Unchanged number of refined fit-capable architectures required before calibration.
+policy,fit_threshold_changed,false,logical,The relative and absolute fit margins remain unchanged.
+policy,additional_expansion_authorized,false,logical,No second expansion or seed search is authorized.
+policy,source_worker_rerun_authorized,false,logical,All 128 completed source workers must be imported and verified rather than rerun.
+policy,protected_rows_allowed_during_selection,0,integer,Protected evaluation rows remain unavailable until selection freezes.
+policy,automatic_article_promotion,false,logical,RNNC comparator evidence cannot alter article authority automatically.
+runtime,required_hostname,muscat.be.ucsc.edu,character,Authorized continuation host.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

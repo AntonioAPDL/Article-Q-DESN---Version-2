@@ -1,0 +1,30 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_student_t_r3_v1,character,Reservoir-seed robustness confirmation for the frozen student-t location-scale R2 frontier.
+identity,scenario_id,student_t_location_scale,character,Only authorized scenario.
+identity,required_scientific_head,31460efca76482ca596112e6d12a0e20d21b158f,character,Immutable student-t scientific scorer commit shared by R1A R1B local1 R2 and R3.
+identity,required_scientific_branch,work/joint-qdesn-student-t-location-scale-v1-20261204,character,Immutable student-t scientific source branch.
+identity,required_control_parent_head,215c86b07aaf53114300e594ca2e8464f1eaecff,character,Verified additive student-t R2 closeout-repair parent.
+identity,required_control_branch,work/joint-qdesn-student-t-r3-v2-20261205,character,Dedicated post-repair R3 execution branch.
+identity,required_hostname,muscat.be.ucsc.edu,character,Only authorized execution host.
+freeze,required_r2_manifest_sha256,0426c6fa2b22bf066c8d909337b73ff0facf462cedcae6cbf683645eb122d4ad,character,Verified repaired R2 final-manifest identity.
+freeze,required_r2_decision_sha256,8a1cabc209d30c386d820002862453ebf8acb2e000b289d5b28318020ef530bc,character,Verified repaired R2 decision identity.
+freeze,required_r2_oracle_manifest_sha256,1051288c692420051c0a2d396e43e09f61f9e1512f3e578932594ff3ee566114,character,Verified ten-origin R2 oracle-manifest identity.
+freeze,required_r2_closeout_repair_receipt_sha256,33014a0a4115011d9ae804f4f20cc0966c5c167ae3f07cdf103e9e2279e33f26,character,Verified additive closeout-repair receipt identity.
+freeze,required_r3_plan_sha256,0a190eb498d358eeacad6240f1108cb512f9b8833f624d3e4b6ed5bcf600a21b,character,Frozen R3 worker-plan identity.
+freeze,required_r2_worker_count,1416,integer,Exact completed R2 worker cardinality required by the source decision.
+design,r3_candidate_count,64,integer,Frozen R2 score-diversity frontier.
+design,fixture_count,3,integer,Existing unprotected selector fixtures.
+design,reservoir_seed_offsets,0;101;202,integer_vector,Frozen canonical and robustness seed offsets.
+design,r3_worker_count,576,integer,Sixty-four candidates by three fixtures by three reservoir seeds.
+design,calibration_origins,1;2;3;4;5;6;7;8;9;10,integer_vector,Complete teacher-forced internal-origin set.
+decision,incumbent_candidate_id,student_t_location_scale__aoa_local1_v1_0437,character,R2 full-origin numerical winner entering seed robustness.
+decision,historical_authority_id,student_t_location_scale__aoa_v1_0001,character,Historical student-t authority retained as a reference.
+decision,minimum_favorable_seeds,2,integer,Minimum reservoir-seed means favoring a challenger over the incumbent.
+decision,minimum_favorable_contexts,5,integer,Minimum matched fixture-seed contexts favoring a challenger.
+decision,shortlist_count,8,integer,Eligible architectures retained for transparent downstream provenance.
+decision,score_improvement_tolerance,0,numeric,Strict mean-score improvement threshold with no minimum effect size.
+runtime,maximum_physical_workers,15,integer,Maximum distinct Muscat physical workers.
+runtime,minimum_reserved_physical_cores,3,integer,Physical cores retained for active work and responsiveness.
+runtime,minimum_data_free_gib,80,numeric,Required durable data free space.
+runtime,minimum_available_memory_gib,128,numeric,Required available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

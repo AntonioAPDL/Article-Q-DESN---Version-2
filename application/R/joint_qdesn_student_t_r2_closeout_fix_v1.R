@@ -168,7 +168,8 @@ app_joint_stt_r2_closeout_fix_finalize <- function(root, control_root,
   Sys.setenv(JOINT_AOA_CONTROL_HEAD = constants$worker_control_head,
     JOINT_AOA_CONTROL_BRANCH = constants$worker_control_branch)
 
-  decision <- app_joint_aoa_r2_finalize(root, control_root, scientific_root)
+  decision <- app_joint_aoa_r2_finalize(scenario_root, control_root,
+    scientific_root)
   require(nrow(decision) == 1L &&
     identical(decision$status[[1L]], "R2_COMPLETE_R3_FROZEN_NOT_LAUNCHED") &&
     as.integer(decision$terminal_workers[[1L]]) == constants$expected_workers &&

@@ -1,0 +1,66 @@
+section,name,value,type,description
+identity,contract_version,joint_qdesn_gaussian_mixture_r1a_v1,character,Additive Gaussian-mixture bridge R1A successor contract.
+identity,run_tag,joint_qdesn_gaussian_mixture_r1a_v1_20261206,character,Ignored Muscat runtime tag.
+identity,scenario_id,gaussian_mixture_bridge,character,Only scientific scenario authorized in this lane.
+lineage,source_campaign_branch,work/joint-qdesn-all-scenario-operator-aligned-base-v1-20261129,character,Frozen generic campaign source branch.
+lineage,source_campaign_head,aee8181eab15dcd7c87b8733a5af43550cebeb01,character,Frozen generic campaign source commit.
+lineage,predecessor_branch,work/joint-qdesn-student-t-final-mcmc-score-v1-20261206,character,Required completed Student-t predecessor branch.
+lineage,predecessor_head,88b84a4ac0543d4bf0742d94435ae88cfb2f49b9,character,Required completed Student-t closeout commit.
+lineage,predecessor_status,STUDENT_T_FINAL_SCORE_COMPLETE_NOT_INTEGRATED,character,Required predecessor closeout state.
+lineage,predecessor_next_scenario,gaussian_mixture_bridge,character,Required predecessor handoff.
+scientific,quantile_grid,0.05;0.10;0.25;0.50;0.75;0.90;0.95,numeric_vector,Frozen current-grid quantile action.
+scientific,trapezoidal_weights,0.025;0.100;0.200;0.250;0.200;0.100;0.025,numeric_vector,Frozen finite-grid aCRPS weights.
+scientific,washout_rows,500,integer,Reservoir washout rows.
+scientific,development_rows,1300,integer,Pre-evaluation development rows.
+scientific,internal_fit_rows,1000,integer,Rows used for candidate fitting.
+scientific,internal_calibration_rows,300,integer,Rows used for internal recursive calibration.
+scientific,final_evaluation_rows,990,integer,Protected final evaluation rows excluded from selection.
+scientific,broad_origin_indices,1;5;10,integer_vector,Origins used in R1A.
+scientific,max_horizon,30,integer,Recursive forecast steps within each origin.
+scientific,origin_update_policy,teacher_forced_between_origins,character,Observed outcomes enter only when advancing the origin.
+scientific,within_origin_policy,posterior_predictive_mixture,character,Shared generated future response updates every quantile input history.
+scientific,readout_contract,intercept_plus_all_reservoir_layers_no_raw_inputs,character,Pure DESN readout contract.
+scientific,candidate_count,8192,integer,Complete deterministic architecture registry.
+scientific,tranche_a_candidates,4096,integer,Candidates authorized in this launch.
+scientific,selector_replicates,3,integer,Protected-row-free internal selector fixtures.
+scientific,oracle_workers,3,integer,Reusable DGP oracle banks.
+scientific,baseline_workers,3,integer,Matched historical internal controls.
+scientific,r1a_workers,12288,integer,Tranche-A candidates crossed with three fixtures.
+scientific,protected_selection_forbidden,true,logical,Final evaluation cannot enter selection.
+scientific,automatic_article_promotion,false,logical,This lane cannot update article authority.
+scientific,dense_grid_forbidden,true,logical,Dense-grid experiments remain separate.
+exal,required_mcmc_method,M0_v_collapsed_support_logit,character,Exact-M0 method required for every later exAL MCMC fit.
+diagnostic,recovery_structure,independent_and_joint,character,Mixture-recovery functionals are checked under both fit structures.
+diagnostic,recovery_quantile_levels,0.05;0.50;0.95,numeric_vector,Lower center and upper Gaussian-mixture recovery checkpoints.
+diagnostic,recovery_stage,post_architecture_pre_final_likelihoods,character,Recovery review cannot affect R1A architecture selection.
+diagnostic,scalar_mixing_is_hard_gate,false,logical,Scalar mixing is review evidence unless score or quantile functionals are unstable.
+runtime,required_hostname,muscat.be.ucsc.edu,character,Only authorized execution host.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.
+runtime,maximum_physical_workers,15,integer,Maximum one-thread workers on distinct physical cores.
+runtime,minimum_reserved_physical_cores,8,integer,Physical cores left unused by this campaign.
+runtime,minimum_data_free_gib,80,numeric,Minimum durable free space.
+runtime,minimum_available_memory_gib,128,numeric,Minimum available memory.
+runtime,nice_level,10,integer,Reduced scheduling priority.
+source,campaign_frozen_contract_sha256,92371f45ad2c65969a1e369972eb82f74a510a67547d04b6c6b2681c0f7952b4,character,Frozen campaign contract hash.
+source,campaign_frozen_axes_sha256,6316c4fa78988e9014d8e7853435a522b6b9eb6758d7e21382a21c0180f0e075,character,Frozen architecture axes hash.
+source,campaign_frozen_scenarios_sha256,acad9129eb0185499ee6a97efa38692c3e0daa7689e04ed8a9ef9a6426cefe4d,character,Frozen scenario registry hash.
+source,campaign_frozen_baselines_sha256,e0becadcf8f0714c196cf4c9c1ea8ca6eace6c993fdc6f5af798107b76131a96,character,Frozen baseline registry hash.
+source,campaign_base_contract_sha256,e4cf3b86bb096e8b4ba7bc73e1cf63fba0cab2b4127597011b2dc0f1dd3fd50d,character,Frozen stronger-window contract hash.
+source,campaign_sentinel_decision_sha256,f7f34210ceb91d2432e48eb6ebf7e252a763314f679e87cabc064edf75d9516a,character,Frozen sentinel decision hash.
+source,campaign_sentinel_manifest_sha256,995a60bb27aee9d4d973e1ef0c05227c7abde06a4e1b12e9b3dc8c6053134bca,character,Frozen sentinel manifest hash.
+source,campaign_preparation_manifest_sha256,6cd8b66388bd079a646b952d2e472ee1c9a13ab68274e0595ce542dc906fddff,character,Frozen source preparation manifest hash.
+source,predecessor_decision_sha256,f7894519002b4ef60b62c066b7265c76d277fcf352a3618eea6da3c417d22027,character,Student-t final-decision hash.
+source,predecessor_mcmc_manifest_sha256,7edbc4bfa14a42c8a995031c14b358f51722a28b287fcc3117db5ff931b731d1,character,Student-t MCMC final-manifest hash.
+source,predecessor_oracle_manifest_sha256,202904062b345ef55423338d58fe4860cba832b553dfbd89b96ba252ba480961,character,Student-t oracle final-manifest hash.
+source,predecessor_score_manifest_sha256,8a4c6d436297b97d8714ce36cbc9dba473f10e7383d32195d8316d400cb45925,character,Student-t score final-manifest hash.
+source,predecessor_score_sha256,b3a2f0f895a9ef98e7bcab16fbf9972b3a16fed8be6b2bddda59388e7acb7d8a,character,Student-t final score-summary hash.
+source,predecessor_status_sha256,d52a8a86a09c30a47ce1dd7e83fdf9cef84b13c80636331d26f5dfd6f5adbfcf,character,Student-t final-status hash.
+source,predecessor_closeout_sha256,2d1c712c29b0f18929f297df815ff95b9ba33694a9bc0779d5c5f138a49b9c57,character,Tracked Student-t closeout hash.
+source,generic_module_sha256,bfe47bb59ee9ee0fb535a33a15df88170d08f86bd55cc9b9ea245aa5304aef52,character,Inherited generic orchestration module hash.
+source,generic_bootstrap_sha256,8b1c90e1d22411694c1c69c37145e2e148e000909afbadd8748af0f4ad65c19a,character,Inherited generic bootstrap hash.
+source,generic_execution_contract_sha256,1547d5bc85d6d2751c760be63e7418a819b663f207d2cb80236a13c927d89057,character,Inherited broad-screen execution contract hash.
+source,oracle_worker_sha256,017924ba68aaf7dab7ecaf522c645a71f54b6d6c89aa100b305435f8db756fbf,character,Inherited oracle worker entry point hash.
+source,ridge_worker_sha256,5d33f012284b0881b248205276dde69aef78a6bd4f0788819aaebbf3d8f19d1a,character,Inherited ridge worker entry point hash.
+source,oracle_finalizer_sha256,3469309c0681514732c72258dcf71e82e0a0a29dc750cd01497070b34c3ba363,character,Inherited oracle finalizer hash.
+source,baseline_finalizer_sha256,b1ae4365c80ebaaca76848eb36050870f9c5e562222af16fcdcbbc5bc5a032e0,character,Inherited matched-baseline finalizer hash.
+source,r1a_finalizer_sha256,135a19e9fe3495a47c50b6bfe1451720c891cd0341a90fc4b01e60cea0be0db8,character,Inherited R1A finalizer hash.

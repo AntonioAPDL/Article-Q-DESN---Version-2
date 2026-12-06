@@ -10,7 +10,7 @@ app_joint_student_t_t1_source_constants <- function() {
     manifest = paste0("docs/reproducibility/",
       "joint_qdesn_student_t_t1_v1_sources_20261206.csv"),
     manifest_sha256 =
-      "d76c9b2258797fe298288ce6b3accfe149613e91f943b010014ea6b72a8fe0e3",
+      "11640f041dbf9a6953410d771683c57634ec69eebe775a2f4de99c776dfb073e",
     expected_paths = 11L,
     scopes = "application"
   )

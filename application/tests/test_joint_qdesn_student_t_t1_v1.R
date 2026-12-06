@@ -29,7 +29,8 @@ local({
       "student_t_location_scale__aoa_local1_v1_0543")),
     "frozen source identities")
   check(contract$t1_workers == 54L && contract$oracle_workers == 3L &&
-    contract$profile_count == 3L && contract$t1_advance == 2L,
+    contract$profile_count == 3L && contract$t1_advance == 2L &&
+    contract$t1_minimum_advance == 1L,
     "stage cardinalities")
   check(identical(contract$tail_levels, c(0.05, 0.95)) &&
     identical(contract$reservoir_seed_offsets, c(0L, 101L, 202L)) &&
@@ -101,6 +102,18 @@ local({
   poor_aggregate <- app_joint_student_t_t1_aggregate(poor, contract)
   check(!poor_aggregate$fit_capable[poor_aggregate$m1_quantile_spec_id == "c"],
     "forecast score cannot waive a pathological fit")
+  one_qualified <- poor_aggregate
+  one_qualified$fit_capable <- one_qualified$m1_quantile_spec_id == "b"
+  selected_one <- app_joint_student_t_t1_select(one_qualified, contract)
+  check(nrow(selected_one) == 1L && selected_one$m1_quantile_spec_id == "b",
+    "one qualified profile advances without admitting failed runners-up")
+  selected_two <- app_joint_student_t_t1_select(aggregate, contract)
+  check(nrow(selected_two) == 2L && identical(selected_two$m1_quantile_spec_id,
+    c("b", "a")), "selection retains at most two qualified profiles")
+  none_qualified <- one_qualified
+  none_qualified$fit_capable <- FALSE
+  reject(app_joint_student_t_t1_select(none_qualified, contract),
+    "zero qualified profiles still fail closed")
 
   recursive_body <- paste(deparse(app_joint_student_t_t1_recursive_mixture), collapse = "\n")
   check(grepl("median_components", recursive_body, fixed = TRUE) &&

@@ -23,7 +23,8 @@ design,calibration_origins,1;2;3;4;5;6;7;8;9;10,integer_vector,Complete teacher-
 design,tail_levels,0.05;0.95,numeric_vector,Lower and upper AL targets.
 stage,t1_oracle_worker_count,3,integer,One reusable origin-marginal oracle bank per fresh fixture.
 stage,t1_worker_count,54,integer,Three profiles by two tails by nine fresh contexts.
-stage,t1_advance_count,2,integer,Fit-capable tail profiles retained for sealed confirmation.
+stage,t1_advance_count,2,integer,Maximum fit-capable tail profiles retained for sealed confirmation.
+stage,t1_minimum_advance_count,1,integer,Minimum fit-capable tail profiles required to continue without relaxing any competence gate.
 stage,s1_fixture_count,5,integer,Fresh unprotected sealed contexts to freeze after T1.
 stage,s1_fixture_seed_offset,70000,integer,Disjoint DGP seed offset for sealed confirmation.
 decision,median_fit_relative_margin,0.10,numeric,Maximum relative median fit degradation within the complete T1 pool.

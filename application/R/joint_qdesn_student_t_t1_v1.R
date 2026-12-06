@@ -45,6 +45,7 @@ app_joint_student_t_t1_read_contract <- function(control_root = app_path()) {
     oracle_workers = as.integer(value("t1_oracle_worker_count")),
     t1_workers = as.integer(value("t1_worker_count")),
     t1_advance = as.integer(value("t1_advance_count")),
+    t1_minimum_advance = as.integer(value("t1_minimum_advance_count")),
     s1_fixture_count = as.integer(value("s1_fixture_count")),
     s1_seed_offset = as.integer(value("s1_fixture_seed_offset")),
     median_fit_relative_margin = as.numeric(value("median_fit_relative_margin")),
@@ -86,7 +87,8 @@ app_joint_student_t_t1_read_contract <- function(control_root = app_path()) {
     out$oracle_workers == out$fixture_count &&
     out$t1_workers == out$profile_count * length(out$tail_levels) *
       out$fixture_count * length(out$reservoir_seed_offsets) &&
-    out$t1_advance == 2L && out$s1_fixture_count == 5L &&
+    out$t1_advance == 2L && out$t1_minimum_advance == 1L &&
+    out$t1_minimum_advance <= out$t1_advance && out$s1_fixture_count == 5L &&
     out$normal_max_iter == 500L && out$al_max_iter == 500L &&
     out$normal_tolerance == 0.001 && out$al_tolerance == 0.001 &&
     out$posterior_components == 32L && out$posterior_components %% 2L == 0L &&
@@ -1138,6 +1140,14 @@ app_joint_student_t_t1_validate_scores <- function(scores, scenario_root, contra
   invisible(TRUE)
 }
 
+app_joint_student_t_t1_select <- function(aggregate, contract) {
+  eligible <- aggregate[app_as_bool_vec(aggregate$fit_capable), , drop = FALSE]
+  eligible <- eligible[order(eligible$rank), , drop = FALSE]
+  app_joint_student_t_t1_require(nrow(eligible) >= contract$t1_minimum_advance,
+    "T1 produced no fit-capable profile")
+  head(eligible, min(nrow(eligible), contract$t1_advance))
+}
+
 app_joint_student_t_t1_finalize <- function(root, source_root, control_root,
     scientific_root = getwd()) {
   contract <- app_joint_student_t_t1_read_contract(control_root)
@@ -1152,15 +1162,15 @@ app_joint_student_t_t1_finalize <- function(root, source_root, control_root,
   aggregate <- app_joint_student_t_t1_aggregate(paired, contract)
   eligible <- aggregate[app_as_bool_vec(aggregate$fit_capable), , drop = FALSE]
   eligible <- eligible[order(eligible$rank), , drop = FALSE]
-  app_joint_student_t_t1_require(nrow(eligible) >= contract$t1_advance,
-    "T1 produced too few fit-capable profiles")
-  selected <- head(eligible, contract$t1_advance)
+  selected <- app_joint_student_t_t1_select(aggregate, contract)
   next_files <- app_joint_student_t_t1_freeze_s1_challengers(scenario_root,
     roots$source, selected, contract)
   decision <- data.frame(status =
       "T1_COMPLETE_S1_CHALLENGERS_FROZEN_BASELINE_PENDING_NOT_LAUNCHED",
     workers = nrow(scores), failed_workers = 0L, contract_disqualified_workers = 0L,
     paired_contexts = nrow(paired), fit_capable_profiles = nrow(eligible),
+    maximum_selected_profiles = contract$t1_advance,
+    minimum_selected_profiles = contract$t1_minimum_advance,
     selected_profiles = nrow(selected),
     selected_quantile_spec_ids = paste(selected$m1_quantile_spec_id, collapse = ";"),
     selected_scores = paste(format(selected$three_level_dgp_score_mean,

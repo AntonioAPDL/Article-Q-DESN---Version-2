@@ -67,11 +67,15 @@ functionals are finite and stable.
 
 Among fit-capable profiles, lower mean three-level DGP score ranks first. No
 positive practical-improvement threshold is imposed. Worst-tail fit, median
-fit, raw crossings, and profile ID break ties. The best two profiles advance.
+fit, raw crossings, and profile ID break ties. Up to two profiles advance. At
+least one must pass every competence gate; if exactly one passes, it advances
+alone rather than admitting an ineligible runner-up. Zero qualified profiles
+still stop the stage.
 
-T1 freezes five fresh S1 fixtures and a ten-worker challenger plan. The matched
-authority baseline remains pending a separate operator-normalized S1 stage.
-T1 cannot launch S1.
+T1 freezes five fresh S1 fixtures and a five- or ten-worker challenger plan,
+depending on whether one or two profiles qualify. The matched authority
+baseline remains pending a separate operator-normalized S1 stage. T1 cannot
+launch S1.
 
 ## Execution
 

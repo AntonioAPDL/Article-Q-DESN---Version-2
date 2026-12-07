@@ -1,0 +1,64 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_gaussian_mixture_s1_v1,character,Matched sealed confirmation of the qualified Gaussian-mixture challenger against the operator-normalized historical authority.
+identity,scenario_id,gaussian_mixture_bridge,character,Only authorized scenario.
+identity,required_scientific_head,dac5ac0bf680847d8f548e857fafdd4e8a4d84c6,character,Immutable Gaussian-mixture scientific scorer commit.
+identity,required_scientific_branch,work/joint-qdesn-gaussian-mixture-r1a-v1-20261206,character,Immutable Gaussian-mixture scientific source branch.
+identity,required_control_parent_head,6ba2c544d078f89cd127c3d033c5fc960263370c,character,Frozen completed T1 closeout parent.
+identity,required_control_branch,work/joint-qdesn-gaussian-mixture-s1-v1-20261207,character,Only authorized S1 control branch.
+freeze,required_t1_module_sha256,413cf46146f718541e887d33b2cdecb760abc2f41a6efdbc14a2c8d20cdee474,character,Verified corrected T1 implementation inherited by S1.
+freeze,required_t1_manifest_sha256,cf25a771dbf653c600e76b9fb0a81b79596e3d306db2bd186c187f5edc60feb5,character,Verified T1 final manifest.
+freeze,required_t1_decision_sha256,79e86c26540334db4f13215c66797e9929d38c7d55f4a9bf961c59fa7992a7ca,character,Verified T1 terminal decision.
+freeze,required_t1_selected_sha256,2740255a8f6602f0cc581d8c91f4c783d2726764469c7cdb91db46c8137c7c33,character,Verified two-profile T1 shortlist.
+freeze,required_s1_challenger_plan_sha256,40ea0f4afa55e2e54bb7f52532e22607244365ee57b0625d8f58ced721e4817b,character,Verified frozen challenger by fixture plan.
+freeze,required_s1_fixture_manifest_sha256,76c629ed7eb394873a786eb938c880116c5e5cf024f077db01a3dce3acb567b5,character,Verified five fresh unprotected S1 fixtures.
+freeze,required_candidate_registry_sha256,8a42194a88bfb617a462aa99d60b1e744e25a801912d216573d1cef10dc4a7ba,character,Verified immutable source registry containing the authority.
+freeze,required_baseline_contract_sha256,65575b5953307e93d0b56065cc33129480d6b270aa7fb5b2fa2b9ad7b491d0ba,character,Verified operator-normalization contract.
+freeze,required_baseline_provenance_sha256,ccbf2b8f3933c29f5f6e8a5bdea901d28e8c2944f196ecd3425061a1aaa5ffca,character,Verified authority provenance audit.
+freeze,required_execution_contract_sha256,2abe4cd7b4292468507982fb8e620c056934eba4fc4d904ec91f0d6e2d9851d7,character,Verified reusable oracle execution contract.
+freeze,required_source_contract_sha256,92371f45ad2c65969a1e369972eb82f74a510a67547d04b6c6b2681c0f7952b4,character,Verified immutable source campaign contract.
+freeze,required_source_base_contract_sha256,e4cf3b86bb096e8b4ba7bc73e1cf63fba0cab2b4127597011b2dc0f1dd3fd50d,character,Verified immutable stronger-window base contract.
+authority,authority_candidate_id,gaussian_mixture_bridge__aoa_v1_0001,character,Historical Gaussian-mixture authority requiring operator normalization.
+authority,authority_source_candidate_id,gaussian_mixture_bridge__stronger_0001,character,Historical source identity.
+authority,authority_normal_rhs_tau0,0.1,numeric,Historical normal RHS global scale.
+authority,authority_al_tau0,0.1,numeric,Historical AL RHS global scale inherited from the normal winner.
+authority,authority_slab_mode,learned,character,Historical RHS slab remains learned rather than fixed to a challenger value.
+design,challenger_profile_count,2,integer,T1-qualified challengers entering matched S1.
+design,fixture_count,5,integer,Fresh sealed internal fixtures.
+design,calibration_origins,1;2;3;4;5;6;7;8;9;10,integer_vector,Complete teacher-forced internal-origin set.
+design,quantile_levels,0.05;0.50;0.95,numeric_vector,Sparse lower median upper confirmation grid.
+stage,s1_oracle_worker_count,5,integer,One reusable origin-marginal DGP oracle per S1 fixture.
+stage,s1_model_worker_count,15,integer,Authority plus two challengers by five fixtures.
+decision,minimum_favorable_fixtures,3,integer,Required matched fixtures favoring a challenger.
+decision,score_improvement_tolerance,0,numeric,Any strict mean score improvement may promote.
+decision,median_fit_relative_margin,0.10,numeric,Maximum relative median fit degradation against authority.
+decision,median_fit_absolute_margin,0.005,numeric,Minimum absolute median fit allowance against authority.
+decision,tail_fit_relative_margin,0.15,numeric,Maximum relative tail fit degradation against authority.
+decision,tail_fit_absolute_margin,0.015,numeric,Minimum absolute tail fit allowance against authority.
+decision,horizon1_relative_margin,0.15,numeric,Maximum relative horizon-one degradation against authority.
+decision,horizon1_absolute_margin,0.015,numeric,Minimum absolute horizon-one allowance against authority.
+fit,normal_rhs_max_iter,500,integer,Normal initializer iteration ceiling.
+fit,normal_rhs_min_iter,50,integer,Normal initializer minimum iterations.
+fit,normal_rhs_tolerance,0.001,numeric,Normal initializer tolerance.
+fit,al_vb_max_iter,500,integer,Median and tail AL iteration ceiling.
+fit,al_vb_min_iter,50,integer,Median and tail AL minimum iterations.
+fit,al_vb_tolerance,0.001,numeric,Median and tail AL tolerance.
+fit,rhs_vb_inner,10,integer,Inner RHS coordinate updates per AL iteration.
+fit,a_sigma,2,numeric,Inverse-gamma AL scale shape hyperparameter.
+fit,b_sigma,1,numeric,Inverse-gamma AL scale rate hyperparameter.
+fit,alpha_prior_sd_multiplier,4,numeric,Normal residual-scale multiplier for AL intercept priors.
+forecast,posterior_components,32,integer,Common-random-number VB components and recursive paths.
+forecast,median_posterior_seed_offset,23000000,integer,Candidate-independent median component seed offset.
+forecast,tail_posterior_seed_offset,24000000,integer,Candidate-independent tail component seed offset.
+forecast,transition_seed_offset,17000000,integer,Candidate-independent median-response innovation seed offset.
+forecast,mixture_quantile_method,exact_al_cdf_root,character,Exact finite AL-mixture quantiles.
+forecast,feedback_policy,median_al_posterior_predictive_path,character,Only the median AL mixture generates recursive future responses.
+forecast,median_path_tolerance,1e-10,numeric,Maximum lower-versus-upper median-path discrepancy.
+forecast,particle_half_relative_review_threshold,0.10,numeric,Review threshold for 32 versus 16 component shifts.
+score,three_level_weights,0.25;0.50;0.25,numeric_vector,Normalized weights on levels 0.05 0.50 and 0.95.
+score,primary_score,canonical_three_level_dgp_expected_quantile_score,character,Known-DGP expected score of the reported monotone action.
+score,secondary_score,canonical_three_level_realized_quantile_score,character,Realized score retained as secondary evidence.
+runtime,maximum_physical_workers,15,integer,Maximum distinct Muscat physical workers.
+runtime,minimum_reserved_physical_cores,3,integer,Physical cores retained for unrelated work and responsiveness.
+runtime,minimum_data_free_gib,80,numeric,Required durable data free space.
+runtime,minimum_available_memory_gib,128,numeric,Required available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

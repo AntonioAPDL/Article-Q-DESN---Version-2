@@ -1,0 +1,37 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_gaussian_mixture_rhs_frontier_v1,character,Fit-first normal-RHS architecture and prior selection for Gaussian mixture.
+identity,scenario_id,gaussian_mixture_bridge,character,Only authorized scenario.
+identity,required_scientific_head,dac5ac0bf680847d8f548e857fafdd4e8a4d84c6,character,Immutable scientific scorer commit.
+identity,required_scientific_branch,work/joint-qdesn-gaussian-mixture-r1a-v1-20261206,character,Immutable scientific source branch.
+identity,required_control_parent_head,d4d63fbf2b68c99283bd0e14cfa5fe393f4da1fb,character,Frozen completed Gaussian-mixture R3 parent.
+identity,required_control_branch,work/joint-qdesn-gaussian-mixture-rhs-frontier-v1-20261206,character,Only authorized frontier execution branch.
+freeze,required_r3_manifest_sha256,9fff5c2bdccf5be4ce9535419f945faada6bd41f749b573021a8fbdead0d83ed,character,Verified R3 final manifest.
+freeze,required_r3_aggregate_sha256,bbd55f1968686960887d9d679c4a55b3f7aa1e0a5b791ebaccf4f2cf756d6654,character,Verified R3 aggregate.
+freeze,required_r3_plan_sha256,cf4b0c43744b351b5f80a771c28ca16094ce321f44f0110d7837251d60b1b803,character,Verified R3 worker plan.
+freeze,required_oracle_manifest_sha256,1618abbeef014cf381847a9304f96c58211a151f8f84480cc3e66fa9ff2d0d30,character,Verified ten-origin oracle manifest.
+design,r3_fit_capable_candidates,46,integer,Complete R3 fit-capable architecture frontier.
+design,fixture_count,3,integer,Unprotected selector fixtures.
+design,reservoir_seed_offsets,0;101;202,integer_vector,Frozen robustness seeds integrated rather than selected.
+design,canonical_seed_offset,0,integer,Cheap frontier screening seed.
+design,calibration_origins,1;2;3;4;5;6;7;8;9;10,integer_vector,Complete teacher-forced internal-origin set.
+prior,rhs_tau0_values,0.00000000000000000001;0.000000000000001;0.0000000001;0.00000001;0.000001;0.0001;0.01;1;100;1000;10000;100000,numeric_vector,Broad normal-RHS global-scale grid.
+prior,rhs_zeta2_values,learned;0.01;0.10;0.25;1;4;16;64,character_vector,Matched learned and fixed slab profiles.
+prior,al_scale_multipliers,0.001;0.01;0.10;0.50;1;2;10;100,numeric_vector,Frozen downstream M1 grid.
+stage,f1_worker_count,1656,integer,Forty-six architectures by twelve scales by three canonical-seed fixtures.
+stage,f1_advance_count,12,integer,One best scale per architecture then twelve architecture-diverse finalists.
+stage,f2_worker_count,72,integer,Twelve finalists by two additional seeds by three fixtures.
+stage,f2_advance_count,4,integer,Four robust architecture-scale profiles entering slab calibration.
+stage,f3_worker_count,288,integer,Four profiles by eight slabs by nine contexts.
+stage,f3_advance_count,3,integer,Three profiles entering the frozen M1 plan.
+stage,m1_worker_count,216,integer,Three RHS profiles by eight AL multipliers by nine contexts.
+decision,minimum_favorable_seeds,2,integer,Minimum seed-level means favoring a fixed slab.
+decision,minimum_favorable_contexts,5,integer,Minimum matched contexts favoring a fixed slab.
+decision,score_improvement_tolerance,0,numeric,Any supported positive mean improvement may advance.
+fit,rhs_max_iter,500,integer,Normal-RHS VB iteration ceiling.
+fit,rhs_min_iter,50,integer,Minimum normal-RHS VB iterations.
+fit,rhs_tolerance,0.001,numeric,Normal-RHS VB tolerance.
+runtime,maximum_physical_workers,12,integer,Maximum distinct Muscat physical workers.
+runtime,minimum_reserved_physical_cores,8,integer,Physical cores retained for other work and responsiveness.
+runtime,minimum_data_free_gib,80,numeric,Required durable data free space.
+runtime,minimum_available_memory_gib,128,numeric,Required available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

@@ -1,0 +1,51 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_gaussian_mixture_m1_v1,character,Operator-aligned median AL calibration after the frozen Gaussian-mixture RHS frontier closeout.
+identity,scenario_id,gaussian_mixture_bridge,character,Only authorized scenario.
+identity,required_scientific_head,dac5ac0bf680847d8f548e857fafdd4e8a4d84c6,character,Immutable Gaussian-mixture scientific scorer commit.
+identity,required_scientific_branch,work/joint-qdesn-gaussian-mixture-r1a-v1-20261206,character,Immutable Gaussian-mixture scientific source branch.
+identity,required_control_parent_head,98b50bc37f6e4e16b9b8608ea7a860f9d0229464,character,Frozen completed Gaussian-mixture RHS frontier closeout parent.
+identity,required_control_branch,work/joint-qdesn-gaussian-mixture-m1-v1-20261207,character,Only authorized M1 control branch.
+freeze,required_f3_manifest_sha256,63267ad4f230a28abd7286395627a3b4a551ea2a165326e3235866494719f348,character,Verified F3 final manifest identity.
+freeze,required_f3_decision_sha256,1555c0ad99bfbd29a927c42151f20976d6d0e208ab3d49ff71828db3a3b9440c,character,Verified F3 decision identity.
+freeze,required_f3_selected_sha256,29e50d306c6ed23bbd01749440fca1d8206546070c43e7461e5bf2b28fac480b,character,Verified three-profile F3 selection identity.
+freeze,required_f3_parent_winners_sha256,64b8403ce6a316c2c85acedb7efb1854b9c952ec12f16d88a3ad02f3c6347a05,character,Verified four-parent F3 winner identity.
+freeze,required_m1_plan_sha256,b8ba071a9a8e4782317ea9f55b32218b645cd5f5963c44dce0acd59b6fcef725,character,Verified private M1 worker-plan content identity.
+freeze,required_r2_oracle_manifest_sha256,1618abbeef014cf381847a9304f96c58211a151f8f84480cc3e66fa9ff2d0d30,character,Verified ten-origin DGP oracle manifest identity in the frozen source runtime.
+design,selected_candidate_ids,gaussian_mixture_bridge__aoa_local1_v1_0837;gaussian_mixture_bridge__aoa_v1_0452;gaussian_mixture_bridge__aoa_local1_v1_0404,character_vector,Frozen case-specific architectures selected before quantile-prior calibration.
+design,parent_profile_count,3,integer,Frozen F3 profiles entering M1.
+design,fixture_count,3,integer,Unprotected selector fixtures.
+design,reservoir_seed_offsets,0;101;202,integer_vector,Frozen robustness seeds integrated rather than selected.
+design,calibration_origins,1;2;3;4;5;6;7;8;9;10,integer_vector,Complete teacher-forced internal-origin set.
+design,quantile_level,0.5,numeric,Median AL target.
+prior,al_scale_multipliers,0.001;0.01;0.10;0.50;1;2;10;100,numeric_vector,Frozen AL scales relative to each selected normal RHS profile.
+stage,m1_worker_count,216,integer,Three parent profiles by eight AL scales by nine matched contexts.
+stage,m1_advance_count,3,integer,Supported fit-capable median profiles entering tail calibration.
+stage,t1_tail_levels,0.05;0.95,numeric_vector,Next-stage tail levels frozen after M1 closeout.
+stage,t1_fixture_seed_offset,60000,integer,Disjoint unprotected DGP seed offset yielding seeds 202691200 through 202691202.
+stage,t1_worker_count,54,integer,Three M1 profiles by two tails by nine fresh contexts.
+decision,minimum_favorable_seeds,2,integer,Minimum seed-level means favoring a scale challenger over its matched scale-one reference.
+decision,minimum_favorable_contexts,5,integer,Minimum matched fixture-seed contexts favoring a challenger.
+decision,score_improvement_tolerance,0,numeric,Strict mean-score improvement threshold with no positive practical margin.
+decision,fit_safeguard_reference,matched_scale_one_al,character,Fit and horizon safeguards compare AL challengers with their matched scale-one AL reference.
+fit,normal_rhs_max_iter,500,integer,Normal initializer iteration ceiling.
+fit,normal_rhs_min_iter,50,integer,Normal initializer minimum iterations.
+fit,normal_rhs_tolerance,0.001,numeric,Normal initializer screening tolerance.
+fit,al_vb_max_iter,500,integer,Median AL screening iteration ceiling.
+fit,al_vb_min_iter,50,integer,Median AL minimum iterations.
+fit,al_vb_tolerance,0.001,numeric,Median AL screening tolerance.
+fit,rhs_vb_inner,10,integer,Inner RHS coordinate updates per AL iteration.
+fit,a_sigma,2,numeric,Inverse-gamma AL scale shape hyperparameter.
+fit,b_sigma,1,numeric,Inverse-gamma AL scale rate hyperparameter.
+fit,alpha_prior_sd_multiplier,4,numeric,Normal residual-scale multiplier for the AL intercept prior.
+forecast,posterior_components,32,integer,Common-random-number VB components and recursive response paths.
+forecast,posterior_seed_offset,23000000,integer,Candidate-independent posterior component seed offset.
+forecast,transition_seed_offset,17000000,integer,Candidate-independent recursive innovation seed offset inherited from the campaign.
+forecast,mixture_quantile_method,exact_al_cdf_root,character,Exact finite-component AL mixture median by CDF root finding.
+forecast,particle_half_relative_review_threshold,0.10,numeric,Review threshold for the 32-component versus 16-component score shift.
+score,primary_score,dgp_expected_median_quantile_score,character,Known-DGP expected score for the reported recursive median action.
+score,secondary_score,realized_median_quantile_score,character,Realized median quantile score retained as secondary evidence.
+runtime,maximum_physical_workers,15,integer,Maximum distinct Muscat physical workers.
+runtime,minimum_reserved_physical_cores,3,integer,Physical cores retained for other work and responsiveness.
+runtime,minimum_data_free_gib,80,numeric,Required durable data free space.
+runtime,minimum_available_memory_gib,128,numeric,Required available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

@@ -69,7 +69,9 @@ map_dependency <- function(value) {
   dependencies <- strsplit(as.character(value), "\\|", fixed = FALSE)[[1L]]
   dependencies <- dependencies[nzchar(dependencies)]
   if (!length(dependencies)) return("")
-  paste(vapply(dependencies, function(id) id_map[[id]] %||% id, character(1L)), collapse = "|")
+  paste(vapply(dependencies, function(id) {
+    if (id %in% names(id_map)) unname(id_map[[id]]) else id
+  }, character(1L)), collapse = "|")
 }
 manifest$run_id <- unname(id_map[manifest$run_id])
 manifest$dependencies <- vapply(manifest$dependencies, map_dependency, character(1L))

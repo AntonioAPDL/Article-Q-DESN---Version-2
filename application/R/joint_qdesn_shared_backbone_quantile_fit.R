@@ -240,6 +240,172 @@ app_joint_shared_quantile_compact_fit <- function(fit) {
   out
 }
 
+app_joint_shared_quantile_diagnostic_components <- function(full, tau) {
+  tau <- as.numeric(tau)
+  required <- c("independent_qdesn_rhs", "independent_exqdesn_rhs",
+    "joint_qdesn_rhs", "joint_exqdesn_rhs")
+  missing <- setdiff(required, names(full))
+  if (length(missing)) {
+    stop(sprintf("Full quantile fit is missing diagnostic components: %s",
+      paste(missing, collapse = ", ")), call. = FALSE)
+  }
+  rows <- list()
+  at <- 0L
+  for (model_id in required) {
+    value <- full[[model_id]]
+    fits <- if (startsWith(model_id, "independent_")) value$fits else list(value)
+    if (!length(fits)) stop("Quantile diagnostic component list is empty.", call. = FALSE)
+    component_tau <- if (startsWith(model_id, "independent_")) tau else NA_real_
+    if (length(component_tau) && length(component_tau) != length(fits)) {
+      stop("Independent quantile diagnostic components do not match tau.", call. = FALSE)
+    }
+    for (i in seq_along(fits)) {
+      at <- at + 1L
+      rows[[at]] <- list(
+        fit = fits[[i]],
+        meta = data.frame(
+          model_id = model_id,
+          fit_structure = if (startsWith(model_id, "independent_"))
+            "independent" else "joint",
+          likelihood_family = if (grepl("exqdesn", model_id, fixed = TRUE))
+            "exAL" else "AL",
+          component_index = as.integer(i),
+          component_tau = if (length(component_tau)) component_tau[[i]] else NA_real_,
+          stringsAsFactors = FALSE
+        )
+      )
+    }
+  }
+  rows
+}
+
+app_joint_shared_quantile_bind_diagnostic_rows <- function(rows) {
+  rows <- rows[vapply(rows, function(x) is.data.frame(x) && nrow(x), logical(1L))]
+  if (!length(rows)) return(data.frame())
+  columns <- unique(unlist(lapply(rows, names), use.names = FALSE))
+  rows <- lapply(rows, function(x) {
+    for (column in setdiff(columns, names(x))) x[[column]] <- NA
+    x[, columns, drop = FALSE]
+  })
+  do.call(rbind, rows)
+}
+
+app_joint_shared_quantile_diagnostic_tables <- function(full, tau) {
+  components <- app_joint_shared_quantile_diagnostic_components(full, tau)
+  summaries <- iteration <- shape <- quadrature <- scale_shape <- monitor <- objective <- list()
+  for (i in seq_along(components)) {
+    fit <- components[[i]]$fit
+    meta <- components[[i]]$meta
+    trace <- fit$trace %||% data.frame()
+    final <- if (nrow(trace)) trace[nrow(trace), , drop = FALSE] else data.frame()
+    is_exal <- identical(meta$likelihood_family[[1L]], "exAL")
+    monitor_label <- as.character(fit$monitor_label %||%
+      if (is_exal) "coordinate_monitor_not_full_elbo" else
+        "al_vb_coordinate_monitor")
+    monitor_semantics <- if (is_exal) {
+      "partial_coordinate_monitor_not_full_elbo"
+    } else {
+      as.character(fit$objective_diagnostics$objective_label %||%
+        "al_partial_elbo_with_documented_approximation")
+    }
+    get_final <- function(name) {
+      if (nrow(final) && name %in% names(final)) as.numeric(final[[name]][[1L]]) else NA_real_
+    }
+    summaries[[i]] <- cbind(meta, data.frame(
+      converged = isTRUE(fit$converged),
+      iterations_completed = as.integer(fit$iterations_completed %||%
+        if (nrow(trace)) nrow(trace) else NA_integer_),
+      convergence_reason = if (isTRUE(fit$converged)) "tolerance_met" else
+        "maximum_iterations_or_other_stop",
+      inference_method_id = as.character(fit$inference_method_id %||%
+        if (is_exal) "exAL_VB" else "AL_VB"),
+      monitor_label = monitor_label,
+      monitor_semantics = monitor_semantics,
+      objective_accounting_status = as.character(
+        fit$objective_accounting_status %||% if (is_exal)
+          "partial_missing_local_and_point_alpha_entropy" else
+          "documented_partial_elbo"),
+      final_max_beta_change = get_final("max_beta_change"),
+      final_max_gamma_change = get_final("max_gamma_change"),
+      final_max_sigma_change = get_final("max_sigma_change"),
+      final_monitor = get_final("monitor"),
+      final_partial_elbo = get_final("partial_elbo"),
+      stringsAsFactors = FALSE
+    ))
+    if (nrow(trace)) {
+      iteration[[i]] <- cbind(meta[rep(1L, nrow(trace)), , drop = FALSE],
+        data.frame(monitor_semantics = monitor_semantics, stringsAsFactors = FALSE),
+        trace, stringsAsFactors = FALSE)
+    }
+    gamma <- fit$gamma_trace %||% NULL
+    sigma <- fit$sigma_trace %||% NULL
+    n_shape <- max(c(if (is.null(gamma)) 0L else nrow(as.matrix(gamma)),
+      if (is.null(sigma)) 0L else nrow(as.matrix(sigma))))
+    if (n_shape) {
+      gamma <- if (is.null(gamma)) matrix(NA_real_, n_shape, length(fit$tau)) else
+        as.matrix(gamma)
+      sigma <- if (is.null(sigma)) matrix(NA_real_, n_shape, ncol(gamma)) else
+        as.matrix(sigma)
+      component_grid <- as.numeric(fit$tau %||% meta$component_tau)
+      if (length(component_grid) != ncol(gamma) || ncol(sigma) != ncol(gamma)) {
+        stop("VB gamma/sigma traces do not match the component tau grid.", call. = FALSE)
+      }
+      shape[[i]] <- data.frame(
+        meta[rep(1L, n_shape * length(component_grid)), , drop = FALSE],
+        iteration = rep(seq_len(n_shape), each = length(component_grid)),
+        quantile_index = rep(seq_along(component_grid), times = n_shape),
+        tau = rep(component_grid, times = n_shape),
+        gamma = as.numeric(t(gamma)),
+        sigma = as.numeric(t(sigma)),
+        stringsAsFactors = FALSE
+      )
+    }
+    add_table <- function(value) {
+      value <- value %||% data.frame()
+      if (!is.data.frame(value) || !nrow(value)) return(data.frame())
+      cbind(meta[rep(1L, nrow(value)), , drop = FALSE], value,
+        stringsAsFactors = FALSE)
+    }
+    quadrature[[i]] <- add_table(fit$quadrature_trace)
+    scale_shape[[i]] <- add_table(fit$scale_shape_trace)
+    monitor[[i]] <- add_table(fit$monitor_terms)
+    obj <- fit$objective_diagnostics %||% data.frame()
+    if (is.list(obj) && !is.data.frame(obj)) {
+      atomic <- obj[vapply(obj, function(x) length(x) == 1L && is.atomic(x), logical(1L))]
+      obj <- if (length(atomic)) as.data.frame(atomic, stringsAsFactors = FALSE) else data.frame()
+    }
+    objective[[i]] <- add_table(obj)
+  }
+  list(
+    component_summary = app_joint_shared_quantile_bind_diagnostic_rows(summaries),
+    iteration_trace = app_joint_shared_quantile_bind_diagnostic_rows(iteration),
+    gamma_sigma_trace = app_joint_shared_quantile_bind_diagnostic_rows(shape),
+    quadrature_trace = app_joint_shared_quantile_bind_diagnostic_rows(quadrature),
+    scale_shape_trace = app_joint_shared_quantile_bind_diagnostic_rows(scale_shape),
+    monitor_terms = app_joint_shared_quantile_bind_diagnostic_rows(monitor),
+    objective_diagnostics = app_joint_shared_quantile_bind_diagnostic_rows(objective)
+  )
+}
+
+app_joint_shared_quantile_write_diagnostic_sidecars <- function(full, tau, out_dir) {
+  app_ensure_dir(out_dir)
+  tables <- app_joint_shared_quantile_diagnostic_tables(full, tau)
+  filenames <- c(
+    component_summary = "vb_diagnostic_component_summary.csv",
+    iteration_trace = "vb_iteration_trace.csv",
+    gamma_sigma_trace = "vb_gamma_sigma_trace.csv",
+    quadrature_trace = "vb_quadrature_trace.csv",
+    scale_shape_trace = "vb_scale_shape_trace.csv",
+    monitor_terms = "vb_monitor_terms.csv",
+    objective_diagnostics = "vb_objective_diagnostics.csv"
+  )
+  paths <- vapply(names(filenames), function(name) {
+    app_write_csv(tables[[name]], file.path(out_dir, filenames[[name]]))
+  }, character(1L))
+  names(paths) <- paste0("diagnostic_", names(paths))
+  paths
+}
+
 app_joint_shared_quantile_resolve_zeta2 <- function(gaussian_fit, contract) {
   fixed <- as.numeric(contract$rhs_slab_variance %||% NA_real_)[[1L]]
   if (is.finite(fixed) && fixed > 0) return(fixed)

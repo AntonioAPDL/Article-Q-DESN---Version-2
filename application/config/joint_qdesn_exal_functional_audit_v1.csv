@@ -1,0 +1,16 @@
+field,value,type,description
+contract_version,joint_qdesn_exal_functional_audit_v1,character,Immutable audit contract identifier.
+required_completed_scenarios,5,integer,Number of completed scenario packets required by this audit.
+required_exal_cells,10,integer,Independent and joint exAL MCMC cells across five scenarios.
+required_chains,3,integer,Fresh compatible chains required per model cell.
+score_review_relative_shift,0.02,numeric,Leave-one-chain-out score shift triggering review.
+score_fail_relative_shift,0.05,numeric,Leave-one-chain-out score shift treated as material failure.
+fit_review_relative_shift,0.05,numeric,Leave-one-chain-out fitted-RMSE shift triggering review.
+fit_fail_relative_shift,0.10,numeric,Leave-one-chain-out fitted-RMSE shift treated as material failure.
+path_review_scaled_rmse,0.05,numeric,Leave-one-chain-out path RMSE relative to pooled path SD triggering review.
+path_fail_scaled_rmse,0.10,numeric,Leave-one-chain-out path RMSE relative to pooled path SD treated as material failure.
+split_review_relative_shift,0.10,numeric,Early-late retained-draw shift triggering review but never an automatic rerun.
+functional_rhat_review,1.10,numeric,Rank or folded R-hat triggering functional review.
+functional_rhat_fail,1.25,numeric,Rank or folded R-hat treated as a functional failure.
+scalar_rhat_review,1.10,numeric,Scalar R-hat review threshold; never a standalone rejection.
+scalar_ess_review,50,numeric,Scalar bulk-ESS review threshold; never a standalone rejection.

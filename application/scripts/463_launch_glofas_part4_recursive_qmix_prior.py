@@ -50,7 +50,7 @@ def session_name(job_id):
 def tmux_sessions():
     result = subprocess.run(
         ["tmux", "list-sessions", "-F", "#{session_name}"],
-        text=True,
+        universal_newlines=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
         check=False,

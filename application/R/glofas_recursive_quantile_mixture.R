@@ -545,6 +545,7 @@ app_glofas_qmix_part3_forecast <- function(
 app_glofas_qmix_part4_driver_prior <- function(
   part3_result,
   source_path,
+  expected_dates = part3_result$future_dates,
   expected_paths = 500L,
   relative_floor = 1.0e-8,
   absolute_floor = 1.0e-10
@@ -552,11 +553,18 @@ app_glofas_qmix_part4_driver_prior <- function(
   if (!is.list(part3_result) || !identical(part3_result$model_family, "joint_al")) {
     stop("Part 4 qmix prior requires the Part 3 joint-AL qmix result.", call. = FALSE)
   }
-  paths <- as.matrix(part3_result$reference$generated_paths)
-  dates <- as.Date(part3_result$future_dates)
+  all_paths <- as.matrix(part3_result$reference$generated_paths)
+  all_dates <- as.Date(part3_result$future_dates)
+  expected_dates <- as.Date(expected_dates)
+  date_index <- match(expected_dates, all_dates)
+  if (anyNA(date_index) || any(diff(date_index) != 1L)) {
+    stop("Part 4 dates are not a contiguous subset of the Part 3 qmix horizon.", call. = FALSE)
+  }
+  paths <- all_paths[date_index, , drop = FALSE]
+  dates <- expected_dates
   expected_paths <- as.integer(expected_paths)
   if (!identical(dim(paths), c(length(dates), expected_paths)) ||
-      any(!is.finite(paths)) || length(dates) != 30L) {
+      any(!is.finite(paths)) || !length(dates)) {
     stop("Part 3 qmix USGS path bank is malformed.", call. = FALSE)
   }
   if (isTRUE(part3_result$selection_eligible) || isTRUE(part3_result$article_authority_eligible)) {
@@ -584,7 +592,7 @@ app_glofas_qmix_part4_driver_prior <- function(
     ),
     source_fit_sha256 = source_sha,
     cutoff_date = "2022-12-25",
-    future_dates = dates,
+    future_dates = as.character(dates),
     response_scale = "log1p",
     n_paths = ncol(paths),
     horizon = nrow(paths),

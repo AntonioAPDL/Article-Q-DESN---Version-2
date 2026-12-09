@@ -43,9 +43,17 @@ if (any(!file.exists(c(part3_paths, part3_markers)))) {
 }
 joint_path <- part3_paths[families == "joint_al"]
 joint <- readRDS(joint_path)
-prior <- app_glofas_qmix_part4_driver_prior(joint, joint_path, expected_paths = 500L)
+accepted_prior_path <- file.path(source_root, "objects", "part4_normal_driver_prior.rds")
+accepted_prior <- readRDS(accepted_prior_path)
+accepted_dates <- as.Date(accepted_prior$contract$future_dates)
+if (!identical(as.character(accepted_prior$contract$source), "part3_normal_rhs_recursive_driver_bank")) {
+  stop("Source Part 4 runtime does not contain the accepted Normal-RHS prior.", call. = FALSE)
+}
+prior <- app_glofas_qmix_part4_driver_prior(
+  joint, joint_path, expected_dates = accepted_dates, expected_paths = 500L
+)
 app_validate_glofas_part4_normal_driver_prior(
-  prior, expected_dates = joint$future_dates, expected_scale = "log1p", expected_paths = 500L
+  prior, expected_dates = accepted_dates, expected_scale = "log1p", expected_paths = 500L
 )
 prior_path <- file.path(runtime_root, "objects", "part4_normal_driver_prior.rds")
 saveRDS(prior, prior_path, version = 3)
@@ -115,7 +123,7 @@ if (file.exists(audit_source)) {
 }
 
 provenance_paths <- c(
-  part3_paths, source_manifest_path, prior_path,
+  part3_paths, source_manifest_path, accepted_prior_path, prior_path,
   file.path(source_root, "objects", "part4_shared_design_truth_free.rds"),
   file.path(source_root, "objects", "part4_scoring_panel_sidecar.rds"),
   file.path(source_root, "objects", paste0(normal_rhs_id, "_fit_side.rds")),
@@ -125,7 +133,7 @@ provenance_paths <- c(
 )
 provenance <- app_glofas_qmix_provenance(provenance_paths)
 provenance$role <- c(
-  paste0("part3_qmix_", families), "accepted_part4_manifest", "qmix_moment_matched_prior",
+  paste0("part3_qmix_", families), "accepted_part4_manifest", "accepted_normal_driver_prior_contract", "qmix_moment_matched_prior",
   "accepted_truth_free_design", "accepted_scoring_sidecar", "accepted_normal_rhs_initializer",
   "qmix_implementation", "alternative_preparer", "unchanged_part4_worker"
 )
@@ -142,6 +150,7 @@ readiness <- list(
   prior_contract_hash = prior$contract_hash,
   prior_sha256 = app_sha256_file(prior_path),
   prior_paths = prior$contract$n_paths,
+  prior_horizon = prior$contract$horizon,
   quantile_jobs = nrow(manifest),
   normal_models_rerun = FALSE,
   future_truth_used_to_build_prior = FALSE,

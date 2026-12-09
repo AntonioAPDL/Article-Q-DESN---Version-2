@@ -77,15 +77,19 @@ part3_stub <- list(
 )
 stub_path <- tempfile(fileext = ".rds")
 saveRDS(part3_stub, stub_path)
-part4_prior <- app_glofas_qmix_part4_driver_prior(part3_stub, stub_path)
+part4_dates <- as.Date(as.character(part3_stub$future_dates[1:28]))
+part4_prior <- app_glofas_qmix_part4_driver_prior(
+  part3_stub, stub_path, expected_dates = part4_dates
+)
 app_validate_glofas_part4_normal_driver_prior(
-  part4_prior, part3_stub$future_dates, expected_paths = 500L
+  part4_prior, part4_dates, expected_paths = 500L
 )
 stopifnot(
   identical(part4_prior$contract$source, "part3_recursive_quantile_mixture_joint_al_moment_match"),
   identical(part4_prior$contract$selection_eligible, FALSE),
   identical(part4_prior$contract$article_authority_eligible, FALSE),
-  max(abs(part4_prior$mean - rowMeans(part3_stub$reference$generated_paths))) < 1e-12
+  length(part4_prior$mean) == 28L,
+  max(abs(part4_prior$mean - rowMeans(part3_stub$reference$generated_paths[1:28, ]))) < 1e-12
 )
 unlink(stub_path)
 cat("test_glofas_recursive_quantile_mixture: OK\n")

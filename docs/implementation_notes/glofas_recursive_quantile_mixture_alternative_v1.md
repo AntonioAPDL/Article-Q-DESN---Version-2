@@ -92,8 +92,9 @@ its own reservoir from its generated path, and every path enforces
 `GloFAS = USGS + discrepancy`.
 
 Part 4 changes only the quantile models' truth-free future-USGS prior. The
-prior is a stabilized joint Gaussian moment match to the 500 Part 3 joint-AL
-USGS paths. The accepted truth-free design, 200-iteration configurations,
+prior is a stabilized joint Gaussian moment match to the first 28 issued days
+of the 500 Part 3 joint-AL USGS paths. The accepted truth-free design,
+200-iteration configurations,
 Normal-RHS initializer, ensemble likelihood, scoring firewall and dependency
 graph remain fixed. Normal Ridge and Normal RHS are not refitted. All 16
 quantile fits are written to a new runtime and remain explicitly ineligible

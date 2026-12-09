@@ -281,3 +281,6 @@ Tracked helper files:
   diagnostics. The corrected exAL implementation preserves complete local
   factors and excludes only a diagnostic discontinuous indicator from the
   operative quadrature stopping norm, without changing the posterior target.
+- `glofas_recursive_quantile_mixture.R`: protected recursive quantile-mixture
+  operator, matched Part 3 USGS/discrepancy copula paths, and the stabilized
+  500-path Gaussian moment match used only by the Part 4 alternative runtime.

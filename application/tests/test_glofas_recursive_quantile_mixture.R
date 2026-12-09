@@ -9,6 +9,7 @@ source(app_path("application/R/glofas_normal_oracle_forecast.R"))
 source(app_path("application/R/joint_qvp_qdesn.R"))
 source(app_path("application/R/glofas_part1_quantile_oracle_forecast.R"))
 source(app_path("application/R/glofas_external_driver_forecast.R"))
+source(app_path("application/R/glofas_part4_normal_driver_prior.R"))
 source(app_path("application/R/glofas_recursive_quantile_mixture.R"))
 
 tau <- app_glofas_qmix_grid()
@@ -49,4 +50,42 @@ stopifnot(
   identical(dim(cpp_fit$generated_paths), c(H, S * R)),
   cpp_fit$particles == S * R
 )
+
+copula_a <- app_glofas_qmix_gaussian_copula_uniforms(5000L, 3L, seed = 19L)
+copula_b <- app_glofas_qmix_gaussian_copula_uniforms(5000L, 3L, seed = 19L)
+stopifnot(
+  identical(copula_a, copula_b),
+  all(copula_a$reference > 0 & copula_a$reference < 1),
+  all(copula_a$discrepancy > 0 & copula_a$discrepancy < 1),
+  abs(stats::cor(
+    stats::qnorm(copula_a$reference[, 1L]),
+    stats::qnorm(copula_a$discrepancy[, 1L])
+  ) + 1 / sqrt(2)) < 0.03
+)
+
+part3_stub <- list(
+  model_family = "joint_al",
+  reference = list(generated_paths = matrix(seq(-1, 1, length.out = 15000L), 30L, 500L)),
+  future_dates = seq.Date(as.Date("2022-12-26"), by = "day", length.out = 30L),
+  particles = 500L,
+  posterior_draws = 125L,
+  inner_paths_per_draw = 4L,
+  copula_contract = list(family = "gaussian", rho = -1 / sqrt(2)),
+  seed = 20261208L,
+  selection_eligible = FALSE,
+  article_authority_eligible = FALSE
+)
+stub_path <- tempfile(fileext = ".rds")
+saveRDS(part3_stub, stub_path)
+part4_prior <- app_glofas_qmix_part4_driver_prior(part3_stub, stub_path)
+app_validate_glofas_part4_normal_driver_prior(
+  part4_prior, part3_stub$future_dates, expected_paths = 500L
+)
+stopifnot(
+  identical(part4_prior$contract$source, "part3_recursive_quantile_mixture_joint_al_moment_match"),
+  identical(part4_prior$contract$selection_eligible, FALSE),
+  identical(part4_prior$contract$article_authority_eligible, FALSE),
+  max(abs(part4_prior$mean - rowMeans(part3_stub$reference$generated_paths))) < 1e-12
+)
+unlink(stub_path)
 cat("test_glofas_recursive_quantile_mixture: OK\n")

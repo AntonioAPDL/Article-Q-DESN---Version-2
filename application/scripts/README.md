@@ -753,3 +753,11 @@ Part 4 qualification, frozen Parts 1--3 scores and exact committed article
 payload. The packet distinguishes weaker valid exAL results from inference
 failures and keeps the unavailable Part 2 post-cutoff retrospective score
 explicitly not evaluable. These scripts never fit or retune a model.
+
+`457`--`460` implement and diagnose the bounded Part 1/2 recursive
+quantile-mixture alternative. `461_run_glofas_part3_recursive_qmix.R` extends
+that mechanism to matched two-component Part 3 paths. `462` prepares a new,
+non-overwriting Part 4 runtime whose future-USGS prior is moment-matched from
+the 500-path Part 3 joint-AL bank, and `463` launches only the 16 quantile jobs
+under the original dependency graph. The accepted Normal models and article
+authority are never rerun or replaced by this protected alternative lane.

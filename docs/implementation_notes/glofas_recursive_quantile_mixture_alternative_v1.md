@@ -74,6 +74,36 @@ unfavorable as a mechanism diagnostic: mean check loss increased by 0.054 to
 0.107 across the four families relative to the accepted Normal-driver operator.
 Part 2 cannot be scored as corrected USGS without future retrospective GloFAS.
 
-Consequently, v1 stops before Part 3 coupling or Part 4 refitting. A future
-continuation would first need a separately reviewed, valid internal-origin
-qualification contract. The accepted Normal-driver authority remains unchanged.
+The original gate therefore stopped before Part 3 coupling or Part 4 refitting.
+On 2026-12-08 the operator explicitly authorized a protected Part 3/4
+continuation despite that unfavorable result. This continuation is an
+alternative-mechanism experiment, not model selection and not an authority
+candidate. The accepted Normal-driver authority remains unchanged.
+
+## Protected Part 3/4 Continuation
+
+Part 3 uses 125 posterior draws and four inner response draws per posterior
+draw, giving exactly 500 aligned paths. USGS and discrepancy transitions use a
+frozen Gaussian copula with correlation `-1/sqrt(2)`, which is the innovation
+correlation implied by the accepted Part 3 Normal construction
+`Y = q + sigma*z_reference` and
+`D = d + sigma*(z_glofas - z_reference)`. Each component recursively updates
+its own reservoir from its generated path, and every path enforces
+`GloFAS = USGS + discrepancy`.
+
+Part 4 changes only the quantile models' truth-free future-USGS prior. The
+prior is a stabilized joint Gaussian moment match to the 500 Part 3 joint-AL
+USGS paths. The accepted truth-free design, 200-iteration configurations,
+Normal-RHS initializer, ensemble likelihood, scoring firewall and dependency
+graph remain fixed. Normal Ridge and Normal RHS are not refitted. All 16
+quantile fits are written to a new runtime and remain explicitly ineligible
+for selection or article authority.
+
+Additional files:
+
+- `application/scripts/461_run_glofas_part3_recursive_qmix.R`: one Part 3
+  matched-path qmix family.
+- `application/scripts/462_prepare_glofas_part4_recursive_qmix_prior.R`:
+  fail-closed construction of the isolated Part 4 runtime and qmix prior.
+- `application/scripts/463_launch_glofas_part4_recursive_qmix_prior.py`:
+  dependency-aware, one-thread-per-fit Part 4 scheduler.

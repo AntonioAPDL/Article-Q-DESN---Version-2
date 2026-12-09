@@ -411,3 +411,205 @@ app_glofas_qmix_provenance <- function(paths) {
     stringsAsFactors = FALSE
   )
 }
+
+app_glofas_qmix_part3_draw_readouts <- function(
+  fits,
+  component,
+  tau = app_glofas_qmix_grid(),
+  posterior_draws = 125L,
+  seed = 20261208L,
+  readout_scaler = NULL
+) {
+  component <- match.arg(component, c("reference", "discrepancy"))
+  tau <- app_glofas_qmix_validate_tau(tau)
+  if (!is.list(fits)) fits <- list(fits)
+  independent <- length(fits) == length(tau)
+  if (!independent && length(fits) != 1L) {
+    stop("Part 3 qmix needs one joint fit or one fit per tau.", call. = FALSE)
+  }
+  mean_name <- paste0("beta_", component, "_mean")
+  first <- if (independent) fits[[1L]] else fits[[1L]]
+  p <- nrow(as.matrix(first[[mean_name]]))
+  out <- array(NA_real_, c(as.integer(posterior_draws), p, length(tau)))
+  for (kk in seq_along(tau)) {
+    fit <- if (independent) fits[[kk]] else fits[[1L]]
+    fit_index <- if (independent) 1L else match(tau[[kk]], as.numeric(fit$tau))
+    if (is.na(fit_index)) stop(sprintf("Part 3 fit lacks tau %.2f.", tau[[kk]]), call. = FALSE)
+    draws <- app_glofas_part3_component_beta_draws(
+      fit, component, fit_index, posterior_draws, as.integer(seed) + kk - 1L
+    )
+    out[, , kk] <- app_glofas_normal_readout_beta_draws_to_raw(draws, readout_scaler)
+  }
+  attr(out, "coupling") <- "frozen_variational_product_across_tau_and_components"
+  out
+}
+
+app_glofas_qmix_gaussian_copula_uniforms <- function(
+  particles,
+  horizon,
+  rho = -1 / sqrt(2),
+  seed = 20261208L
+) {
+  particles <- as.integer(particles)
+  horizon <- as.integer(horizon)
+  rho <- as.numeric(rho)[[1L]]
+  if (particles < 2L || horizon < 1L || !is.finite(rho) || abs(rho) >= 1) {
+    stop("Part 3 qmix copula controls are invalid.", call. = FALSE)
+  }
+  set.seed(as.integer(seed))
+  z1 <- matrix(stats::rnorm(particles * horizon), particles, horizon)
+  z2 <- matrix(stats::rnorm(particles * horizon), particles, horizon)
+  list(
+    reference = stats::pnorm(z1),
+    discrepancy = stats::pnorm(rho * z1 + sqrt(1 - rho^2) * z2),
+    rho = rho,
+    source = "accepted_part3_normal_rhs_implied_innovation_law"
+  )
+}
+
+app_glofas_qmix_part3_forecast <- function(
+  design,
+  fits,
+  model_family,
+  origin_date = as.Date("2022-12-25"),
+  horizon_days = 30L,
+  posterior_draws = 125L,
+  inner_paths_per_draw = 4L,
+  seed = 20261208L,
+  copula_rho = -1 / sqrt(2),
+  tail_rule = "exponential_tail",
+  cap_multiplier = 10,
+  report_uniforms = (seq_len(32L) - 0.5) / 32
+) {
+  model_family <- match.arg(
+    model_family, c("independent_al", "independent_exal", "joint_al", "joint_exal")
+  )
+  origin <- app_glofas_part3_forecast_origin(
+    design, horizon_days = horizon_days, origin_date = origin_date,
+    allow_missing_future_indices = TRUE
+  )
+  reference <- app_glofas_part3_component_context(design, "reference", origin)
+  discrepancy <- app_glofas_part3_component_context(design, "discrepancy", origin)
+  tau <- app_glofas_qmix_grid()
+  beta_reference <- app_glofas_qmix_part3_draw_readouts(
+    fits, "reference", tau, posterior_draws, seed,
+    reference$readout_scaler
+  )
+  beta_discrepancy <- app_glofas_qmix_part3_draw_readouts(
+    fits, "discrepancy", tau, posterior_draws, seed + 1000L,
+    discrepancy$readout_scaler
+  )
+  particles <- as.integer(posterior_draws) * as.integer(inner_paths_per_draw)
+  copula <- app_glofas_qmix_gaussian_copula_uniforms(
+    particles, horizon_days, copula_rho, seed + 2000L
+  )
+  reference_result <- app_glofas_qmix_forecast(
+    reference, beta_reference, tau, inner_paths_per_draw, seed,
+    tail_rule, cap_multiplier, report_uniforms,
+    propagation_uniforms = copula$reference, backend = "cpp"
+  )
+  discrepancy_result <- app_glofas_qmix_forecast(
+    discrepancy, beta_discrepancy, tau, inner_paths_per_draw, seed + 1L,
+    tail_rule, cap_multiplier, report_uniforms,
+    propagation_uniforms = copula$discrepancy, backend = "cpp"
+  )
+  glofas_paths <- reference_result$generated_paths + discrepancy_result$generated_paths
+  glofas_quantiles <- t(apply(glofas_paths, 1L, stats::quantile,
+    probs = tau, names = FALSE, type = 8))
+  colnames(glofas_quantiles) <- app_glofas_part1_quantile_slug(tau)
+  list(
+    reference = reference_result,
+    discrepancy = discrepancy_result,
+    glofas_generated_paths = glofas_paths,
+    glofas_quantiles = glofas_quantiles,
+    future_dates = origin$future_dates,
+    model_family = model_family,
+    copula_contract = list(
+      family = "gaussian",
+      rho = copula$rho,
+      source = copula$source,
+      reference_uniform_role = "future_usgs_transition",
+      discrepancy_uniform_role = "future_discrepancy_transition",
+      identity = "glofas_path_equals_usgs_path_plus_discrepancy_path"
+    ),
+    parameter_coupling = attr(beta_reference, "coupling"),
+    particles = particles,
+    posterior_draws = as.integer(posterior_draws),
+    inner_paths_per_draw = as.integer(inner_paths_per_draw),
+    seed = as.integer(seed),
+    selection_eligible = FALSE,
+    article_authority_eligible = FALSE
+  )
+}
+
+app_glofas_qmix_part4_driver_prior <- function(
+  part3_result,
+  source_path,
+  expected_paths = 500L,
+  relative_floor = 1.0e-8,
+  absolute_floor = 1.0e-10
+) {
+  if (!is.list(part3_result) || !identical(part3_result$model_family, "joint_al")) {
+    stop("Part 4 qmix prior requires the Part 3 joint-AL qmix result.", call. = FALSE)
+  }
+  paths <- as.matrix(part3_result$reference$generated_paths)
+  dates <- as.Date(part3_result$future_dates)
+  expected_paths <- as.integer(expected_paths)
+  if (!identical(dim(paths), c(length(dates), expected_paths)) ||
+      any(!is.finite(paths)) || length(dates) != 30L) {
+    stop("Part 3 qmix USGS path bank is malformed.", call. = FALSE)
+  }
+  if (isTRUE(part3_result$selection_eligible) || isTRUE(part3_result$article_authority_eligible)) {
+    stop("Part 3 qmix alternative is incorrectly marked as promotable.", call. = FALSE)
+  }
+  source_path <- normalizePath(source_path, mustWork = TRUE)
+  source_sha <- app_sha256_file(source_path)
+  stabilized <- app_glofas_part4_stabilize_driver_covariance(
+    stats::cov(t(paths)), relative_floor = relative_floor, absolute_floor = absolute_floor
+  )
+  contract <- list(
+    schema_version = "glofas_part4_normal_driver_prior_v1",
+    source = "part3_recursive_quantile_mixture_joint_al_moment_match",
+    driver_contract_hash = app_latent_path_contract_hash(
+      list(
+        model_family = part3_result$model_family,
+        future_dates = as.character(dates),
+        particles = part3_result$particles,
+        posterior_draws = part3_result$posterior_draws,
+        inner_paths_per_draw = part3_result$inner_paths_per_draw,
+        copula_contract = part3_result$copula_contract,
+        source_sha256 = source_sha
+      ),
+      "glofas_part3_qmix_driver_"
+    ),
+    source_fit_sha256 = source_sha,
+    cutoff_date = "2022-12-25",
+    future_dates = dates,
+    response_scale = "log1p",
+    n_paths = ncol(paths),
+    horizon = nrow(paths),
+    component = "usgs",
+    replace_future_y_working_likelihood = TRUE,
+    ensemble_used_to_build_prior = FALSE,
+    future_truth_used_to_build_prior = FALSE,
+    seed = as.integer(part3_result$seed),
+    covariance_regularization = stabilized$diagnostics,
+    selection_eligible = FALSE,
+    article_authority_eligible = FALSE
+  )
+  contract$contract_hash <- app_latent_path_contract_hash(
+    contract, "glofas_part4_normal_driver_prior_"
+  )
+  structure(
+    list(
+      mean = rowMeans(paths),
+      covariance = stabilized$covariance,
+      precision = stabilized$precision,
+      replace_future_y_working_likelihood = TRUE,
+      source = contract$source,
+      contract_hash = contract$contract_hash,
+      contract = contract
+    ),
+    class = c("glofas_part4_normal_driver_prior", "list")
+  )
+}

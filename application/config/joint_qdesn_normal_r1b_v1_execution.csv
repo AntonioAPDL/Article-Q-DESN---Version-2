@@ -1,0 +1,27 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_normal_r1b_v1,character,Control contract for the frozen Normal bridge tranche-B execution.
+identity,scenario_id,normal_bridge,character,Only authorized scientific scenario.
+identity,required_scientific_head,e70124a1da864fa547e75fdcbf5efcdf5e15bfc3,character,Exact source commit used by oracle baseline R1A and R1B workers.
+identity,required_scientific_branch,work/joint-qdesn-normal-r1a-v1-20261210,character,Dedicated frozen scientific branch.
+identity,required_control_branch,work/joint-qdesn-normal-r1b-v1-20261210,character,Only authorized execution-control branch.
+identity,required_source_manifest_sha256,2c602debef1728523bb732278ff986aee0f62396ca81a4e012a758d0805f2c7a,character,Exact scientific source manifest at the frozen source commit.
+freeze,r1a_plan_sha256,d66a9d95f8b8410c7f61b01b425f28b3edc2aab19f05d0d930ef453383dfe716,character,Frozen tranche-A worker-plan hash.
+freeze,r1b_plan_sha256,b431e2d53b52cc8ec7fa988034c48c1a03c38b048f1fbbfc1e056f87ee920641,character,Frozen tranche-B worker-plan hash.
+freeze,r1a_final_manifest_sha256,a5a587578e60b16b1dc47660445fe6baf87092b2c0f1f350c8abae104bf51a74,character,Frozen R1A final-manifest hash.
+freeze,r1a_decision_sha256,dcc5988850b9a80574fd24f5429222a84fbb2091948ac5fc8f5bf76cd00a46a7,character,Frozen R1A decision hash.
+freeze,oracle_final_manifest_sha256,78e6b211b5e8e78038d50e40d709bce9eb68d6a1bad71d651b7d1e977efc48ea,character,Frozen DGP-oracle final-manifest hash.
+freeze,r1a_baseline_manifest_sha256,5234697c831863cc39d9d74079b787a517e8baef05fe418309ba75d459cdff70,character,Frozen matched-baseline final-manifest hash.
+freeze,preparation_manifest_sha256,5d5681259751fe8e8cfeddf423db300e9848d1393ee58199370c5703bcc9c8b3,character,Frozen campaign preparation manifest hash.
+freeze,preparation_verification_sha256,685e2db1620496044aed4da4bbbaa38d1613b2a919e8995af88a6a03b039f736,character,Frozen recorded preparation-verification hash.
+freeze,frozen_contract_sha256,92371f45ad2c65969a1e369972eb82f74a510a67547d04b6c6b2681c0f7952b4,character,Frozen scientific contract hash.
+freeze,frozen_axes_sha256,6316c4fa78988e9014d8e7853435a522b6b9eb6758d7e21382a21c0180f0e075,character,Frozen screening axes hash.
+freeze,execution_contract_sha256,2abe4cd7b4292468507982fb8e620c056934eba4fc4d904ec91f0d6e2d9851d7,character,Frozen recursive execution contract hash.
+freeze,fixture_manifest_sha256,fba657f268c70d435da9726a4e93142b4b7fb52ef37995eb0bcdea92536efdf3,character,Frozen selector-fixture manifest hash.
+decision,r2_candidate_ceiling,1024,integer,Maximum number of candidates entering ten-origin R2.
+decision,local_expansion_boundary_fraction,0.25,numeric,Full-registry top-32 boundary concentration requiring the one permitted local expansion.
+decision,local_expansion_maximum,1,integer,No repeated architecture expansion is allowed.
+runtime,maximum_physical_workers,15,integer,Maximum distinct physical cores for R1B.
+runtime,minimum_reserved_physical_cores,8,integer,Free physical cores retained for host health and concurrent frozen work.
+runtime,minimum_data_free_gib,80,numeric,Required durable free space.
+runtime,minimum_available_memory_gib,128,numeric,Required available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

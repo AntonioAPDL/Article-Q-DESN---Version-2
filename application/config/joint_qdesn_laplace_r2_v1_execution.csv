@@ -1,0 +1,27 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_laplace_r2_v1,character,Ten-origin Laplace Bridge ridge confirmation after the single local expansion.
+identity,scenario_id,laplace_bridge,character,Only authorized scenario.
+identity,required_scientific_head,613b0c0bccbc60878a2f15863ca6e34ae240bb85,character,Immutable Laplace Bridge scientific scorer commit shared by R1A R1B local1 and R2.
+identity,required_scientific_branch,work/joint-qdesn-laplace-r1a-v1-20261209,character,Immutable Laplace Bridge scientific source branch.
+identity,required_control_parent_head,970ebec69778b012cdeac3951c775db113110ffd,character,Frozen completed Laplace Bridge local-expansion closeout parent.
+identity,required_control_branch,work/joint-qdesn-laplace-r2-v1-20261210,character,Dedicated additive R2 execution branch.
+identity,required_hostname,muscat.be.ucsc.edu,character,Only authorized execution host.
+freeze,required_local1_manifest_sha256,542f791764d0f6f3240282a2b93a3c8aeca88e5b671116fb0a19ff647ceea1e9,character,Completed local-expansion final manifest identity.
+freeze,required_local1_decision_sha256,692bd8e3bbfd3c77ee421cea80fd55f690a8b28e2835a6f48e6a41b98a999801,character,Completed local-expansion decision identity.
+freeze,required_r2_plan_sha256,1a6cfbaa69c460263824b03a676136c1e5976591c25985744dbb4542113de604,character,Frozen R2 worker-plan identity.
+design,r2_candidate_count,412,integer,Fit-capable candidates entering full-origin confirmation.
+design,fixture_count,3,integer,Existing unprotected selector fixtures.
+design,r2_worker_count,1236,integer,Exact R2 worker count.
+design,calibration_origins,1;2;3;4;5;6;7;8;9;10,integer_vector,Complete teacher-forced internal-origin set.
+design,r2_oracle_worker_count,3,integer,One complete-origin oracle worker per unprotected selector fixture.
+decision,r3_frontier_count,64,integer,Architectures retained after R2 for reservoir-seed robustness.
+decision,diversity_quota,16,integer,Best one-per-stratum candidates considered before numerical fill.
+decision,role_representative_count,1,integer,Best eligible representative retained per observed candidate role.
+decision,reservoir_seed_offsets,0;101;202,integer_vector,Frozen canonical and two robustness reservoir seeds.
+decision,r3_worker_count,576,integer,Sixty-four candidates by three fixtures by three reservoir seeds.
+decision,local_expansion_maximum,1,integer,No repeated local architecture expansion.
+runtime,maximum_physical_workers,12,integer,Maximum distinct Muscat physical workers.
+runtime,minimum_reserved_physical_cores,8,integer,Physical cores retained for active work and responsiveness.
+runtime,minimum_data_free_gib,80,numeric,Required durable data free space.
+runtime,minimum_available_memory_gib,128,numeric,Required available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

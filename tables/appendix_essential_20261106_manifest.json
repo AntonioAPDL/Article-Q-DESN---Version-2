@@ -106,7 +106,7 @@
     "application/tests/test_glofas_current_article_authority.py": "f62772fac237e8b5318052c44d3a76a87c69a8b2bfdb5c97d3f8dd73701ad246",
     "application/tests/test_independent_forecast_editorial_manifest_20261031.R": "bab22f96173dc8bce0df39511823f53eb07531d986c2ebae22571c9cc58e2dce",
     "application/tests/test_independent_reporting_authority_checks.R": "c4368e924e6dd97fb9db15bbb2caf40fe2355c0ce8fc94cfb6bcd2f12c3b83a6",
-    "application/tests/test_joint_qdesn_case_a_width_closure.R": "97c815ae2431f7cc401d8fb87b67e3c863c06e96a4ce5003591b05df821e573e",
+    "application/tests/test_joint_qdesn_case_a_width_closure.R": "01ae6610b33d1a5406d933d0306bacb5a1265bd3d28c6e4921d365a2d009c5e7",
     "application/tests/test_joint_qdesn_corrected_article_projection_v4.R": "4b259e1046fa81b63e5758f86e26e0efabd9299e5e15bb678f3793c184775c81",
     "application/tests/test_joint_qdesn_mq1300_article.py": "407623a1c2a1780fbddf21ef64e7a27b8cdf606876c9299b831f8003d12d2e53",
     "application/tests/test_joint_qdesn_pure_desn_article_projection.R": "495055ce850b667e8a38b2be6f3d01ffbc15ad7da993af802c532e76b831dee7",

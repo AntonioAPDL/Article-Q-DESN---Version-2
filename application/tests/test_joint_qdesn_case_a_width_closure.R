@@ -109,7 +109,26 @@ local({
     "whereas MQ--DESN leads for Gaussian and asymmetric-tail dynamics.")
   descriptive <- "The descriptive MQ--DESN-minus-Q--DESN intervals"
   overlap <- "the other fourteen include zero."
-  if (file.exists(file.path(root, "tables/joint_qdesn_corrected_v3_article_asset_manifest.csv"))) {
+  contrast_document <- "supplement"
+  mq1300 <- file.exists(file.path(root, "tables/joint_qdesn_mq1300_article_asset_manifest.csv")) ||
+    grepl("tables/joint_qdesn_mq1300_forecast_figure.tex", main, fixed = TRUE)
+  if (mq1300) {
+    # Authenticate the active forecast, while retaining the historical Case A
+    # evidence and its original wording test above.
+    output <- system2("/usr/bin/python3.11",
+      c("-I", "-B", shQuote(file.path(root, "scripts/joint_qdesn_mq1300_article_authority.py")),
+        "--root", shQuote(root)), stdout = TRUE, stderr = TRUE)
+    if (!is.null(attr(output, "status")) ||
+        !any(startsWith(output, "JOINT_MQ1300_ARTICLE_CHECK=PASS "))) {
+      stop(paste(c("Current MQ-1300 authority failed:", output), collapse = "\n"), call. = FALSE)
+    }
+    conditional <- "Its 95\\% intervals describe draw-wise aggregate scores, not uncertainty across independent datasets."
+    heterogeneous <- paste("MQ--DESN under AL has the lowest posterior mean score",
+      "for Gaussian, Gaussian-mixture, asymmetric-tail, and regime-shift dynamics.")
+    descriptive <- "Within a likelihood, MQ--DESN has a lower mean than Q--DESN in seven of 16 comparisons."
+    overlap <- "All 16 pairs of marginal intervals overlap; this does not establish predictive equivalence."
+    contrast_document <- "main"
+  } else if (file.exists(file.path(root, "tables/joint_qdesn_corrected_v3_article_asset_manifest.csv"))) {
     # Historical Case A numerical/width evidence above stays unchanged.
     # Current wording follows the separately authenticated whole v3 packet,
     # not the superseded two-winner or paired-difference v2 interpretation.
@@ -124,12 +143,13 @@ local({
     overlap <- "all sixteen pairs of marginal intervals overlap."
   }
   current_wording <- function(main, supplement) {
+    contrasts <- if (contrast_document == "main") main else supplement
     c(conditional_interval_scope = grepl(conditional, main, fixed = TRUE),
       no_general_superiority_claim = grepl(replication, main, fixed = TRUE) &&
         grepl(heterogeneous, main, fixed = TRUE),
       descriptive_joint_independent_contrasts =
-        grepl(descriptive, supplement, fixed = TRUE) &&
-        grepl(overlap, supplement, fixed = TRUE))
+        grepl(descriptive, contrasts, fixed = TRUE) &&
+        grepl(overlap, contrasts, fixed = TRUE))
   }
   stopifnot(all(current_wording(main, supplement)))
   # Each substantive limitation must remain present. Removing one cannot be
@@ -139,8 +159,12 @@ local({
     stopifnot(!identical(changed, main), !all(current_wording(changed, supplement)))
   }
   for (phrase in c(descriptive, overlap)) {
-    changed <- sub(phrase, "OMITTED", supplement, fixed = TRUE)
-    stopifnot(!identical(changed, supplement), !all(current_wording(main, changed)))
+    original <- if (contrast_document == "main") main else supplement
+    changed <- sub(phrase, "OMITTED", original, fixed = TRUE)
+    stopifnot(!identical(changed, original))
+    mutated <- if (contrast_document == "main") current_wording(changed, supplement) else
+      current_wording(main, changed)
+    stopifnot(!all(mutated))
   }
 })
 

@@ -4,6 +4,9 @@ local({
   checker <- file.path(root, "scripts/check_joint_qdesn_corrected_article_projection_v3.R")
   rscript <- file.path(R.home("bin"), "Rscript")
   marker <- "JOINT_CORRECTED_ARTICLE_PROJECTION_V3_CHECK=PASS"
+  predecessor <- "ce54c280153723f97a2ad46dce33cedefbd8a505"
+  mq1300 <- file.exists(file.path(root,
+    "tables/joint_qdesn_mq1300_article_asset_manifest.csv"))
   run <- function(directory, data_only = FALSE) {
     result <- suppressWarnings(system2(rscript,
       c(shQuote(checker), "--repo-root", shQuote(directory), if (data_only) "--data-only"),
@@ -11,7 +14,7 @@ local({
     status <- attr(result, "status"); if (is.null(status)) status <- 0L
     list(status = as.integer(status), output = result)
   }
-  passed <- run(root)
+  passed <- run(root, data_only = mq1300)
   if (passed$status != 0L || !any(startsWith(passed$output, marker)))
     stop(paste(c("Current corrected v3 authority failed:", passed$output), collapse = "\n"))
   temporary <- tempfile("joint_corrected_v3_mutations_")
@@ -113,7 +116,11 @@ local({
     "scripts/qdesn_evaluation_figure_style.R", "main.tex", "qdesn-supplement.tex", "overleaf/article_files.txt")
   for (relative in required) {
     target <- file.path(article, relative); dir.create(dirname(target), recursive = TRUE, showWarnings = FALSE)
-    stopifnot(file.copy(file.path(root, relative), target))
+    if (mq1300 && relative %in% c("main.tex", "qdesn-supplement.tex", "overleaf/article_files.txt")) {
+      status <- system2("git", c("show", shQuote(paste0(predecessor, ":", relative))),
+        stdout = target)
+      stopifnot(status == 0L)
+    } else stopifnot(file.copy(file.path(root, relative), target))
   }
   complete <- run(article)
   stopifnot(complete$status == 0L, any(startsWith(complete$output, marker)))

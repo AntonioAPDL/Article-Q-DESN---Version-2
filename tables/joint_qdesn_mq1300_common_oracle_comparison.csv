@@ -1,0 +1,9 @@
+"scenario_id","model_id","common_oracle_acrps","rnnc_common_oracle_acrps","mq_minus_rnnc","descriptive_only"
+"persistent_heavy_tail","independent_qdesn_rhs",0.505382197787096,0.535734398843865,-0.0303522010567691,TRUE
+"regime_shift","joint_qdesn_rhs",0.462882591548638,0.475617898083449,-0.0127353065348108,TRUE
+"asymmetric_laplace_tail","independent_qdesn_rhs",0.363206309421321,0.372727194748055,-0.00952088532673356,TRUE
+"student_t_location_scale","independent_qdesn_rhs",0.389482994087519,0.405452381699408,-0.0159693876118885,TRUE
+"gaussian_mixture_bridge","joint_qdesn_rhs",0.409954571638275,0.420289552783003,-0.0103349811447282,TRUE
+"nonlinear_reservoir_friendly","independent_qdesn_rhs",0.456574939285115,0.466190544652373,-0.00961560536725764,TRUE
+"laplace_bridge","independent_qdesn_rhs",0.355141780119226,0.3647591847562,-0.00961740463697403,TRUE
+"normal_bridge","joint_qdesn_rhs",0.336687906154005,0.350590580901432,-0.0139026747474267,TRUE

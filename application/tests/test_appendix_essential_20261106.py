@@ -75,6 +75,9 @@ class EssentialMathematicalTests(unittest.TestCase):
         mutations = (("persistent-heavy-tail","another"),("0.736433","1.0"))
         if "joint_qdesn_corrected_v3_forecast_figure.tex" in self.main:
             mutations = (("0.4491", "1.0"), ("31", "32"))
+        elif "joint_qdesn_mq1300_forecast_figure.tex" in self.main:
+            mutations = (("0.990", "1.0"), ("1.012", "2.0"),
+                         ("not simultaneous", "joint"))
         for before,after in mutations:
             self.assertIn(before,self.supplement)
             with self.subTest(before=before),self.assertRaises(C.CompressionError):
@@ -157,8 +160,9 @@ class EssentialAdmissionTests(unittest.TestCase):
         with mock.patch.object(C,"visible_routes",return_value=dict(visible,**{archived:["qdesn-supplement.tex"]})):
             with self.assertRaisesRegex(C.CompressionError,"archived figure accidentally reintroduced"): C.essential_route_checks(ROOT)
         hidden=dict(visible)
-        path = ("tables/joint_qdesn_corrected_v3_compact_crossings.tex" if C.joint_article_successor(ROOT) is not None
-                else "tables/appendix_essential_20261106_mq_crossings.tex")
+        path = next(r["destination"].split("#", 1)[0]
+                    for r in C.essential_effective_contract(ROOT)["roles"]
+                    if r["role"] == "mq_crossings")
         hidden.pop(path)
         with mock.patch.object(C,"visible_routes",return_value=hidden):
             with self.assertRaisesRegex(C.CompressionError,"actual role consumer absent"): C.essential_route_checks(ROOT)

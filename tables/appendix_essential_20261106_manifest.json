@@ -15,7 +15,7 @@
     "figures/independent_simulation/independent_train500_eval300_mcmc_forecast_mae_v1.pdf": [
       "qdesn-supplement.tex"
     ],
-    "figures/joint_qdesn_simulation/joint_qdesn_corrected_v3_forecast_dgp_acrps.pdf": [
+    "figures/joint_qdesn_simulation/joint_qdesn_mq1300_forecast.pdf": [
       "main.tex"
     ],
     "main.tex": [
@@ -68,13 +68,13 @@
     "tables/independent_train500_eval300_mcmc_figures_v1.tex": [
       "main.tex"
     ],
-    "tables/joint_qdesn_corrected_v3_compact_crossings.tex": [
+    "tables/joint_qdesn_mq1300_compact_diagnostics.tex": [
       "qdesn-supplement.tex"
     ],
-    "tables/joint_qdesn_corrected_v3_compact_scores.tex": [
+    "tables/joint_qdesn_mq1300_compact_scores.tex": [
       "qdesn-supplement.tex"
     ],
-    "tables/joint_qdesn_corrected_v3_forecast_figure.tex": [
+    "tables/joint_qdesn_mq1300_forecast_figure.tex": [
       "main.tex"
     ],
     "tables/pricefm_full_current_outputs.tex": [
@@ -98,25 +98,25 @@
   "approved_contract_sha256": "1068e2f78647a0a3ceef260474d31e185fe7789ba5c49ba3dbf0d5434e9e9e63",
   "baseline_commit": "1b249255018715dd3bdc3c95389c80702d26c8c9",
   "current_source_sha256": {
-    "application/tests/run_tests.R": "da49511b5a44eec1ec1dd1c33eae821685797e01aeb87939173919b0ad7641e6",
+    "application/tests/run_tests.R": "2b9659580bb0ddd03f99a76d622c51aa6f558315f83c9649e9469973ea8147e0",
     "application/tests/test_appendix_compression_20261106.py": "c4cadbbfd4f33db039cc2369f7b9e585f298206c5bfb422b3c9b9d5680ad854a",
-    "application/tests/test_appendix_essential_20261106.py": "98ac019a1c8315f04d40db5814b668300e5b27bbb6292cee1d6cfd371adb8495",
+    "application/tests/test_appendix_essential_20261106.py": "4793b778c208c71ecdddbfcda3953212bdaf5111bdb20d5651b2c01bf83f4a74",
     "application/tests/test_article_clarity_editorial_receipts_20261104.py": "834aa62d957120932078f87e0381f242d91d355569a39be53e9c7e8455717c0e",
     "application/tests/test_forecast_application_exposition_20261031.R": "66387cfb6dd253a0e162ef6533ec7f3e3574a7c621345f58d767f7058b2bfd92",
     "application/tests/test_glofas_current_article_authority.py": "f62772fac237e8b5318052c44d3a76a87c69a8b2bfdb5c97d3f8dd73701ad246",
     "application/tests/test_independent_forecast_editorial_manifest_20261031.R": "bab22f96173dc8bce0df39511823f53eb07531d986c2ebae22571c9cc58e2dce",
     "application/tests/test_independent_reporting_authority_checks.R": "c4368e924e6dd97fb9db15bbb2caf40fe2355c0ce8fc94cfb6bcd2f12c3b83a6",
     "application/tests/test_joint_qdesn_case_a_width_closure.R": "97c815ae2431f7cc401d8fb87b67e3c863c06e96a4ce5003591b05df821e573e",
-    "application/tests/test_joint_qdesn_corrected_article_projection_v3.R": "b22870f97d25468c2ccbce72393ecf62b05c5f33abaf65a86d680b9218032be8",
     "application/tests/test_joint_qdesn_corrected_article_projection_v4.R": "4b259e1046fa81b63e5758f86e26e0efabd9299e5e15bb678f3793c184775c81",
-    "application/tests/test_joint_qdesn_pure_desn_article_projection.R": "42ccfaf5d446ae6a815a81f4be5dec7a1c839cf80b868a444ffe74d62192e76a",
+    "application/tests/test_joint_qdesn_mq1300_article.py": "407623a1c2a1780fbddf21ef64e7a27b8cdf606876c9299b831f8003d12d2e53",
+    "application/tests/test_joint_qdesn_pure_desn_article_projection.R": "495055ce850b667e8a38b2be6f3d01ffbc15ad7da993af802c532e76b831dee7",
     "application/tests/test_joint_qdesn_pure_desn_article_projection_v2.R": "7dfc0203c8ed031fad5d76f97614c1b539e401963d527ff285e1281affa87224",
     "application/tests/test_pro_review_supplement_math.R": "40792b02437aa49430e4b4e7cb4fd35101af5ef0a58f1724cc2cd567eda24643",
-    "application/tests/test_qdesn_mq_nomenclature.py": "291049fa1538120f208a2f759a0aace0d0c4d7b6ab9c589308c45800d962dcbb",
+    "application/tests/test_qdesn_mq_nomenclature.py": "c5b5ff5601ed5a025904e6858210d13a98342faa5dcb6b72d1c05f5efd6ffbcd",
     "application/tests/test_qdesn_reader_focused_editorial_revision.R": "6356ed556132e82110f9a526e861e08d972be0b1dbbbfea8e7b285542bdf718f",
     "application/tests/test_qdesn_sections5_7_presentation.py": "e79679e937db793a54cea035e1340883db3e38559f95a0fbc5e003c31890a065",
     "application/tests/test_qdesn_statistical_language_revision.R": "7a046ac0389ddf61ccbc59e3286fed659f093382c7eb1724fcf112920ad234ac",
-    "application/tests/test_reader_online_appendix_receipts_20261106.py": "820eca8750c543f5bf6cf1d70586ef3e0558aa58e85487931022da881a146cdd",
+    "application/tests/test_reader_online_appendix_receipts_20261106.py": "55cf371b4f0717bfe2b0e58301eeaa480f168a421f35149c4ae39cd6ef803be4",
     "application/tests/test_rhs_global_scale_reference.R": "93e65ad0128b54c71fbd37087b7b3ab2e751c4446e4b82d2ffd696194b110297",
     "docs/reproducibility/appendix_compression_archive_20261106.md": "ffc8f78a79c62c68947eb4499bb14aa27f2fe26b18960b611a64b8383f606fb5",
     "docs/reproducibility/appendix_compression_disposition_20261106.csv": "f5b68a870c9d6a68d2057c9a624a98aab9131bebdca1a1ddc4bdc258503f060a",
@@ -146,35 +146,33 @@
     "figures/independent_simulation/independent_train500_eval500_mcmc_forecast_mae_v1.pdf": "3519c01b61a6e2273a10dec7b92d0fe3fccc93bf01cd6d4bea9d39bcd2d921a8",
     "figures/independent_simulation/qdesn_pro_review_mcmc_fit_rmse.pdf": "ffc4aa891f34b8672aceba5ad8bae64b27ea920673711820c70a426eb91ca2f6",
     "figures/independent_simulation/qdesn_pro_review_vb_fit_rmse.pdf": "1383c592e20a2d79bc5837032dc1d1b5b838f088503e983876fc2490cb31dfe9",
-    "figures/joint_qdesn_simulation/joint_qdesn_corrected_v3_fit_oracle_rmse.pdf": "48bcf4f592bc6f8e9ee07c5fd50d941054ae978482ae23d696a110a20a7f1cd3",
-    "figures/joint_qdesn_simulation/joint_qdesn_corrected_v3_forecast_dgp_acrps.pdf": "d694fb63b43682686cbe138b9f7db4ab3c0d2de49c1583ec5db0ef82006b943f",
+    "figures/joint_qdesn_simulation/joint_qdesn_mq1300_forecast.pdf": "d71fd75b763f65b24c05f0d89ac6af39c660faacc12d6a37fcd24c6a3aebd41d",
     "figures/joint_qdesn_simulation/joint_qdesn_pure_desn_v2_mq_fit_oracle_rmse.pdf": "420edb5a342f3bba560ba5df19c77927407f7998293d8aff64a91dee731cda5d",
     "figures/pricefm_application/pricefm_regional_aql_editorial_20261013.pdf": "5a50a12fc7a3e209eb176569f18adb25535deb77141ab9be136943a729f821dd",
     "figures/quantile_initialization/quantile_initialization_accessibility.txt": "c95a1f117a5d0e5064b815de81bd4fc58d9c875457e985d85a5aac1e077e89cf",
     "figures/quantile_initialization/quantile_initialization_caption.tex": "2aa7adc733eebf551499ac077907b5343be3185b275b6ae748b8f2e54a54b7e4",
     "figures/quantile_initialization/quantile_initialization_picture.tex": "6e1ab7141d75897a48f056a0d69b28e74fecd089df5284f6a08a87d0fc437a69",
     "figures/quantile_initialization/quantile_initialization_styles.tex": "f74bb62033dd8aa51e3657b8262efe9273aefae8b66afb08f6e3bacddd4297fe",
-    "main.tex": "a32eb19605eee9304fd3a686dd1b63d201c848cf31f98850f8ed3c705065e113",
-    "overleaf/article_files.txt": "ff63f71db9d9fe70fecd34f7f69d8573ee75e65db22d234c6284efd8f5ec1b67",
-    "qdesn-supplement.tex": "ecad94c65c352c541ae2c5bc0735f9fb6481fef8b5ee3ff15ccdf3ebbd202bb8",
+    "main.tex": "a8a788b082e3b8f7c6cb9cd47c15ad3037c6055b8f20310df74ec198e91ef127",
+    "overleaf/article_files.txt": "7033b1c67cdb5775366f012deb696169381fab7cfe499a1ca61cdbfdf1e2d248",
+    "qdesn-supplement.tex": "0de07f2b62297aa4fa7186f376e825241de1afff101d1076c850232081e8c0de",
     "refs.bib": "892f613eb7be4f14718b4351c770cc867fb37f2a4cd9651356929224a6bf5678",
-    "scripts/appendix_compression_validation_20261106.py": "922b7c98404f4b3d2cdb4df3bdf961c34384e3d3ace03a48f8dd3baa3af926bc",
-    "scripts/audit_qdesn_article_dependencies.py": "274530466033a575bb21659f323f8fc1f152bf83cc73f4ad9f57ba31d1f968d7",
+    "scripts/appendix_compression_validation_20261106.py": "bb8c3698b95824811da3b714f164553548345e319231d47f126d86ad32751169",
+    "scripts/audit_qdesn_article_dependencies.py": "fc68def5c53355d290bc0c29fd5c6252022ae388698712314944c34a1a814a52",
     "scripts/build_appendix_compact_tables_20261106.py": "8a14b950ac3063321e52c5c332cb5ce02a2f2ecd3e8fbd16e2b8792cce993648",
     "scripts/build_appendix_essential_displays_20261106.py": "9fa751bed81d0585a1749530418cbabe31e49221379aea0be0bdb945f6713222",
-    "scripts/build_joint_qdesn_corrected_article_projection_v3.R": "dc3fa607633dbee70d59c65b0fbfbd211decf8ea340e746fb5f664729d7fb491",
+    "scripts/build_joint_qdesn_mq1300_article.R": "75a58ca652a1dd4421c872c6e38ad0686f03548960a88592160f3fcad4da21fe",
     "scripts/check_forecast_application_exposition_20261031.R": "8312674faf6b0064020c235a9091137f8db1d8e44ee0b9bc32c95225bc9955cd",
     "scripts/check_independent_forecast_300_500_v1.R": "0756d29875eb2766c84ecb6db31df15bdc56d0e41dd0055873057a710d0a408e",
-    "scripts/check_joint_qdesn_corrected_article_projection_v3.R": "75134a967fc9180c93600a8e571a3eafff0c1c3165441f24d6cc34ff19d0c672",
-    "scripts/check_joint_qdesn_corrected_article_projection_v4.R": "f802c4bc61417c17454868ab2fad895cdd824a494410743a74e5923ee0e10cad",
-    "scripts/check_joint_qdesn_pure_desn_article_projection_v2.R": "c32b8e7451fb5b9fe6d8953d7a89a514c62c9b969c0a3f8b13411bf5d620b4c4",
+    "scripts/check_joint_qdesn_corrected_article_projection_v4.R": "0017a1562893b7b037aca227f02c99ef5a8b1e4916c413361b583870d1e8ac36",
+    "scripts/check_joint_qdesn_pure_desn_article_projection_v2.R": "6605e0eaa50c32e27e0dc1f5fa2e7a70239a857c53aeff43e73001bf2bded131",
     "scripts/check_qdesn_final_manuscript_revision.R": "2d7ce3c182fcbf10c120c5e118b0c97affc89887c14bb124a0c924b915358f3a",
     "scripts/check_qdesn_mq_nomenclature.py": "6e49bd9f2705b8b5ee2dbf06fa655a2f2c0eb9f5590e0675d8f2a8897503cbf6",
-    "scripts/check_qdesn_sections5_7_presentation.py": "841fb65f71c3e85f12a0b25a350dff10cf4fd94be1ad864cc0cbccdff3b84a10",
+    "scripts/check_qdesn_sections5_7_presentation.py": "0da6a1f0b6f9f245351e918687ffbfcd78dcc942a4fe7ad4abcb06b984232b54",
     "scripts/check_qdesn_statistical_language_revision.R": "6a6e5c767c4a0aac6b6249d3935487e616da4b95e9f4d18a050c49ee2c19cc3c",
     "scripts/glofas_current_article_authority.py": "2c4ffbaf5990fe3a5624a642e9277d5be1c79f1db30445633f058144d7f45187",
     "scripts/independent_reporting_authority_checks.R": "010ed21d5a549406a8863749ff5baae312c3c0bdebc4ecb9d57eeab67c22148a",
-    "scripts/joint_qdesn_corrected_article_authority_v3.py": "e484ec08d74b190ee50afb504b4aead0a6c56c6a6ab7e7f81b87e12a1cdd0d4d",
+    "scripts/joint_qdesn_mq1300_article_authority.py": "312af509392d5e1ebab89488f4789807ea58ace9c517666fa0b51def478a52d4",
     "scripts/reader_online_appendix_legacy_adapter_20261106.R": "c8e0639016e2b4f1993c16cc1e37a1bcb3b6f52a32daa42b21ab5a68e5f78dfc",
     "scripts/refresh_independent_forecast_editorial_manifest_20261031.R": "357c3160e29423d7b0741c4742a06b593ff6d3b773d13fffba417222d0b50e64",
     "scripts/refresh_reader_online_appendix_receipts_20261106.py": "374e35be35ad26049cea35d16fbc3161fe1d8c8368c87ffecb9fbecd68312aba",
@@ -267,31 +265,17 @@
     "tables/independent_train500_eval500_mcmc_normal_v1.tex": "950da5e7f954b64fe2d453edf5060ae70c708aff3811cb8d9b92f3ecf5f0a371",
     "tables/independent_train500_eval500_mcmc_tables_v1.tex": "4bd7dd15d7e615ceb5c61a2664cbac4e9d700f14567b8bc87466fba60b151b8f",
     "tables/independent_vb_fit_preserved_v1.tex": "f1f2b7f6a1b30c5cb1d8697b71de0845c387f2a7a94a3ec4e1d38fd349cb362f",
-    "tables/joint_qdesn_corrected_v3_article_asset_manifest.csv": "e2538ade281b8f11ca1c8740a5974d4b5207f8538397c687a74c3ac11c0be8df",
-    "tables/joint_qdesn_corrected_v3_chain_identity.csv": "2cd567d5b5e075d56d8295b463cd7547b4bd2302508b1a8f6b040626db866b6d",
-    "tables/joint_qdesn_corrected_v3_compact_crossings.tex": "3f727a4d2b375ea33afe2cacbc2ad0b1fcbb85925f13427540b2465931162e4b",
-    "tables/joint_qdesn_corrected_v3_compact_scores.tex": "abca8fa09a7136b55af61127fd4fd0e4c03094101287bab69a76dd19136cf5c2",
-    "tables/joint_qdesn_corrected_v3_crossing_summary.csv": "530711cd89a8b8b5e51aad6ca75024c0bc7e674b8b2071f9818cf79eb7cec0ea",
-    "tables/joint_qdesn_corrected_v3_crossing_totals.csv": "5fb191bc62bb8f3713356ff70af23cbce47c3f15bada8bc076c8a44a78a71aa9",
-    "tables/joint_qdesn_corrected_v3_draw_counts.csv": "2448ffd25997d44a2d4d706c93c14833cf9075d28568d10991de4dc1042b3d96",
-    "tables/joint_qdesn_corrected_v3_fit_figure.tex": "4180f5afe6e8af3bb60d195b5eb3336eef0011456ee5a6e734f70aeffcb17005",
-    "tables/joint_qdesn_corrected_v3_fit_oracle_diagnostics.csv": "5911131372100ac4d475eab3b640ca5a34080c76fdb92d1fdce9d6dd9ccfd3ef",
-    "tables/joint_qdesn_corrected_v3_forecast_figure.tex": "afdfe37d0974986c7f591a67db23c3cdb35963226b0efd01be3ee6ee54ad2bda",
-    "tables/joint_qdesn_corrected_v3_numerical_contrasts.csv": "60b1c94f139c5e48753a6f0d4410623faa81e3edfcd8be1036cc9c22a5827625",
-    "tables/joint_qdesn_corrected_v3_projection_provenance.csv": "ebf1fcfdcd4b7fa7f7fbaf30617de570f9d52c41835ab0b0ccb9065a20f86899",
-    "tables/joint_qdesn_corrected_v3_protocol.csv": "f6c2b8480c9a65c14b51d69ebe853a878529294e5ad2fd393402f02bfd853939",
-    "tables/joint_qdesn_corrected_v3_protocol.tex": "eaa2483b6664c813ef89751117c8de88be7685b2af21ba504a0fbb98677a591c",
-    "tables/joint_qdesn_corrected_v3_provenance_bindings.csv": "f675a584dfacc7dc4d4dad09c5ca97c9970de4e28727269242e33a6e551cc7a2",
-    "tables/joint_qdesn_corrected_v3_scenario_selection_decisions.csv": "08cd1bd5462642e6f19d5c496c6951e0cb499638d9362d06b57aa0d579c6c97b",
-    "tables/joint_qdesn_corrected_v3_scenario_winners.csv": "bd2c49c45925da025c50c47fdc821209cc85a4724c7ec57ed46c35f18269b33b",
-    "tables/joint_qdesn_corrected_v3_scientific_gates.csv": "9eac0c9ad5194288ab7dd64a48234c656bb97e1563c2062980a427f3815f2c6b",
-    "tables/joint_qdesn_corrected_v3_score_diagnostics.csv": "ee338143ee6da9dcacbc4fdc913ef7489611f9a23161003c74ca66069b73065c",
-    "tables/joint_qdesn_corrected_v3_secondary_scores.tex": "769758e9baa5fcbe6fb623e1e552b4c9d4c3fe0aa81715c9e94ffccf229bebdc",
-    "tables/joint_qdesn_corrected_v3_selected_64_score_summary.csv": "09b7eb58cc8c614839adf184d89d78d278380acf51dff7c328204c9b84f28c28",
-    "tables/joint_qdesn_corrected_v3_selected_backbones.csv": "1b40d4d58140cc3845e33bee074700ae05336586598711a2de07fc1f0591e896",
-    "tables/joint_qdesn_corrected_v3_selected_mcmc_score_summary.csv": "69aced9bbd37ee506a382ed85a7fe2aba116ed296ae4285890540e572122f5f3",
-    "tables/joint_qdesn_corrected_v3_selected_vb_score_summary.csv": "24d278c9a906a8d5886ec90fc2024bd137fd192a92fb7eeb238016e2458a3f9d",
-    "tables/joint_qdesn_corrected_v3_vb_scores.tex": "960b9b44d7c17a95fb73cbb3e278e745049777ae56ea38b5d0c7ed7ac250df63",
+    "tables/joint_qdesn_mq1300_article_asset_manifest.csv": "0044df65d3c3466720754dc948fc4c7b6471634013b2b430da9c451ee5962d88",
+    "tables/joint_qdesn_mq1300_common_oracle_comparison.csv": "a4d8409c83ec61dbd8d2c9b0877065453a1619300da6d8825bb94056d1419539",
+    "tables/joint_qdesn_mq1300_compact_diagnostics.tex": "42a6ec12d47064fd9ceed74dc14f388dbe1563f938f69eb6aa05ac9266ef7987",
+    "tables/joint_qdesn_mq1300_compact_scores.tex": "e7193aefe905c5f75fdeaf8de0a28aeb4abc34c4adffe16f59192aec6c033cbd",
+    "tables/joint_qdesn_mq1300_forecast_figure.tex": "17076a5a2c87a047dbb501c030fa74202f3199bcc3f69c2935b9adb45eaeb35a",
+    "tables/joint_qdesn_mq1300_functional_coverage_summary.csv": "bd27eece44851a4e2f9e6fb84a5aba706c2f4d2b1f15d0c8376396ae97c5259e",
+    "tables/joint_qdesn_mq1300_joint_independent_contrasts.csv": "11beb3b2551afcc225c5cb553706f6a4786d1c1b4acc78e0e128941dc4421a9a",
+    "tables/joint_qdesn_mq1300_mq_score_summary.csv": "431defc9f35c6a52ddea80f8b68a13e5a7838d20e73257fbb1b4c096848d7342",
+    "tables/joint_qdesn_mq1300_protocol.csv": "c9ab0ac2cbce52aecea24370ff61595c7f03b0446f0ead27e01b7fa12e650f60",
+    "tables/joint_qdesn_mq1300_rnnc_score_summary.csv": "0542915453cff9a7156575cd6b27bfbaf6d9a4031e31a47c986b0288fe5ef458",
+    "tables/joint_qdesn_mq1300_source_bindings.csv": "b9c66918ab1f66b75876ab87256b49ac9e864e66466b156e7737fdf1fcede9df",
     "tables/joint_qdesn_pure_desn_v2_crossing_rates.csv": "50df3e3750d9b0e85d212d0cb6157048b130fc9aa25e23559b21fa622726c7a3",
     "tables/joint_qdesn_pure_desn_v2_draw_cardinality.csv": "a14f94470c8497caa11a94d6396d44a43bbfc38e7e9af5f0b69a54a8ee52c1c8",
     "tables/joint_qdesn_pure_desn_v2_fit_oracle_diagnostics.csv": "042f25708c638310115363ee9dccb09be445dd6df02fd1e4fbd2d7530d7c1bd0",
@@ -2217,7 +2201,7 @@
     "mq_crossings": {
       "baseline_label": "tab:joint-qdesn-pure-desn-v2-crossings",
       "baseline_path": "tables/qdesn_multiquantile_crossing_display.tex",
-      "destination": "tables/joint_qdesn_corrected_v3_compact_crossings.tex#tab:joint-qdesn-pure-desn-v2-crossings",
+      "destination": "tables/joint_qdesn_mq1300_compact_diagnostics.tex#tab:joint-qdesn-mixture-diagnostics",
       "disposition": "retained",
       "kind": "table",
       "role": "mq_crossings"
@@ -2242,7 +2226,7 @@
     "mq_sensitivity": {
       "baseline_label": "tab:joint-qdesn-pure-desn-v2-recursive-policy",
       "baseline_path": "tables/appendix_compact_20261106_mq_scores.tex",
-      "destination": "tables/joint_qdesn_corrected_v3_compact_scores.tex#tab:joint-qdesn-pure-desn-v2-recursive-policy",
+      "destination": "tables/joint_qdesn_mq1300_compact_scores.tex#tab:joint-qdesn-mixture-scores",
       "disposition": "retained",
       "kind": "table",
       "role": "mq_sensitivity"
@@ -2268,17 +2252,16 @@
   "scientific_authority_successor": {
     "article_scores_replaced": true,
     "historical_compression_flags_scope": "original_20261106_compression_only_not_successor_numerical_equality",
-    "manifest": "tables/joint_qdesn_corrected_v3_article_asset_manifest.csv",
-    "manifest_sha256": "e2538ade281b8f11ca1c8740a5974d4b5207f8538397c687a74c3ac11c0be8df",
+    "manifest": "tables/joint_qdesn_mq1300_article_asset_manifest.csv",
+    "manifest_sha256": "0044df65d3c3466720754dc948fc4c7b6471634013b2b430da9c451ee5962d88",
     "projection_only_no_new_fits": true,
     "roles": {
-      "mq_crossings": "tables/joint_qdesn_corrected_v3_compact_crossings.tex#tab:joint-qdesn-pure-desn-v2-crossings",
-      "mq_sensitivity": "tables/joint_qdesn_corrected_v3_compact_scores.tex#tab:joint-qdesn-pure-desn-v2-recursive-policy"
+      "mq_crossings": "tables/joint_qdesn_mq1300_compact_diagnostics.tex#tab:joint-qdesn-mixture-diagnostics",
+      "mq_sensitivity": "tables/joint_qdesn_mq1300_compact_scores.tex#tab:joint-qdesn-mixture-scores"
     },
-    "schema": "joint-corrected-article-authority-v3",
+    "schema": "joint-mq1300-predictive-mixture-article-v1",
     "scientific_authority_replaced": true,
-    "selected_packet_sha256": "69aced9bbd37ee506a382ed85a7fe2aba116ed296ae4285890540e572122f5f3",
-    "source_head": "5ad779121e44330e5a08baee1a44d77ba722b5cd"
+    "source_head": "cbaef58c293e5ad0d8fc9af1377b9e8defc078ef"
   },
   "scientific_outputs_regenerated": false,
   "scientific_values_changed": false,
@@ -2300,7 +2283,7 @@
     "ordering_and_weights",
     "pricefm_and_archive",
     "random_design_covariances",
-    "reported_averaged_feature_functional",
+    "reported_predictive_mixture_functional",
     "structured_gig_power_cases",
     "structured_moments_not_split"
   ],

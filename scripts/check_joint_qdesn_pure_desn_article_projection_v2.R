@@ -17,6 +17,17 @@ repo_root <- normalizePath(argument("--repo-root", file.path(dirname(script_path
 data_only <- "--data-only" %in% arguments
 current_v3 <- file.exists(file.path(repo_root,
   "tables/joint_qdesn_corrected_v3_article_asset_manifest.csv"))
+current_mq1300 <- file.exists(file.path(repo_root,
+  "tables/joint_qdesn_mq1300_article_asset_manifest.csv"))
+if (current_mq1300 && !data_only) {
+  successor <- file.path(repo_root, "scripts/joint_qdesn_mq1300_article_authority.py")
+  verified <- system2("/usr/bin/python3.11",
+    c("-IB", shQuote(successor), "--root", shQuote(repo_root)), stdout = TRUE, stderr = TRUE)
+  if (!is.null(attr(verified, "status")) ||
+      !any(startsWith(verified, "JOINT_MQ1300_ARTICLE_CHECK=PASS ")))
+    stop(paste(c("Current MQ-1300 authority failed:", verified), collapse = "\n"), call. = FALSE)
+  data_only <- TRUE
+}
 if (current_v3 && !data_only) {
   # Preserve every v1/v2 numerical assertion below. Its old reader routes
   # are historical once the independently checked coherent v3 is active.

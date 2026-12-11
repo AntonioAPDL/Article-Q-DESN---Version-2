@@ -32,6 +32,11 @@ def uncomment(source: str) -> str:
 
 def classification(path: str) -> tuple[str, str, str, str]:
     suffix = Path(path).suffix
+    if "joint_qdesn_mq1300_" in path:
+        return ("MQ-1300 article projection/companion",
+                "Complete predictive-mixture comparison and matched RNNC reference",
+                "tables/joint_qdesn_mq1300_article_asset_manifest.csv;tables/joint_qdesn_mq1300_source_bindings.csv",
+                "1300 fitting observations; posterior and canonical forecast actions distinct; no new fitting or forecasting")
     if "joint_qdesn_corrected_v3_" in path:
         return ("corrected multiquantile article projection/companion",
                 "November 23 corrected AL-kernel complete selected packet; 32 MCMC and 32 matched VB cells",

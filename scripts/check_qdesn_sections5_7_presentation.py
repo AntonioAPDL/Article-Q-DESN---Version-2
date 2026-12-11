@@ -44,12 +44,17 @@ def corrected_glofas_authority(root: Path):
 
 def corrected_joint_authority(root: Path):
     """One reviewed numerical successor; historical derivatives stay pinned."""
+    new_marker = root / "tables/joint_qdesn_mq1300_article_asset_manifest.csv"
+    new_selected = any("joint_qdesn_mq1300_" in re.sub(r"(?<!\\)%[^\n]*", "", (root / p).read_text())
+                       for p in ("main.tex", "qdesn-supplement.tex"))
     marker = root / "tables/joint_qdesn_corrected_v3_article_asset_manifest.csv"
     selected = any("joint_qdesn_corrected_v3_" in re.sub(r"(?<!\\)%[^\n]*", "", (root / p).read_text())
                    for p in ("main.tex", "qdesn-supplement.tex"))
-    if not marker.exists() and not selected:
+    if not marker.exists() and not selected and not new_marker.exists() and not new_selected:
         return None, set()
-    helper = root / "scripts/joint_qdesn_corrected_article_authority_v3.py"
+    helper = root / ("scripts/joint_qdesn_mq1300_article_authority.py"
+                     if new_marker.exists() or new_selected
+                     else "scripts/joint_qdesn_corrected_article_authority_v3.py")
     assert helper.is_file(), "Current JOINT authority validator is missing."
     spec = importlib.util.spec_from_file_location("joint_v3_presentation_authority", helper)
     module = importlib.util.module_from_spec(spec)

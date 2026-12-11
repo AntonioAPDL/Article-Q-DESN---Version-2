@@ -674,30 +674,30 @@ Future features use observed lags through \(o\), then generated responses
 and supplied covariates, with fresh errors at each horizon. AL fixes shape
 at zero. Grid forecasts evaluate all levels on each trajectory's features,
 order the grid by isotonic projection, and generate a response by linear
-inverse-CDF interpolation at a uniform draw. Values outside
-\([p_1,p_K]\) are clamped to the outer fitted quantiles. Independent fits
+inverse-CDF interpolation at a uniform draw. Beyond the outer probability
+levels \([p_1,p_K]\), use exponential tails calibrated from the boundary
+spacing, with slope caps fixed before scoring. Independent fits
 pair probability-level draws by prespecified within-chain permutations;
 MQ--DESN retains joint-draw dependence.
 
-The primary multiquantile score uses a different summary of these features:
+Let \(F_{o,h}^{(b,j)}\) be the conditional response CDF from the ordered
+grid along trajectory \(j\) for posterior draw \(b\). The forecast
+marginalizes over simulated histories and posterior draws:
 \begin{equation}
 \begin{aligned}
-\text{Mean future features:}\quad
-\bar{\vect x}_{o+h}&=M^{-1}\sum_{j=1}^M
- \tilde{\vect x}_{o+h}^{[j]},\\
-\text{Scored location:}\quad
-q_{o,h,k}^{(b)}&=\beta_{0k}^{(b)}+
- \bar{\vect x}_{o+h}^\top\vect\beta_k^{(b)}.
+ F_{o,h}^{(b)}(y)&=R^{-1}\sum_{j=1}^{R}F_{o,h}^{(b,j)}(y),\\
+ F_{o,h}^{\mathrm{mix}}(y)&=B^{-1}\sum_{b=1}^{B}F_{o,h}^{(b)}(y),\\
+ q_{o,h,k}^{\mathrm{mix}}&=(F_{o,h}^{\mathrm{mix}})^{-1}(p_k),
+ \qquad q_{o,h,k}^{(b)}=(F_{o,h}^{(b)})^{-1}(p_k).
 \end{aligned}
-\label{eq:supp-forecast-mean-design}
+\label{eq:supp-forecast-mixture}
 \end{equation}
-Here \([j]\) indexes trajectories, \(b\) scored coefficient draws, and
-\(\bar{\vect x}\) excludes the intercept. The primary intervals condition
-on this averaged design. The trajectory-specific sensitivity instead
-pairs each coefficient draw with its recursively generated features.
-These are different forecast functionals, not nested uncertainty bounds;
-neither automatically gives quantiles of the mixture over future
-histories. Single-level results assess conditional-quantile paths;
+Deterministic stratification in probability approximates each inversion
+by taking empirical quantiles of pooled inverse-CDF evaluations. The
+quantile of a mixture is not an average of the component quantiles.
+We score \(q_{o,h,k}^{\mathrm{mix}}\) as the canonical action and report
+score intervals based on the draw-specific grids \(q_{o,h,k}^{(b)}\).
+Single-level results assess conditional-quantile paths;
 Appendix E specifies the distinct application forecasts.
 
 For raw ordinates \(\widehat{\vect q}_t\), the simulation's ordering rule is
@@ -709,9 +709,9 @@ For raw ordinates \(\widehat{\vect q}_t\), the simulation's ordering rule is
 \end{equation}
 This equal-weight adjustment differs from sorting
 \citep{BarlowBrunk1972IsotonicDual,chernozhukov2010} and from shrinkage
-during estimation. Raw crossings are counted before projection;
-projecting summaries need not equal averaging projected draws. GloFAS
-quantiles remain unadjusted.
+during estimation. Raw fit crossings are counted before projection;
+the saved multiquantile forecast grid does not identify raw readout
+forecast crossings. GloFAS quantiles remain unadjusted.
 
 Main Section 4 defines check loss, finite-grid aCRPS and the oracle score.
 The multiquantile grid uses trapezoidal weights
@@ -720,8 +720,8 @@ renormalization. These are not projection weights; GloFAS uses a different
 interior probability grid. Oracle scores average loss over independent
 DGP futures conditional on observed origin history, using common DGP
 paths across regressions. Reported means and equal-tailed 95\% limits
-summarize draw-wise aggregate scores conditional on the fitted series,
-selected features and stated future design, not future-response bands.
+summarize draw-wise aggregate scores conditional on the fitted series and
+the stated recursive prediction rule, not future-response bands.
 Contrasts are descriptive under their declared draw coupling, not draws
 from a joint posterior of competing models. Averaging scores also differs
 from scoring a posterior-mean grid. GloFAS scores realized observations.
@@ -897,32 +897,14 @@ The multiquantile comparison uses three chains per regression. AL runs
 for 2,000 iterations with 500 discarded and retains every second draw,
 giving 2,250 pooled draws. ExAL runs for 4,000 iterations with 1,000
 discarded and retains every second draw, giving 4,500 pooled draws.
-Laplace MQ--DESN under exAL uses five additional chains, for 12,000
-retained draws in its primary score summary. The fitting window contains
-1,300 observations for every regression, and the parameter posterior is
-held fixed across the 33 forecast origins. VB forecast summaries use 2,000
-draws. Recursive-path sensitivity uses subsets of 120 MCMC draws or 40 VB
-draws per regression.
-
-For the multiquantile comparison, Gaussian-reference prior calibration is
-fixed before sampling and shared across regressions and chains. With
-\(q_G\) denoting the Gaussian RHS variational fit,
-\begin{equation}
-\begin{aligned}
-\text{Reference scale:}\quad&s_G=\sqrt{\E_{q_G}(\sigma_G^2)},\\
-\text{Intercept prior:}\quad&b_{0k}=\E_{q_G}(\beta_{0G})+s_G\Phi^{-1}(p_k),
-\qquad V_{0k}=(4s_G)^2.
-\end{aligned}
-\label{eq:supp-joint-intercept-calibration}
-\end{equation}
-These are not the Gaussian initializer's intercept variance \(10^6\) or
-dispersed chain starts. MQ--DESN orders its intercepts and anchors the
-adjacent-difference slope prior at its first quantile, without an extra
-random baseline. The exAL VB initializers use the structured factor in
-Section~\ref{subsec:supp_structured_exal_vb}: analytic scale integration
-and quadrature over shape. Their slope covariance is retained, while
-variational intercepts are point estimates. The slab scale is learned
-under the prior in Appendix A rather than held fixed.
+The fitting window contains 1,300 observations per regression, and the
+parameter posterior is held fixed across the 33 forecast origins. The
+forecast and fit summaries use 126 aligned draws from the retained
+posterior or corresponding variational approximation, with 16 recursive
+trajectories per draw for forecasting. Reservoir and prior choices
+use development fit and validation forecasts. Final fits use the frozen
+choices, including fixed or learned slab scales as specified for the
+regression. Numerical warm starts are separate from those prior choices.
 
 For each draw, forecast MAE averages the absolute error relative to the
 known state-conditional quantile path, and check loss averages
@@ -982,39 +964,26 @@ over 500; the Laplace and Gaussian-mixture frequencies remain above 5\%.
 
 \subsection{Multiquantile supporting evidence}
 
-Table~\ref{tab:joint-qdesn-pure-desn-v2-recursive-policy} compares the
-primary averaged-feature scores with scores obtained by evaluating each
-coefficient draw along its own recursive path, as defined in
-Section~\ref{sec:forecast_synthesis}. Among the 31 regressions with matching
-three-chain summaries, the primary intervals are narrower throughout,
-with median primary-to-path width ratio 0.4491 and range 0.1583--0.8202.
-Path-score means are also higher throughout these comparisons. The
-Laplace MQ--DESN exAL primary summary uses eight chains, whereas its
-retained recursive-path comparison uses the original three; it is excluded
-from these matched width summaries.
+Table~\ref{tab:joint-qdesn-mixture-scores} reports VB and MCMC draw-wise
+scores and the canonical action scores separately. All 32 MCMC cells
+pass the recorded score and quantile-functional checks. These checks
+do not establish adequate mixing of every scalar parameter. The median
+joint-to-independent MCMC score interval width ratio is 0.990 under AL
+and 1.012 under exAL. The individual ratios vary by mechanism.
 
-\input{tables/joint_qdesn_corrected_v3_compact_scores.tex}
+\input{tables/joint_qdesn_mq1300_compact_scores.tex}
 
-All 64 method--model scores are finite, and all 32 MCMC comparisons pass
-the recorded score-stability checks. Across primary score sequences,
-maximum rank and folded \(\widehat R\) are approximately 1.017 and 1.010;
-minimum bulk and tail effective sample sizes are approximately 180 and
-148. These describe the scored functional. Independent-level permutations
-prevent their use as diagnostics of the original scalar chains, whose
-scale--shape mixing remains imperfect.
-The Laplace MQ--DESN exAL score distribution has a long right tail:
-its posterior mean lies above the central 95\% interval. Its eight-chain
-score mean satisfies the recorded Monte Carlo precision and chain-removal
-stability checks. Within a likelihood, MQ--DESN has a lower mean score in
-six of the sixteen comparisons; all sixteen pairs of marginal intervals
-overlap.
-Table~\ref{tab:joint-qdesn-pure-desn-v2-crossings} separates mean-grid
-crossings, draw crossings and posterior-mean adjustment magnitudes.
-Raw grids are evaluated before equal-weight isotonic projection; every
-scored grid is ordered. Different simulated response trajectories imply
-different future feature matrices despite the common selected reservoir.
+Table~\ref{tab:joint-qdesn-mixture-diagnostics} reports fitting error,
+coverage and raw fit crossings. Fit truth is the one-step conditional
+quantile; forecast truth is the origin-conditional quantile at the
+reported lead. Across the MCMC cells, the median weighted empirical
+coverage of the true quantile is 73.3\% in fit and 95.1\% in forecast;
+forecast coverage ranges from 78.5\% to 99.7\%. These are descriptive
+inclusion rates for pointwise posterior bands, not simultaneous
+coverage or observed response frequencies. The companion summaries
+give separate rates, interval widths and miss directions by quantile.
 
-\input{tables/joint_qdesn_corrected_v3_compact_crossings.tex}
+\input{tables/joint_qdesn_mq1300_compact_diagnostics.tex}
 
 \clearpage
 \section{Application specifications}

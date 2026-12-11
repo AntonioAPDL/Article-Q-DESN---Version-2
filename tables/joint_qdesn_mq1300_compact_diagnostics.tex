@@ -1,0 +1,37 @@
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Mechanism & Diagnostic & Q--DESN AL & MQ--DESN AL & Q--DESN exAL & MQ--DESN exAL \\
+\midrule
+Gaussian & Fit RMSE & 0.068 & 0.060 & 0.107 & 0.103 \\
+ & Coverage (fit / fcst) & 66.2 / 94.0 & 58.6 / 97.9 & 65.8 / 83.9 & 59.7 / 87.6 \\
+ & Fit crossings & 2.3 & 0.0 & 26.0 & 0.5 \\
+Laplace & Fit RMSE & 0.090 & 0.082 & 0.130 & 0.128 \\
+ & Coverage (fit / fcst) & 75.0 / 88.8 & 67.9 / 88.1 & 73.0 / 88.5 & 60.7 / 86.1 \\
+ & Fit crossings & 7.9 & 0.1 & 20.6 & 2.2 \\
+Gaussian mixture & Fit RMSE & 0.063 & 0.056 & 0.134 & 0.130 \\
+ & Coverage (fit / fcst) & 89.6 / 99.7 & 78.7 / 99.6 & 66.1 / 95.5 & 62.3 / 96.8 \\
+ & Fit crossings & 0.2 & 0.0 & 7.1 & 2.2 \\
+Asymmetric tails & Fit RMSE & 0.108 & 0.094 & 0.157 & 0.156 \\
+ & Coverage (fit / fcst) & 79.6 / 97.5 & 74.8 / 97.5 & 82.8 / 83.0 & 66.6 / 80.5 \\
+ & Fit crossings & 2.9 & 0.4 & 5.8 & 0.9 \\
+Student-$t$ & Fit RMSE & 0.072 & 0.068 & 0.132 & 0.132 \\
+ & Coverage (fit / fcst) & 84.3 / 99.2 & 75.4 / 99.0 & 67.7 / 88.6 & 57.7 / 90.3 \\
+ & Fit crossings & 3.6 & 0.0 & 19.1 & 0.2 \\
+Persistent heavy tails & Fit RMSE & 0.081 & 0.081 & 0.105 & 0.104 \\
+ & Coverage (fit / fcst) & 87.1 / 98.8 & 73.6 / 98.8 & 85.4 / 96.9 & 76.9 / 95.9 \\
+ & Fit crossings & 1.9 & 0.0 & 3.8 & 0.3 \\
+Regime shift & Fit RMSE & 0.143 & 0.126 & 0.142 & 0.138 \\
+ & Coverage (fit / fcst) & 83.7 / 99.1 & 78.6 / 98.9 & 90.3 / 95.8 & 79.0 / 94.8 \\
+ & Fit crossings & 37.5 & 8.0 & 53.6 & 1.7 \\
+Nonlinear reservoir & Fit RMSE & 0.138 & 0.128 & 0.165 & 0.160 \\
+ & Coverage (fit / fcst) & 68.4 / 91.3 & 66.2 / 91.2 & 66.5 / 79.2 & 56.5 / 78.5 \\
+ & Fit crossings & 6.2 & 0.2 & 19.4 & 2.8 \\
+\bottomrule
+\end{tabular}
+\caption{MCMC quantile diagnostics. Fit RMSE averages draw-wise errors against the one-step conditional quantiles. Coverage reports the percentage of true quantiles within marginal 95\% bands, pooled with the aCRPS weights for fitted and forecast targets. Fit crossings count adjacent reversals before ordering, averaged over draws. Saved canonical forecast grids are ordered; raw readout forecast crossings are unavailable.}
+\label{tab:joint-qdesn-mixture-diagnostics}
+\end{table}

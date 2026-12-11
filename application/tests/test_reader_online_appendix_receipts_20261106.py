@@ -238,6 +238,12 @@ class CurrentSourceTests(unittest.TestCase):
                 ("supplement", r"\frac{D_\gamma^2}{B_\gamma}", r"D_\gamma^2"),
                 ("supplement", r"a_\zeta+\frac r2" if essential else r"a_\zeta+\frac{r}{2}", r"a_\zeta+\frac{r+1}{2}"),
             )
+        if "joint_qdesn_mq1300_forecast_figure.tex" in main:
+            mutations = tuple(value for value in mutations if value[1] != "features averaged") + (
+                ("main", "inverts the predictive mixture", "averages the quantile ordinates"),
+                ("supplement", r"R^{-1}\sum_{j=1}^{R}", r"\sum_{j=1}^{R}"),
+                ("supplement", "exponential tails", "endpoint clamping"),
+            )
         for role,before,after in mutations:
             value = main if role == "main" else supplement
             self.assertIn(before, R.plain(value), "negative fixture must actually match: " + before)

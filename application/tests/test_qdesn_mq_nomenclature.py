@@ -124,6 +124,9 @@ class MQNomenclatureTest(unittest.TestCase):
         if (self.root / "tables/joint_qdesn_corrected_v3_article_asset_manifest.csv").exists():
             displays = ("tables/joint_qdesn_corrected_v3_compact_scores.tex",
                         "tables/joint_qdesn_corrected_v3_compact_crossings.tex")
+        if (self.root / "tables/joint_qdesn_mq1300_article_asset_manifest.csv").exists():
+            displays = ("tables/joint_qdesn_mq1300_compact_scores.tex",
+                        "tables/joint_qdesn_mq1300_compact_diagnostics.tex")
         for relative in displays:
             with self.subTest(relative=relative):
                 path = self.root / "qdesn-supplement.tex"
@@ -132,7 +135,7 @@ class MQNomenclatureTest(unittest.TestCase):
                 self.assertIn(marker, original)
                 path.write_text(original.replace(marker, "", 1))
                 self.refresh_ind_manuscript_receipt("qdesn-supplement.tex")
-                with self.assertRaisesRegex(CHECKER.CheckError, "mandatory appendix evidence|mandatory actual role consumer absent|not selected|omits an authenticated"):
+                with self.assertRaisesRegex(CHECKER.CheckError, "mandatory appendix evidence|mandatory actual role consumer absent|not selected|omits an authenticated|missing or duplicate active route"):
                     CHECKER.check(self.root, portable_reader_fixture=True)
                 path.write_text(original)
                 self.refresh_ind_manuscript_receipt("qdesn-supplement.tex")
@@ -206,7 +209,10 @@ class MQNomenclatureTest(unittest.TestCase):
                              builder.table_rows(CHECKER.read(self.root, output)))
 
     def test_superseded_mq_table_cannot_replace_caption_derivative(self):
-        if (self.root / "tables/joint_qdesn_corrected_v3_article_asset_manifest.csv").exists():
+        if (self.root / "tables/joint_qdesn_mq1300_article_asset_manifest.csv").exists():
+            source, output = ("tables/joint_qdesn_pure_desn_v2_mq_crossing_table.tex",
+                              "tables/joint_qdesn_mq1300_compact_diagnostics.tex")
+        elif (self.root / "tables/joint_qdesn_corrected_v3_article_asset_manifest.csv").exists():
             source, output = ("tables/joint_qdesn_pure_desn_v2_mq_crossing_table.tex",
                               "tables/joint_qdesn_corrected_v3_compact_crossings.tex")
         elif (self.root / "tables/appendix_essential_20261106_contract.json").exists():
@@ -221,7 +227,7 @@ class MQNomenclatureTest(unittest.TestCase):
         path.write_text(text.replace(output, source, 1))
         self.refresh_ind_manuscript_receipt("qdesn-supplement.tex")
         with self.assertRaisesRegex(CHECKER.CheckError,
-                "omits an authenticated|superseded|mandatory appendix evidence|mandatory actual role consumer absent|"
+                "omits an authenticated|superseded|mandatory appendix evidence|mandatory actual role consumer absent|missing or duplicate active route|"
                 "Source-inferred inputs absent from allowlist: tables/joint_qdesn_pure_desn_v2_mq_(?:score|crossing)_table\\.tex"):
             CHECKER.check(self.root, portable_reader_fixture=True)
 
@@ -318,11 +324,13 @@ class MQNomenclatureTest(unittest.TestCase):
         needle = "tables/qdesn_multiquantile_forecast_figure_display.tex"
         if (self.root / "tables/joint_qdesn_corrected_v3_article_asset_manifest.csv").exists():
             needle = "tables/joint_qdesn_corrected_v3_forecast_figure.tex"
+        if (self.root / "tables/joint_qdesn_mq1300_article_asset_manifest.csv").exists():
+            needle = "tables/joint_qdesn_mq1300_forecast_figure.tex"
         self.assertIn(needle, text)
         path.write_text(text.replace(needle, "tables/joint_qdesn_pure_desn_v2_forecast_figure.tex", 1))
         self.refresh_ind_manuscript_receipt("main.tex")
         with self.assertRaisesRegex(CHECKER.CheckError,
-                "MQ TeX|selected aliases|Stale JOINT|effective|selected|"
+                "MQ TeX|selected aliases|Stale JOINT|effective|selected|missing or duplicate active route|"
                 "Source-inferred inputs absent from allowlist: .*joint_qdesn_pure_desn_v2_forecast_figure\\.tex"):
             CHECKER.check(self.root, portable_reader_fixture=True)
 

@@ -890,12 +890,12 @@ Nonlinear reservoir dynamics & Two-component Gaussian mixture
 \end{tabularx}
 \end{table}
 
-For each mechanism, candidate DESN and RHS specifications are screened using
-separately simulated calibration series. The reported specification is then
-chosen after reviewing evaluation scores and sampling stability, as detailed
-in online Appendix D. This specification is shared by independent Q--DESN
-under AL and exAL and MQ--DESN under AL and exAL. The final
-realization again has 12,000
+For each mechanism, we screen candidate DESN and shrinkage specifications
+on development data, using fit quality and internal rolling-origin forecasts.
+The final evaluation realization was excluded from these selection decisions
+but had been examined in earlier analyses. The four regressions use
+mechanism-specific configurations, with shrinkage settings allowed to differ
+by regression. The final realization has 12,000
 observations, of which the first 2,000 are discarded. Using the same
 observation-time convention, times 7701--9000 form the 1,300-observation fitting
 sample. Forecasts start at times \(9000+30j\), \(j=0,\ldots,32\), and extend 30 steps,
@@ -903,43 +903,40 @@ giving 990 common origin--horizon pairs. These origins are not independent
 simulation replications.
 
 Observed history reconstructs the reservoir at each origin. Within an origin,
-responses are sampled recursively from the ordered quantile grid using the
-interpolation and endpoint rule in Section~\ref{sec:forecast}. For each
-model, coefficient draws are evaluated at future features averaged over its
-simulated trajectories to give the primary scored quantile paths. Before
-scoring, each estimated grid is ordered by equal-weight isotonic projection;
-crossing rates are calculated before this adjustment. Oracle \(\aCRPS\),
-Eq.~\eqref{eq:dgp-integrated-score-main},
-then averages their expected loss over the 990 pairs, using independent
-futures from the known DGP for evaluation. Its 95\% intervals describe the
-posterior distribution of that averaged score conditional on the averaged
-predictors, rather than variability among 990 independent datasets.
-Online Appendix C gives this calculation, and online Appendix D compares
-it with draw-specific recursive forecasts.
+responses are simulated recursively from the ordered quantile grid using
+linear interpolation and exponential tail completion. A parameter draw
+remains fixed along a trajectory; all quantile levels use that trajectory's
+reservoir states. The canonical forecast inverts the predictive mixture
+over both posterior draws and simulated histories. We also invert the mixture
+over histories within each draw and score those quantiles separately to
+summarize posterior score variation. Oracle \(\aCRPS\),
+Eq.~\eqref{eq:dgp-integrated-score-main}, averages expected loss over the
+990 pairs using common DGP futures for all methods. Its 95\% intervals
+describe draw-wise aggregate scores, not uncertainty across independent
+datasets. Online Appendix C details the mixture construction.
 
 \subsection{Multiquantile results}
 \label{subsec:simulation-mq-results}
 
-Figure~\ref{fig:joint-qdesn-pure-desn-v2-forecast-acrps} shows the posterior
-score comparison. MQ--DESN under exAL has the lowest mean for asymmetric
-tails, while MQ--DESN under AL is lowest for Gaussian-mixture and
-nonlinear-reservoir dynamics. Independent Q--DESN under AL is lowest for
-Gaussian, Laplace, regime-shift, and Student-\(t\) mechanisms; independent
-Q--DESN under exAL is lowest for persistent-heavy-tail dynamics.
-The marginal intervals of the numerical winner and runner-up overlap in
-every mechanism.
+Figure~\ref{fig:joint-qdesn-mixture-forecast} separates draw-wise scores
+from the canonical forecast score. MQ--DESN under AL has the lowest
+posterior mean score for Gaussian, Gaussian-mixture, asymmetric-tail, and
+regime-shift dynamics. Q--DESN under AL has the lowest mean for Student-\(t\)
+and nonlinear-reservoir dynamics; Q--DESN under exAL has the lowest mean
+for Laplace and persistent-heavy-tail dynamics. Within a likelihood,
+MQ--DESN has a lower mean than Q--DESN in seven of 16 comparisons. All
+16 pairs of marginal intervals overlap; this does not establish
+predictive equivalence.
 
-Across 47,520 adjacent-level comparisons per model, the raw crossing rates of
-the posterior-mean forecast grids are 0.019\% (nine crossings) for Q--DESN
-under AL and zero for the other three regressions. Both MQ--DESN
-likelihoods therefore give ordered mean grids in every mechanism, as does
-independent Q--DESN under exAL. With crossings rare throughout this
-comparison, the numerical score preference varies more by mechanism than
-by independent or multiquantile estimation. Online Appendix D gives the complete
-score comparisons, quantile-crossing diagnostics, and recursive-feature
-sensitivity.
+On the common oracle, the lowest canonical score among the four DESN
+regressions is 2.06\% to 5.67\% below the RNNC reference
+(an independently reconstructed single-reservoir comparator) across the
+eight mechanisms. These are descriptive minima under the fitted methods,
+not tests of uniform superiority. The saved canonical grids are ordered;
+this does not establish that raw readouts were noncrossing.
+Online Appendix D reports the scores, fitting errors and quantile coverage.
 
-\input{tables/joint_qdesn_corrected_v3_forecast_figure.tex}
+\input{tables/joint_qdesn_mq1300_forecast_figure.tex}
 \clearpage
 
 \section{Application: Streamflow Quantile Forecast Correction}

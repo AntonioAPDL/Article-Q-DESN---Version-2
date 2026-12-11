@@ -673,6 +673,17 @@ def essential_contract(root):
 
 def joint_article_successor(root):
     """Admit one exact scientific successor without rewriting old contracts."""
+    new = "scripts/joint_qdesn_mq1300_article_authority.py"
+    new_marker = "tables/joint_qdesn_mq1300_article_asset_manifest.csv"
+    if (Path(root) / new_marker).exists() or any(
+            "joint_qdesn_mq1300_" in uncomment(regular(root, p).decode())
+            for p in ("main.tex", "qdesn-supplement.tex")):
+        require((Path(root) / new).is_file(), "MQ-1300 authority checker missing")
+        helper = module(root, new, "essential_mq1300_article_successor")
+        try:
+            return helper, helper.admit(root)
+        except (OSError, ValueError, KeyError) as error:
+            raise CompressionError(str(error)) from error
     path = "scripts/joint_qdesn_corrected_article_authority_v3.py"
     selected = any("joint_qdesn_corrected_v3_" in uncomment(regular(root, p).decode())
                    for p in ("main.tex", "qdesn-supplement.tex"))
@@ -854,9 +865,17 @@ def essential_semantic_checks(main, supplement, bibliography):
     checks["mq_mass_full_covariance"] = (r"C_\Delta(\Theta_\Delta)p(\Theta_\Delta)" in bm and
         r"\diag(\matH\mat\Sigma\matH^\top)" in increments and
         "evaluates a gaussian density at repeated observations" in plain(b).lower() and "point" in plain(b).lower() and "uncertainty" in plain(b).lower())
-    forecast = equation(supplement, "eq:supp-forecast-mean-design")
-    checks["reported_averaged_feature_functional"] = all(x in forecast for x in (
-        r"\bar{\vectx}_{o+h}", r"M^{-1}\sum_{j=1}^M", r"\beta_{0k}^{(b)}", r"\bar{\vectx}_{o+h}^\top\vect\beta_k^{(b)}")) and all(x in plain(c).lower() for x in ("trajectory", "mixture", "neither"))
+    mixture = "tables/joint_qdesn_mq1300_forecast_figure.tex" in uncomment(main)
+    if mixture:
+        forecast = equation(supplement, "eq:supp-forecast-mixture")
+        checks["reported_predictive_mixture_functional"] = all(x in forecast for x in (
+            r"R^{-1}\sum_{j=1}^{R}", r"B^{-1}\sum_{b=1}^{B}",
+            r"(F_{o,h}^{\mathrm{mix}})^{-1}(p_k)", r"(F_{o,h}^{(b)})^{-1}(p_k)")) and all(
+                x in plain(c).lower() for x in ("exponential tails", "not an average", "draw-specific grids"))
+    else:
+        forecast = equation(supplement, "eq:supp-forecast-mean-design")
+        checks["reported_averaged_feature_functional"] = all(x in forecast for x in (
+            r"\bar{\vectx}_{o+h}", r"M^{-1}\sum_{j=1}^M", r"\beta_{0k}^{(b)}", r"\bar{\vectx}_{o+h}^\top\vect\beta_k^{(b)}")) and all(x in plain(c).lower() for x in ("trajectory", "mixture", "neither"))
     checks["ordering_and_weights"] = (r"\sum_{k=1}^K(\widehatq_{k,t}-z_k)^2" in cm and "sorting" in plain(c).lower() and "outer" in plain(c).lower() and
         any([float(x) for x in w.split(",")] == [.025,.1,.2,.25,.2,.1,.025] for w in re.findall(r"(?:\d*\.\d+)(?:,\d*\.\d+){6}",cm)) and "0.90" in c)
     unit = equation(supplement, "eq:supp_glofas_unit_member_target")
@@ -867,7 +886,12 @@ def essential_semantic_checks(main, supplement, bibliography):
     checks["glofas_source_families"] = all(x in em.replace("{,}","") for x in (
         "12455", "13883", r"a_c+3n_c/2", r"\sigma_c^2", r"a_c+n_c/2")) and r"\frac{D_\gamma^2}{B_\gamma}" in em
     checks["random_design_covariances"] = all(x in em for x in (r"\matJ_i\matV\vecte_h",r"\matJ_i\matV\matJ_i^\top")) and "covariance" in plain(e).lower()
-    if "tables/joint_qdesn_corrected_v3_forecast_figure.tex" in uncomment(main):
+    if mixture:
+        checks["mixing_and_exceptions"] = (all(x in p for x in
+            ("do not establish adequate mixing", "0.990", "1.012",
+             "does not identify raw readout", "not simultaneous")) and
+            not re.search(r"(?:all|every)[^.]{0,90}intervals?[^.]{0,50}(?:widen|wider)", p))
+    elif "tables/joint_qdesn_corrected_v3_forecast_figure.tex" in uncomment(main):
         # Current sensitivity uses its own matched-draw ledger. The exact
         # frozen 28/32 historical finding remains in archived v2 evidence.
         checks["mixing_and_exceptions"] = ("mixing" in p and "score" in p and
@@ -889,8 +913,13 @@ def essential_semantic_checks(main, supplement, bibliography):
         r"\sigma\sim\IG(a_\sigma,b_\sigma)", r"\xi\sim\IG(1/2,1/\tau_0^2)"))
     main_plain=plain(main)
     main_glofas=plain(section(main,"sec:data"))
+    forecast_statement = (
+        all(x in main_plain for x in ("inverts the predictive mixture", "within each draw",
+            "excluded from these selection decisions", "had been examined", "does not establish"))
+        if mixture else
+        re.search(r"features averaged over (?:the |its )?simulated trajectories",main_plain) is not None)
     checks["main_forecast_information_and_adverse_result"] = (
-        re.search(r"features averaged over (?:the |its )?simulated trajectories",main_plain) is not None and
+        forecast_statement and
         "future USGS measurements are reserved for scoring" in main_glofas and
         "all six fitted corrections" in main_glofas and
         "did not select the corrected target" in main_glofas and
@@ -985,7 +1014,16 @@ def essential_prepare(root):
         mutable = {"current_source_sha256", "semantic_checks", "actual_input_routes",
                    "approved_contract_sha256", "roles"}
         if successor is not None and "scientific_authority_successor" not in previous:
+            require(successor[1]["schema"] == "joint-corrected-article-authority-v3",
+                    "new MQ-1300 authority must supersede a verified v3 receipt")
             previous["scientific_authority_successor"] = successor[1]
+        if successor is not None and successor[1]["schema"] == "joint-mq1300-predictive-mixture-article-v1":
+            prior = previous.get("scientific_authority_successor")
+            if prior != successor[1]:
+                fixed = git(root, "show", successor[0].BASE_HEAD + ":" + ESSENTIAL_MANIFEST)
+                require(prior == decode(fixed)["scientific_authority_successor"],
+                        "MQ-1300 predecessor is not the immutable v3 article receipt")
+                previous["scientific_authority_successor"] = successor[1]
         require(previous.keys() == result.keys() and all(previous[k] == result[k] for k in result if k not in mutable),
                 "essential immutable roles, scientific scope or fixed historical pins changed")
     legacy = essential_legacy(current, baseline, hashes)

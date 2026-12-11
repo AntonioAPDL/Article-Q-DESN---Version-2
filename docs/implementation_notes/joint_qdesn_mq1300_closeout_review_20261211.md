@@ -110,3 +110,20 @@ modifications. In the final integration lane:
   73.3% for fitted quantile bands and 95.1% for forecast quantile bands. The
   respective model/scenario ranges are 56.5% to 90.3% and 78.5% to 99.7%.
   These are descriptive across the saved cells, not a calibration guarantee.
+- The score packet sealed all eight matching scenarios. The best canonical
+  MQ MCMC action in each scenario has 2.06% to 5.67% lower common-bank
+  aCRPS than the RNNC reference. This is a retrospective comparison of
+  issued actions, not a winner-selection rule. Joint has a lower draw-wise
+  mean than independent in seven of 16 MCMC within-likelihood comparisons;
+  all 16 marginal score intervals overlap. Median joint/independent score
+  interval width ratios are 0.990 for AL and 1.012 for exAL.
+- All 72 saved actions beat the training empirical baseline on aggregate
+  DGP-integrated aCRPS, with median relative skill of 9.39% for MCMC,
+  9.17% for VB and 6.12% for RNNC. This is the single-baseline FS0 subset.
+  Outcome-hit calibration, the historical TT500 archive and a prospective
+  correction experiment are not results of this packet.
+
+| Output manifest | SHA-256 |
+| --- | --- |
+| `coverage/output_manifest.csv` | `996bab2607f4bd092153536a89d2f5099aa7263083d677a15eaaad0c8c1734df` |
+| `scores/output_manifest.csv` | `77eefc6995b12536524695ee7a2a41d38a16f5f45af358125d29febd88a871f1` |

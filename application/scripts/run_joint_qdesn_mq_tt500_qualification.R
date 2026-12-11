@@ -17,7 +17,8 @@ main <- function() {
   cpus <- as.integer(strsplit(args[[4L]], ",", fixed = TRUE)[[1L]])
   git <- function(...) system2("git", c(...), stdout = TRUE)
   head <- git("rev-parse", "HEAD")
-  predecessor <- "1fc20d3372a58ac86ee88fb881b57c10a6074068"
+  predecessor <- if (mode == "smoke") "716d3a8be234c15178aa59650c2858ed2765ccf2" else
+    "1fc20d3372a58ac86ee88fb881b57c10a6074068"
   stopifnot(startsWith(root, paste0(getwd(), "/local_trackers/")),
     system2("git", c("check-ignore", "-q", shQuote(root))) == 0L,
     !length(git("status", "--porcelain")), !anyNA(cpus), !anyDuplicated(cpus),

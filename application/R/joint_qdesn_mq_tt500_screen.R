@@ -120,8 +120,8 @@ app_tt500_grid <- function(x, offsets, replicates, scales = NA_real_, slabs = NA
 
 app_tt500_task_key <- function(plan) {
   paste(plan$candidate_id, plan$replicate_id, plan$seed_offset,
-    formatC(plan$rhs_tau0, digits = 16, format = "e"),
-    formatC(plan$rhs_zeta2_fixed, digits = 16, format = "e"), sep = ":")
+    formatC(as.numeric(plan$rhs_tau0), digits = 13, format = "e"),
+    formatC(as.numeric(plan$rhs_zeta2_fixed), digits = 13, format = "e"), sep = ":")
 }
 
 app_tt500_score_task <- function(row, input, p) {
@@ -194,13 +194,13 @@ app_tt500_run_stage <- function(root, id, stage, plan, ctx, p, cpus,
     tasks = nrow(plan), batch_size = 8L)
   if (!dir.exists(frozen)) app_tt500_publish(frozen, function(tmp) {
     app_write_csv(plan, file.path(tmp, "plan.csv"))
+    saveRDS(plan, file.path(tmp, "plan.rds"), compress = FALSE)
     app_write_csv(identity, file.path(tmp, "identity.csv"))
   })
-  plan_sha <- app_tt500_packet(frozen, c("identity.csv", "plan.csv"))
-  saved <- app_joint_review_read(file.path(frozen, "plan.csv"))
+  plan_sha <- app_tt500_packet(frozen, c("identity.csv", "plan.csv", "plan.rds"))
+  saved <- readRDS(file.path(frozen, "plan.rds"))
   checked <- app_joint_review_read(file.path(frozen, "identity.csv"))
-  stopifnot(identical(app_tt500_task_key(saved), app_tt500_task_key(plan)),
-    identical(checked, identity))
+  stopifnot(identical(saved, plan), identical(checked, identity))
   batch <- split(seq_len(nrow(plan)), ceiling(seq_len(nrow(plan)) / identity$batch_size))
   dirs <- file.path(stage_root, sprintf("batch_%05d", seq_along(batch)))
   read_batch <- function(k) {
@@ -319,7 +319,9 @@ app_tt500_screen <- function(root, id, ctx, p, cpus, head, initial_batch = FALSE
     ridge <- base
   } else {
     plan <- app_tt500_grid(ordered(a), 0L, ix)
-    plan <- plan[order(-plan$retained_state_budget, plan$candidate_id, plan$replicate_id), ]
+    high_first <- order(-plan$retained_state_budget, plan$candidate_id, plan$replicate_id)
+    first <- head(order(plan$retained_state_budget, plan$candidate_id, plan$replicate_id), 8L)
+    plan <- plan[c(first, setdiff(high_first, first)), ]
     ridge <- run("ridge_a", plan, if (initial_batch) 1L else Inf)
     if (initial_batch) return(invisible(NULL))
     if (reference$tranche == "A") ridge <- rbind(ridge, base)
@@ -387,7 +389,7 @@ app_tt500_screen <- function(root, id, ctx, p, cpus, head, initial_batch = FALSE
   scale_keys <- function(x) paste(x$candidate_id, formatC(x$rhs_tau0, digits = 16, format = "e"))
   matched <- rbind(f1[scale_keys(f1) %in% scale_keys(eligible), ], f2)
   best <- head(app_tt500_rank(app_tt500_aggregate(matched, p, r3), r, p), p$f3)
-  stopifnot(nrow(best) > 0L)
+  if (!nrow(best)) stop("No fit-capable RHS profile; seed-robustness gate: ", id)
   f3 <- run("rhs_slab", extend(best, if (p$smoke) 0L else p$offsets, p$slabs))
   learned <- matched[scale_keys(matched) %in% scale_keys(best), ]
   aggregate <- app_tt500_aggregate(rbind(learned, f3), p, r3)
@@ -406,7 +408,7 @@ app_tt500_screen <- function(root, id, ctx, p, cpus, head, initial_batch = FALSE
     }, logical(1))
   good <- app_tt500_rank(aggregate[aggregate$supported, ], r, p)
   shortlisted <- head(good[!duplicated(good$candidate_id), ], p$shortlist)
-  stopifnot(nrow(shortlisted) > 0L)
+  if (!nrow(shortlisted)) stop("No fit-capable RHS profile; slab gate: ", id)
   dest <- file.path(root, id, "rhs_shortlist")
   if (!dir.exists(dest)) app_tt500_publish(dest, function(tmp) {
     app_write_csv(aggregate, file.path(tmp, "aggregate.csv"))

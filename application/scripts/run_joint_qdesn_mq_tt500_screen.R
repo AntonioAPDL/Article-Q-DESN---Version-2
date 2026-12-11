@@ -31,9 +31,12 @@ main <- function() {
   message("scope=", mode, " source=", head, " requested_cpus=", paste(cpus, collapse = ","))
   if (!p$smoke) {
     # Verify the first real ridge receipt before staging the other cases.
-    ctx <- app_tt500_context(root, ids[[1L]], p)
-    app_tt500_screen(root, ids[[1L]], ctx, p, cpus, head, initial_batch = TRUE)
-    rm(ctx)
+    for (id in ids) {
+      ctx <- app_tt500_context(root, id, p)
+      app_tt500_screen(root, id, ctx, p, cpus, head, initial_batch = TRUE)
+      rm(ctx)
+      invisible(gc())
+    }
   }
   failures <- character()
   for (id in ids) {

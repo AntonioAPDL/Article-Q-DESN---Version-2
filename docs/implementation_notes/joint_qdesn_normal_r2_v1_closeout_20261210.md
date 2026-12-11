@@ -20,6 +20,12 @@ safeguard. It is retained in R3 only as a reporting reference. It is not the
 numerical winner and cannot become a promotion candidate unless a later stage
 independently satisfies its frozen eligibility rules.
 
+The prior three-origin local-expansion winner
+`normal_bridge__aoa_local1_v1_0256` is retained under the same reference-only
+rule. It is also finite, functionally valid, and joint-backend eligible, but it
+fails the full-origin fit safeguard. Keeping both older controls in R3 permits
+matched reservoir-seed comparisons without weakening numerical eligibility.
+
 ## Finalizer correction
 
 The original finalizer incorrectly required the historical authority to be
@@ -31,6 +37,8 @@ correction separates these roles:
   joint-backend eligible, and hard-functional-valid;
 - the historical authority may be retained only as an explicitly labelled
   reference when it is joint-backend eligible and hard-functional-valid;
+- the prior local-expansion winner is retained under the same explicit
+  reference-only rule;
 - a functionally invalid authority remains a hard failure;
 - worker evidence is verified against the exact control commit and module that
   executed it, while the finalizer records its own later control identity.
@@ -39,8 +47,8 @@ No worker was rerun, relabelled, or rewritten. All 1,263 score rows remain
 bound to worker control commit
 `c28489625ac4ddcd457988ff59a01a1ac9036725` and module SHA-256
 `7ec0657a9b2cb1a7d388fef6f92117f01536cf7e1a667a9c6d1f677a049af9d7`.
-The corrected finalizer commit is
-`31e7541de439e1a0cac827436e1c973d040520a7`.
+The definitive corrected finalizer commit is
+`c8fc7b36db0344cf1ae6add08b09ba7167d6bbb2`.
 
 ## Frozen outputs
 
@@ -52,17 +60,17 @@ Scientific runtime root:
 | --- | --- |
 | `r2_scores.csv` | `5821e2058227144b14b31464a15c22ce37a116c9d3e402548c7108bdb94b67c5` |
 | `r2_aggregate.csv` | `9142521bccb43632839f0984c561ff7a62810dbd3901e8e862f504a47e61658f` |
-| `r2_frontier.csv` | `09219d8927a6f6cfc939df14196b0c68a2a4ce8e3906eea4de3fe2164fa2013d` |
-| `r2_decision.csv` | `c69c34376090a355b76c0a53f6d3c1be49ddb628c00c42cb2a7df728296ce74b` |
-| `r2_control_provenance.csv` | `1f7c89487719cf19b9bcc0020b180f2bd1b186aebac4c866c8fe4f21f48685f5` |
-| `r2_final_manifest.csv` | `7af33cd60fa45712c8072c235e883eb71fda58189d18127d467b98e53e2215ce` |
-| `r3_worker_plan.csv` | `f681c6ff9b3b8cb96137dd4070d0f95dceb2db174a364d9b5c59b137ed48a545` |
-| `r3_plan.sha256` | `88992cd43f1c2356e2570b3abe08c0ea48f98a5fecc79fe4f1447c6ba648923f` |
+| `r2_frontier.csv` | `369958f0a183a18a139d8731d5c62d65dccf2d6034658b7cca5a67da1969577f` |
+| `r2_decision.csv` | `01f45d3f9bb624befc06b90763ae304de35939059f0dbd3204ea02233753a56a` |
+| `r2_control_provenance.csv` | `48d030e293333f05240ebbcfb29460344e18e24bd569acb82ea4f3040efee7b8` |
+| `r2_final_manifest.csv` | `8bb679f52d5075b287667526cac80303b339a38cffca17c85d7936e825b93cfe` |
+| `r3_worker_plan.csv` | `1782b6d6655a6102525d4c883678a8dddf9fb4f856cc5b10641fe37a36ea0454` |
+| `r3_plan.sha256` | `968cd4242174808a69df5b9adde9495cca868a270f7272cd0c7372e60fc02b92` |
 
 The R3 plan contains 64 candidates and 576 workers: three selector fixtures
 times three reservoir seed offsets (`0`, `101`, `202`) per candidate. Every
-worker uses calibration origins 1 through 10. The frontier has 63 eligible
-promotion candidates plus the single labelled historical reference.
+worker uses calibration origins 1 through 10. The frontier has 62 eligible
+promotion candidates plus two labelled comparison references.
 
 ## Verification
 

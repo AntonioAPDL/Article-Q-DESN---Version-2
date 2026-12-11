@@ -54,6 +54,24 @@ app_joint_mq_tt500_selector <- function(fixture, protected_seed) {
   selector
 }
 
+app_joint_mq_tt500_score_design <- function(fixture, candidate, base, map) {
+  window <- app_joint_mq_window("T500")
+  keys <- app_joint_review_map(map)
+  stopifnot(nrow(map) > 0L, nrow(map) %% window$calibration_max_lead == 0L,
+    identical(keys, head(app_joint_review_map(
+    app_joint_mq_window_map(window$protected)), nrow(map))))
+  keep <- fixture$detailed_split$full_time_index %in%
+    c(window$washout, window$fit, map$full_time_index)
+  score_fixture <- list(scenario_id = fixture$scenario_id, tau = fixture$tau,
+    registry_row = fixture$registry_row, detailed_split = fixture$detailed_split[keep, ],
+    y = fixture$y[keep], y_history = fixture$y, true_q = fixture$true_q[keep, , drop = FALSE])
+  design <- app_joint_pure_build_design(score_fixture, candidate,
+    modifyList(base, window), selector = FALSE)
+  stopifnot(identical(design$row_meta$full_time_index[design$train_local], window$fit))
+  design$forecast_map <- map
+  design
+}
+
 app_joint_mq_hit_calibration <- function(map, observed, sorted_y, action, tau, weights) {
   stopifnot(is.matrix(action), is.matrix(sorted_y),
     nrow(action) == nrow(map), ncol(action) == length(tau),

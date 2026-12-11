@@ -39,6 +39,16 @@ The control branch descends directly from the tracked local-expansion closeout.
 Runtime reuse is forbidden unless the scientific source, worker plan, control
 commit, module, and artifact identities all match.
 
+The terminal R2 worker evidence later showed that the historical authority is
+finite, functionally valid, and joint-backend eligible, but does not satisfy
+the unchanged full-origin fit safeguard. The corrected finalizer therefore
+retains it in R3 strictly as a reporting reference. Numerical winners and
+promotion candidates continue to come only from the fit-capable eligible set.
+The 1,263 completed worker artifacts remain bound to executing control commit
+`c28489625ac4ddcd457988ff59a01a1ac9036725` and module SHA-256
+`7ec0657a9b2cb1a7d388fef6f92117f01536cf7e1a667a9c6d1f677a049af9d7`;
+the analysis correction cannot relabel or recompute them.
+
 ## Preserved scientific contract
 
 R2 changes only internal-origin coverage. It preserves:

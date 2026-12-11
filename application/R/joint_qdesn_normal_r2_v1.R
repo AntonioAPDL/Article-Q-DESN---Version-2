@@ -25,6 +25,8 @@ app_joint_normal_r2_read_contract <- function(control_root = app_path()) {
     local1_manifest_sha256 = value("required_local1_manifest_sha256"),
     local1_decision_sha256 = value("required_local1_decision_sha256"),
     r2_plan_sha256 = value("required_r2_plan_sha256"),
+    worker_control_head = value("required_worker_control_head"),
+    worker_control_module_sha256 = value("required_worker_control_module_sha256"),
     candidate_count = as.integer(value("r2_candidate_count")),
     fixture_count = as.integer(value("fixture_count")),
     worker_count = as.integer(value("r2_worker_count")),
@@ -560,8 +562,11 @@ app_joint_normal_r2_select_frontier <- function(aggregate, plan, contract) {
   candidate_plan <- plan[!duplicated(plan$candidate_id), , drop = FALSE]
   authority <- candidate_plan$candidate_id[
     candidate_plan$r2_selection_reason == "historical_authority"]
-  require(length(authority) == 1L && authority %in% eligible$candidate_id,
-    "historical authority is not uniquely eligible at R2")
+  authority_row <- aggregate[aggregate$candidate_id %in% authority, , drop = FALSE]
+  require(length(authority) == 1L && nrow(authority_row) == 1L &&
+    app_as_bool_vec(authority_row$joint_backend_eligible)[[1L]] &&
+    app_as_bool_vec(authority_row$hard_functional_pass_all)[[1L]],
+    "historical authority is not uniquely valid as an R2 reporting reference")
   selected <- authority
   append_ids <- function(ids, limit = length(ids)) {
     ids <- ids[!ids %in% selected]
@@ -583,7 +588,8 @@ app_joint_normal_r2_select_frontier <- function(aggregate, plan, contract) {
   append_ids(eligible$candidate_id, contract$frontier_count - length(selected))
   require(length(selected) == contract$frontier_count && !anyDuplicated(selected),
     "R3 frontier allocation failed")
-  frontier <- eligible[match(selected, eligible$candidate_id), , drop = FALSE]
+  frontier <- aggregate[match(selected, aggregate$candidate_id), , drop = FALSE]
+  require(!anyNA(frontier$candidate_id), "R3 frontier rows are incomplete")
   frontier$advancement_rank <- seq_len(nrow(frontier))
   winner <- eligible$candidate_id[[1L]]
   frontier$advancement_reason <- ifelse(frontier$candidate_id == authority,
@@ -671,10 +677,11 @@ app_joint_normal_r2_finalize <- function(root, control_root,
   expected_control_head <- Sys.getenv("JOINT_AOA_CONTROL_HEAD", unset = "")
   control_state <- app_joint_normal_r2_control_state(control_root)
   require(nzchar(expected_control_head) && identical(control_state$head,
-    expected_control_head) && all(scores$control_git_head == expected_control_head) &&
+    expected_control_head) &&
     identical(control_state$branch, contract$control_branch) &&
     all(scores$control_git_branch == contract$control_branch) &&
-    all(scores$control_module_sha256 == control_state$module_sha256),
+    all(scores$control_git_head == contract$worker_control_head) &&
+    all(scores$control_module_sha256 == contract$worker_control_module_sha256),
     "R2 control identity failed")
   require(all(scores$source_git_head == contract$scientific_head) &&
     all(scores$worker_plan_sha256 == contract$r2_plan_sha256) &&
@@ -689,7 +696,16 @@ app_joint_normal_r2_finalize <- function(root, control_root,
   contrasts <- app_joint_normal_r2_contrasts(scores, aggregate, plan, scenario_root)
   r3 <- app_joint_normal_r2_make_r3_plan(frontier, plan, scenario_root, contract)
   next_files <- app_joint_aoa_freeze_plan(scenario_root, "r3", r3)
-  best <- aggregate[order(aggregate$rank), , drop = FALSE][1L, , drop = FALSE]
+  eligible <- aggregate[app_as_bool_vec(aggregate$fit_capable) &
+    app_as_bool_vec(aggregate$joint_backend_eligible) &
+    app_as_bool_vec(aggregate$hard_functional_pass_all), , drop = FALSE]
+  eligible <- eligible[order(eligible$rank), , drop = FALSE]
+  require(nrow(eligible) > 0L, "R2 produced no eligible numerical winner")
+  best <- eligible[1L, , drop = FALSE]
+  candidate_plan <- plan[!duplicated(plan$candidate_id), , drop = FALSE]
+  authority_id <- candidate_plan$candidate_id[
+    candidate_plan$r2_selection_reason == "historical_authority"][[1L]]
+  authority <- aggregate[aggregate$candidate_id == authority_id, , drop = FALSE]
   local_rows <- aggregate[aggregate$candidate_role == "local_expansion_top32", , drop = FALSE]
   decision <- data.frame(status = "R2_COMPLETE_R3_FROZEN_NOT_LAUNCHED",
     terminal_workers = nrow(scores), failed_workers = 0L,
@@ -704,6 +720,9 @@ app_joint_normal_r2_finalize <- function(root, control_root,
     selected_training_mae = best$training_location_mae_mean,
     selected_horizon1_mae = best$horizon1_location_mae_mean,
     selected_recursive_mae = best$recursive_location_mae_mean,
+    historical_authority_id = authority_id,
+    historical_authority_fit_capable = app_as_bool_vec(authority$fit_capable)[[1L]],
+    historical_authority_retained_as_reference = TRUE,
     frontier_candidates = nrow(frontier), r3_workers = nrow(r3),
     r3_launched = FALSE, repeated_expansion_allowed = FALSE,
     protected_rows_opened = FALSE, article_updated = FALSE,
@@ -715,6 +734,8 @@ app_joint_normal_r2_finalize <- function(root, control_root,
     control_head = expected_control_head,
     control_branch = contract$control_branch,
     control_module_sha256 = control_state$module_sha256,
+    worker_control_head = contract$worker_control_head,
+    worker_control_module_sha256 = contract$worker_control_module_sha256,
     r2_plan_sha256 = contract$r2_plan_sha256,
     r2_oracle_plan_sha256 = app_joint_normal_r2_oracle_plan_hash(scenario_root),
     r2_oracle_manifest_sha256 = app_sha256_file(file.path(scenario_root,

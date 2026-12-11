@@ -26,6 +26,10 @@ local({
       "7310175b6b4150fceabc28e02adf5e347714147d") &&
     identical(contract$control_branch,
       "work/joint-qdesn-normal-r2-v1-20261210") &&
+    identical(contract$worker_control_head,
+      "c28489625ac4ddcd457988ff59a01a1ac9036725") &&
+    identical(contract$worker_control_module_sha256,
+      "7ec0657a9b2cb1a7d388fef6f92117f01536cf7e1a667a9c6d1f677a049af9d7") &&
     identical(contract$scenario_id, "normal_bridge"),
     "frozen source identities")
   check(contract$candidate_count == 421L && contract$fixture_count == 3L &&
@@ -59,12 +63,23 @@ local({
   plan <- data.frame(candidate_id = aggregate$candidate_id,
     r2_selection_reason = c(rep("fit_capable_rank", n - 1L),
       "historical_authority"), stringsAsFactors = FALSE)
+  aggregate$fit_capable[[n]] <- FALSE
   frontier <- app_joint_normal_r2_select_frontier(aggregate, plan, contract)
   check(nrow(frontier) == 64L && !anyDuplicated(frontier$candidate_id) &&
-    "c070" %in% frontier$candidate_id && "c001" %in% frontier$candidate_id,
-    "score-diversity frontier retains authority and winner")
+    "c070" %in% frontier$candidate_id && "c001" %in% frontier$candidate_id &&
+    !app_as_bool_vec(frontier$fit_capable[frontier$candidate_id == "c070"])[[1L]],
+    "score-diversity frontier retains an ineligible authority only as reference")
+  check(identical(frontier$candidate_id[frontier$advancement_reason ==
+      "numerical_winner"], "c001") &&
+    app_as_bool_vec(frontier$fit_capable[frontier$advancement_reason ==
+      "numerical_winner"])[[1L]],
+    "numerical winner remains fit-capable when authority is reference-only")
   check(all(unique(aggregate$candidate_role) %in% frontier$candidate_role),
     "role representatives are preserved")
+  invalid_authority <- aggregate
+  invalid_authority$hard_functional_pass_all[[n]] <- FALSE
+  reject(app_joint_normal_r2_select_frontier(invalid_authority, plan, contract),
+    "functionally invalid historical authority rejected")
   reject(app_joint_normal_r2_select_frontier(aggregate[1:40, ], plan, contract),
     "undersized eligible frontier rejected")
 

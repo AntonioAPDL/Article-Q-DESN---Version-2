@@ -24,13 +24,25 @@ candidate <- data.frame(scenario_id = row$scenario_id, candidate_id = "generated
   architecture_signature = "generated_sentinel_D2_4x3", D = 2L,
   n = "4;3", n_tilde = "4", retained_state_budget = 7L, response_lags = 5L,
   exogenous_lags = 0L, alpha = "0.4;0.6", rho = "0.7;0.8", pi_w = "1;1",
-  pi_in = "1;1", input_scale = 0.1, reservoir_seed = 86549L, rhs_tau0 = 0.03)
+  pi_in = "1;1", input_scale = 0.1, reservoir_seed = 86549L, rhs_tau0 = 0.03,
+  dgp_seed = row$seed)
 origins <- 1:3
 started <- proc.time()[[3L]]
-ridge <- app_joint_sw_score_ridge(selector, candidate, base, origins)
+map <- app_joint_aoa_forecast_map(selector, window, origins)
+target <- app_joint_review_map(app_joint_mq_window_map(window$validation))
+stopifnot(identical(app_joint_review_map(map), target))
+oracle <- function(input, map, seed) {
+  raw <- app_joint_recursive_dgp_shard(input, map, 32L, seed)$response
+  sorted <- apply(raw, 2L, sort)
+  list(forecast_map = map, sorted_response = sorted,
+    prefix_response = apply(sorted, 2L, cumsum),
+    true_q = t(apply(sorted, 2L, stats::quantile, probs = input$tau, names = FALSE)),
+    observed_y = input$y[map$full_time_index])
+}
+ridge <- app_joint_aoa_score_ridge_mixture(selector, candidate, base, origins,
+  app_joint_aoa_read_execution_contract(), oracle(fixture, map, 81709L))
 rhs <- app_joint_sw_score_rhs(selector, candidate, base, origins)
 design <- rhs$design
-target <- app_joint_review_map(app_joint_mq_window_map(window$validation))
 for (result in list(ridge, rhs)) {
   stopifnot(result$summary$status == "completed", result$summary$n_train == 410L,
     result$summary$protected_rows_loaded == 0L,
@@ -116,14 +128,10 @@ changed_q <- forecast(app_joint_mq_tt500_score_design(changed, candidate, base,
   score_map), changed)$canonical_q
 stopifnot(identical(q[1:30, ], changed_q[1:30, ]),
   any(abs(q[31:60, ] - changed_q[31:60, ]) > 1e-8))
-oracle_y <- app_joint_recursive_dgp_shard(fixture, score_map, 32L, 8893L)$response
-sorted <- apply(oracle_y, 2L, sort)
-truth <- t(apply(sorted, 2L, stats::quantile, probs = final_design$tau, names = FALSE))
 contract <- app_joint_fc_read_contract(
   "application/config/joint_qdesn_functional_coverage_v1.csv")
-score <- app_joint_review_score(list(sorted_response = sorted,
-  prefix_response = apply(sorted, 2L, cumsum), true_q = truth,
-  observed_y = fixture$y[score_map$full_time_index]), q, final_design$tau, contract$weights)
+score <- app_joint_review_score(oracle(fixture, score_map, 8893L),
+  q, final_design$tau, contract$weights)
 stopifnot(is.finite(score$acrps), is.finite(score$realized_acrps), score$crossings == 0L)
 cat(sprintf(paste0("Generated D2 TT500 ridge, RHS VB, AL median VB, all-500 K7 ladder ",
   "and predictive-mixture scoring: PASS; elapsed %.2fs; process peak %.2f MiB\n"),

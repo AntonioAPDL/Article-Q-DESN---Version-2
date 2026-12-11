@@ -117,6 +117,33 @@ app_tt500_grid <- function(x, offsets, replicates, scales = NA_real_, slabs = NA
     rhs_tau0 = scales, rhs_zeta2_fixed = slabs), by = NULL)
 }
 
+app_tt500_generate_development <- function(info, index, p, tmp) {
+  row <- app_joint_mq_tt500_dgp_row(app_joint_sw_derived_dgp_registry(registry = info))
+  row$seed <- as.integer(info$selector_seed_base + p$seed_offset + index)
+  row$seed_role <- sprintf("tt500_development_%02d", index)
+  fixture <- app_joint_qdesn_fixture_from_registry_row(row)
+  fixture$registry_row <- row
+  selector <- app_joint_mq_tt500_selector(fixture, info$article_seed)
+  map <- app_joint_aoa_forecast_map(selector, p$base, 1:3)
+  e <- p$execution
+  n <- if (p$smoke) 2L else e$oracle_shards
+  paths <- vapply(seq_len(n), function(j) {
+    path <- tempfile("shard_", tmpdir = tmp)
+    saveRDS(app_joint_recursive_dgp_shard(fixture, map,
+      if (p$smoke) 64L else e$oracle_paths_per_shard,
+      row$seed + e$oracle_seed_offset + j), path, compress = FALSE)
+    path
+  }, character(1))
+  on.exit(unlink(paths))
+  oracle <- app_joint_recursive_combine_oracle_shards(paths, fixture,
+    p$science$tau, p$science$weights, e$oracle_analytic_tolerance,
+    e$oracle_split_tolerance)
+  if (!p$smoke && !identical(oracle$diagnostics$status, "pass")) {
+    stop("Development oracle failed precision: ", info$scenario_id, "/", index)
+  }
+  list(selector = selector, oracle = oracle, seed = row$seed)
+}
+
 app_tt500_task_key <- function(plan) {
   paste(plan$candidate_id, plan$replicate_id, plan$seed_offset,
     formatC(as.numeric(plan$rhs_tau0), digits = 13, format = "e"),

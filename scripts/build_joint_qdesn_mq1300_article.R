@@ -71,7 +71,7 @@ fmt <- function(x, digits = 4L) formatC(x, format = "f", digits = digits)
 line <- function(x) paste0(paste(x, collapse = " & "), " \\\\")
 tab <- function(name, header, rows, caption, label, columns) {
   write_tex(name, c("\\begin{table}[!htbp]", "\\centering", "\\scriptsize",
-    "\\setlength{\\tabcolsep}{3pt}",
+    "\\setlength{\\tabcolsep}{1.5pt}",
     paste0("\\begin{tabular}{@{}", columns, "@{}}"), "\\toprule",
     line(header), "\\midrule", rows, "\\bottomrule", "\\end{tabular}",
     paste0("\\caption{", caption, "}"), paste0("\\label{", label, "}"), "\\end{table}"))

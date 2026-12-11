@@ -23,7 +23,7 @@ BUILDER = "scripts/build_joint_qdesn_mq1300_article.R"
 TEST = "application/tests/test_joint_qdesn_mq1300_article.py"
 SOURCE_HEAD = "cbaef58c293e5ad0d8fc9af1377b9e8defc078ef"
 BASE_HEAD = "ce54c280153723f97a2ad46dce33cedefbd8a505"
-MANIFEST_SHA256 = "0044df65d3c3466720754dc948fc4c7b6471634013b2b430da9c451ee5962d88"
+MANIFEST_SHA256 = "cedcdd08a8d78b9bf5b0ba15c71b4b1ecf4bf1065ad5a167ca0e0891c35121e9"
 PINS = {
     "coverage": "996bab2607f4bd092153536a89d2f5099aa7263083d677a15eaaad0c8c1734df",
     "scores": "77eefc6995b12536524695ee7a2a41d38a16f5f45af358125d29febd88a871f1",

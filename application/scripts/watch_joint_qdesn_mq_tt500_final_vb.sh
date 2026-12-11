@@ -13,6 +13,8 @@ cd "$repo"
 git check-ignore -q "$root"
 [[ -z $(git status --porcelain) ]]
 head=$(git rev-parse HEAD)
+benchmark_head=4a6e7276da98640324422f622011c1a5ece1917c
+git diff --quiet "$benchmark_head" "$head" -- application/R application/config application/scripts/_joint_qdesn_mq_tt500_final_packets_bootstrap.R application/scripts/benchmark_joint_qdesn_mq_tt500_final_packets.R
 mkdir -p "$root"
 exec 9>"$root/controller.lock"
 flock -n 9
@@ -21,8 +23,8 @@ mapfile -t scenarios < <(tail -n +2 application/config/joint_qdesn_stronger_wind
 [[ ${#scenarios[@]} == 8 ]]
 capacity() {
   [[ -f "$bench/width_42/COMPLETE" && -f "$bench/width_84/COMPLETE" ]] || return 1
-  [[ $(<"$bench/width_42/COMPLETE") == "$head" &&
-     $(<"$bench/width_84/COMPLETE") == "$head" ]] || return 1
+  [[ $(<"$bench/width_42/COMPLETE") == "$benchmark_head" &&
+     $(<"$bench/width_84/COMPLETE") == "$benchmark_head" ]] || return 1
   [[ $(df -Pk "$root" | awk 'END {print int($4/1048576)}') -ge 80 ]] || return 1
   [[ $(awk '/^MemAvailable:/ {print int($2/1048576)}' /proc/meminfo) -ge 128 ]] || return 1
   awk -F, -v cpu="$cpu" '
@@ -37,16 +39,18 @@ capacity() {
       if (free<8) exit 1
     }' <(lscpu -p=CPU,CORE,SOCKET,ONLINE) <(ps -eLo psr=,pcpu=)
 }
-declare -A seen
+declare -A seen=()
+count=0
 while :; do
   [[ $(git rev-parse HEAD) == "$head" ]]
   for id in "${scenarios[@]}"; do
     [[ ! ${seen[$id]+x} && -f "$qualifier/$id/qualified/DONE" ]] || continue
     if [[ ! -f "$root/$id/vb/DONE" ]] && ! capacity; then continue; fi
-    taskset -c "$cpu" "$r" --vanilla application/scripts/run_joint_qdesn_mq_tt500_final_packets.R +      vb "$qualifier" "$archive" "$root" "$id" 0
+    taskset -c "$cpu" "$r" --vanilla application/scripts/run_joint_qdesn_mq_tt500_final_packets.R vb "$qualifier" "$archive" "$root" "$id" 0
     seen[$id]=1
+    count=$((count+1))
   done
-  [[ ${#seen[@]} -lt 8 ]] || break
+  [[ $count -lt 8 ]] || break
   if ! systemctl --user is-active --quiet mq-tt500-qualification-20261211; then
     for id in "${scenarios[@]}"; do
       [[ -f "$qualifier/$id/qualified/DONE" ]] || {
@@ -54,7 +58,7 @@ while :; do
       }
     done
   fi
-  printf '%s VB watcher: %s/8 verified; no MCMC or scoring authorized here\n' +    "$(date -u +%FT%TZ)" "${#seen[@]}"
+  printf '%s VB watcher: %s/8 verified; no MCMC or scoring authorized here\n' "$(date -u +%FT%TZ)" "$count"
   sleep 120
 done
 printf 'TT500_ALL_FIT_ONLY_VB_VERIFIED\n'

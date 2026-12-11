@@ -15,7 +15,7 @@ git check-ignore -q "$root"
 
 if [[ $mode == production ]]; then
   [[ $(hostname -f) == muscat.be.ucsc.edu ]]
-  [[ $(df -Pk "$root/.." | awk 'END {print int($4/1048576)}') -ge 80 ]]
+  [[ $(df -Pk "$(dirname "$root")" | awk 'END {print int($4/1048576)}') -ge 80 ]]
   [[ $(awk '/^MemAvailable:/ {print int($2/1048576)}' /proc/meminfo) -ge 128 ]]
   # Count occupied physical cores across both SMT siblings. CPU selection is
   # an explicit local grant; this check is not a claim of cluster reservation.

@@ -325,10 +325,9 @@ app_tt500_screen <- function(root, id, ctx, p, cpus, head, initial_batch = FALSE
     if (initial_batch) return(invisible(NULL))
     if (reference$tranche == "A") ridge <- rbind(ridge, base)
   }
-  ridge_gate <- function(x) {
+  ridge_gate <- function(x, diagnostics) {
     admissible <- r$candidate_id[app_as_bool_vec(r$joint_backend_eligible)]
     if (!p$smoke) {
-      diagnostics <- if (exists("r3", inherits = FALSE)) r3 else ridge
       reviewed <- tapply(is.finite(diagnostics$condition) &
         diagnostics$saturation <= p$base$max_state_saturation &
         diagnostics$condition <= p$base$max_condition_number,
@@ -344,7 +343,7 @@ app_tt500_screen <- function(root, id, ctx, p, cpus, head, initial_batch = FALSE
     x$fit_capable[is.na(x$fit_capable)] <- FALSE
     x
   }
-  agg <- ridge_gate(app_tt500_aggregate(ridge, p))
+  agg <- ridge_gate(app_tt500_aggregate(ridge, p), ridge)
   if (!p$smoke) {
     meta <- r[match(agg$candidate_id, r$candidate_id), , drop = FALSE]
     decision <- data.frame(agg, meta[, setdiff(names(meta), names(agg)), drop = FALSE])
@@ -369,7 +368,7 @@ app_tt500_screen <- function(root, id, ctx, p, cpus, head, initial_batch = FALSE
       b <- r[r$tranche == "B" & r$candidate_id != reference$candidate_id, , drop = FALSE]
       ridge <- rbind(ridge, run("ridge_b", app_tt500_grid(ordered(b), 0L, ix)))
       if (reference$tranche == "B") ridge <- rbind(ridge, base)
-      agg <- ridge_gate(app_tt500_aggregate(ridge, p))
+      agg <- ridge_gate(app_tt500_aggregate(ridge, p), ridge)
     }
   }
   frontier <- app_tt500_rank(agg, r, p)
@@ -382,7 +381,7 @@ app_tt500_screen <- function(root, id, ctx, p, cpus, head, initial_batch = FALSE
   r3_new <- if (p$smoke) r3_base[FALSE, ] else
     run("ridge_seed_robustness", app_tt500_grid(selected, p$offsets[-1L], ix))
   r3 <- rbind(r3_base, r3_new)
-  robust <- app_tt500_rank(ridge_gate(app_tt500_aggregate(r3, p)), r, p)
+  robust <- app_tt500_rank(ridge_gate(app_tt500_aggregate(r3, p), r3), r, p)
   stopifnot(nrow(robust) > 0L)
   selected <- r[match(head(robust$candidate_id, p$f1), r$candidate_id), , drop = FALSE]
   f1 <- run("rhs_tau0", app_tt500_grid(selected, 0L, ix, p$tau0))

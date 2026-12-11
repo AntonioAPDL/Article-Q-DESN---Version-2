@@ -37,7 +37,14 @@ fi
 while IFS=$'\t' read -r _ path; do
   [[ -f "$path" && ! -L "$path" ]]
   [[ $(git hash-object --no-filters "$path") == "$(git rev-parse "HEAD:$path")" ]]
-  [[ $(git ls-tree HEAD "$path" | cut -d' ' -f1) == 100644 && ! -x "$path" ]]
+  mode=100644
+  if [[ "$path" == application/scripts/run_joint_qdesn_functional_coverage_v1.R ]]; then
+    mode=100755
+    [[ -x "$path" ]]
+  else
+    [[ ! -x "$path" ]]
+  fi
+  [[ $(git ls-tree HEAD "$path" | cut -d' ' -f1) == "$mode" ]]
 done <<< "$actual"
 printf '%s\n' 'MQ1300_COMPOSITION_GUARD_PASS exact_merge=1 exact_paths=7 mutations_rejected=2'
 

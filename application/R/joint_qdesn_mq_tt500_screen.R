@@ -42,7 +42,7 @@ app_tt500_packet <- function(dest, files) {
 app_tt500_registry <- function(id, p) {
   if (!p$smoke) return(app_joint_aoa_candidate_registry(id))
   axes <- app_joint_aoa_read_axes()
-  x <- app_joint_aoa_generic_point(rep(.15, 16), "global_unseen", 25429L, id, NULL)
+  x <- app_joint_aoa_generic_point(rep(.15, 16), "global_unseen", axes, 25429L, id)
   x$candidate_id <- "generated_smoke"
   x$tranche <- "A"
   x$joint_backend_eligible <- TRUE

@@ -12,7 +12,7 @@ main <- function() {
   root <- normalizePath(args[[2L]], mustWork = FALSE)
   cpus <- as.integer(strsplit(args[[3L]], ",", fixed = TRUE)[[1L]])
   stopifnot(length(cpus) > 0L, !anyNA(cpus), !anyDuplicated(cpus),
-    all(cpus + 1L %in% parallel::mcaffinity()))
+    all((cpus + 1L) %in% parallel::mcaffinity()))
   head <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
   stopifnot(length(head) == 1L, !length(system2("git",
     c("status", "--porcelain", "--untracked-files=normal"), stdout = TRUE)))

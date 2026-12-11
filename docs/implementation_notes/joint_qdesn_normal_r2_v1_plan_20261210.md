@@ -44,6 +44,11 @@ finite, functionally valid, and joint-backend eligible, but does not satisfy
 the unchanged full-origin fit safeguard. The corrected finalizer therefore
 retains it in R3 strictly as a reporting reference. Numerical winners and
 promotion candidates continue to come only from the fit-capable eligible set.
+The prior three-origin local-expansion winner
+`normal_bridge__aoa_local1_v1_0256` is retained under the same reference-only
+rule so R3 can measure whether its failure of the full-origin fit safeguard is
+stable across reservoir seeds. Neither reference consumes a promotion slot in
+the eligible ranking or can become the numerical winner.
 The 1,263 completed worker artifacts remain bound to executing control commit
 `c28489625ac4ddcd457988ff59a01a1ac9036725` and module SHA-256
 `7ec0657a9b2cb1a7d388fef6f92117f01536cf7e1a667a9c6d1f677a049af9d7`;

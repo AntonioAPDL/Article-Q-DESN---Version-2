@@ -10,7 +10,7 @@ app_joint_normal_r2_source_constants <- function() {
     manifest = paste0("docs/reproducibility/",
       "joint_qdesn_normal_r2_v1_sources_20261210.csv"),
     manifest_sha256 =
-      "ff1be0a0b29ff1c7e2d6d2367c75d4404402b1f19938d872c2a3b51b2d82cc69",
+      "4ee7ce31c2141b6bc33623cbeaa91fa7820267cc8d6251e1a048a99968694f40",
     expected_paths = 12L,
     scopes = "application"
   )

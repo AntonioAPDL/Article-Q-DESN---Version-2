@@ -27,6 +27,7 @@ app_joint_normal_r2_read_contract <- function(control_root = app_path()) {
     r2_plan_sha256 = value("required_r2_plan_sha256"),
     worker_control_head = value("required_worker_control_head"),
     worker_control_module_sha256 = value("required_worker_control_module_sha256"),
+    pre_r2_winner_id = value("required_pre_r2_winner_id"),
     candidate_count = as.integer(value("r2_candidate_count")),
     fixture_count = as.integer(value("fixture_count")),
     worker_count = as.integer(value("r2_worker_count")),
@@ -567,7 +568,13 @@ app_joint_normal_r2_select_frontier <- function(aggregate, plan, contract) {
     app_as_bool_vec(authority_row$joint_backend_eligible)[[1L]] &&
     app_as_bool_vec(authority_row$hard_functional_pass_all)[[1L]],
     "historical authority is not uniquely valid as an R2 reporting reference")
-  selected <- authority
+  pre_r2 <- aggregate[aggregate$candidate_id == contract$pre_r2_winner_id,
+    , drop = FALSE]
+  require(nrow(pre_r2) == 1L &&
+    app_as_bool_vec(pre_r2$joint_backend_eligible)[[1L]] &&
+    app_as_bool_vec(pre_r2$hard_functional_pass_all)[[1L]],
+    "pre-R2 winner is not uniquely valid as an R2 reporting reference")
+  selected <- unique(c(authority, contract$pre_r2_winner_id))
   append_ids <- function(ids, limit = length(ids)) {
     ids <- ids[!ids %in% selected]
     selected <<- c(selected, head(ids, limit))
@@ -593,8 +600,10 @@ app_joint_normal_r2_select_frontier <- function(aggregate, plan, contract) {
   frontier$advancement_rank <- seq_len(nrow(frontier))
   winner <- eligible$candidate_id[[1L]]
   frontier$advancement_reason <- ifelse(frontier$candidate_id == authority,
-    "historical_authority", ifelse(frontier$candidate_id == winner,
-      "numerical_winner", "score_diversity_frontier"))
+    "historical_authority", ifelse(frontier$candidate_id ==
+      contract$pre_r2_winner_id, "pre_r2_winner_reference",
+      ifelse(frontier$candidate_id == winner, "numerical_winner",
+        "score_diversity_frontier")))
   frontier
 }
 
@@ -723,6 +732,10 @@ app_joint_normal_r2_finalize <- function(root, control_root,
     historical_authority_id = authority_id,
     historical_authority_fit_capable = app_as_bool_vec(authority$fit_capable)[[1L]],
     historical_authority_retained_as_reference = TRUE,
+    pre_r2_winner_id = contract$pre_r2_winner_id,
+    pre_r2_winner_fit_capable = app_as_bool_vec(aggregate$fit_capable[
+      aggregate$candidate_id == contract$pre_r2_winner_id])[[1L]],
+    pre_r2_winner_retained_as_reference = TRUE,
     frontier_candidates = nrow(frontier), r3_workers = nrow(r3),
     r3_launched = FALSE, repeated_expansion_allowed = FALSE,
     protected_rows_opened = FALSE, article_updated = FALSE,

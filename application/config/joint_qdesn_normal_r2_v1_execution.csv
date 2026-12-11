@@ -11,6 +11,7 @@ freeze,required_local1_decision_sha256,c3d9a7df2283f1cc59594f593fdc9855cfba2aca4
 freeze,required_r2_plan_sha256,f1ab21335ff7d1896274c3234e241b6b5533261554fc4cb305f95af3878dc499,character,Frozen R2 worker-plan identity.
 freeze,required_worker_control_head,c28489625ac4ddcd457988ff59a01a1ac9036725,character,Exact control commit that executed all completed R2 workers.
 freeze,required_worker_control_module_sha256,7ec0657a9b2cb1a7d388fef6f92117f01536cf7e1a667a9c6d1f677a049af9d7,character,Exact R2 module bytes used by all completed workers.
+freeze,required_pre_r2_winner_id,normal_bridge__aoa_local1_v1_0256,character,Three-origin local-expansion winner retained strictly as an R3 reporting reference.
 design,r2_candidate_count,421,integer,Fit-capable candidates entering full-origin confirmation.
 design,fixture_count,3,integer,Existing unprotected selector fixtures.
 design,r2_worker_count,1263,integer,Exact R2 worker count.

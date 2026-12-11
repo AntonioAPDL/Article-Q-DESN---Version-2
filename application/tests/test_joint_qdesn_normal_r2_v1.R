@@ -30,6 +30,8 @@ local({
       "c28489625ac4ddcd457988ff59a01a1ac9036725") &&
     identical(contract$worker_control_module_sha256,
       "7ec0657a9b2cb1a7d388fef6f92117f01536cf7e1a667a9c6d1f677a049af9d7") &&
+    identical(contract$pre_r2_winner_id,
+      "normal_bridge__aoa_local1_v1_0256") &&
     identical(contract$scenario_id, "normal_bridge"),
     "frozen source identities")
   check(contract$candidate_count == 421L && contract$fixture_count == 3L &&
@@ -64,11 +66,18 @@ local({
     r2_selection_reason = c(rep("fit_capable_rank", n - 1L),
       "historical_authority"), stringsAsFactors = FALSE)
   aggregate$fit_capable[[n]] <- FALSE
-  frontier <- app_joint_normal_r2_select_frontier(aggregate, plan, contract)
+  aggregate$fit_capable[[n - 1L]] <- FALSE
+  test_contract <- contract
+  test_contract$pre_r2_winner_id <- "c069"
+  frontier <- app_joint_normal_r2_select_frontier(aggregate, plan, test_contract)
   check(nrow(frontier) == 64L && !anyDuplicated(frontier$candidate_id) &&
-    "c070" %in% frontier$candidate_id && "c001" %in% frontier$candidate_id &&
+    all(c("c069", "c070", "c001") %in% frontier$candidate_id) &&
     !app_as_bool_vec(frontier$fit_capable[frontier$candidate_id == "c070"])[[1L]],
-    "score-diversity frontier retains an ineligible authority only as reference")
+    "score-diversity frontier retains both ineligible references explicitly")
+  check(identical(frontier$advancement_reason[frontier$candidate_id == "c069"],
+      "pre_r2_winner_reference") &&
+    !app_as_bool_vec(frontier$fit_capable[frontier$candidate_id == "c069"])[[1L]],
+    "pre-R2 winner is retained only as a labelled reference")
   check(identical(frontier$candidate_id[frontier$advancement_reason ==
       "numerical_winner"], "c001") &&
     app_as_bool_vec(frontier$fit_capable[frontier$advancement_reason ==
@@ -78,9 +87,14 @@ local({
     "role representatives are preserved")
   invalid_authority <- aggregate
   invalid_authority$hard_functional_pass_all[[n]] <- FALSE
-  reject(app_joint_normal_r2_select_frontier(invalid_authority, plan, contract),
+  reject(app_joint_normal_r2_select_frontier(invalid_authority, plan, test_contract),
     "functionally invalid historical authority rejected")
-  reject(app_joint_normal_r2_select_frontier(aggregate[1:40, ], plan, contract),
+  invalid_pre_r2 <- aggregate
+  invalid_pre_r2$hard_functional_pass_all[[n - 1L]] <- FALSE
+  reject(app_joint_normal_r2_select_frontier(invalid_pre_r2, plan, test_contract),
+    "functionally invalid pre-R2 winner rejected")
+  reject(app_joint_normal_r2_select_frontier(aggregate[1:40, ], plan,
+      test_contract),
     "undersized eligible frontier rejected")
 
   tmp <- tempfile("aoa_r2_"); dir.create(tmp)
@@ -133,7 +147,8 @@ local({
     fixture_path = fixture_manifest$fixture_path[[1L]], r2_worker_id = seq_len(n),
     origin_indices = "1;2;3;4;5;6;7;8;9;10", source_combined_rank = seq_len(n),
     r2_selection_reason = plan$r2_selection_reason, stringsAsFactors = FALSE)
-  r3 <- app_joint_normal_r2_make_r3_plan(frontier, candidate_plan, tmp, contract)
+  r3 <- app_joint_normal_r2_make_r3_plan(frontier, candidate_plan, tmp,
+    test_contract)
   check(nrow(r3) == 576L && length(unique(r3$candidate_id)) == 64L &&
     identical(sort(unique(r3$reservoir_seed_offset)), c(0L, 101L, 202L)),
     "R3 candidate-fixture-seed expansion")

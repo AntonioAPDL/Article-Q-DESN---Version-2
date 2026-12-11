@@ -1,0 +1,37 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_normal_local_expansion_v1,character,Single predeclared Normal Bridge local expansion control.
+identity,scenario_id,normal_bridge,character,Only authorized scenario.
+identity,required_scientific_head,e70124a1da864fa547e75fdcbf5efcdf5e15bfc3,character,Immutable scorer commit shared by R1A R1B and local workers.
+identity,required_scientific_branch,work/joint-qdesn-normal-r1a-v1-20261210,character,Immutable scientific source branch.
+identity,required_control_branch,work/joint-qdesn-normal-local-expansion-v1-20261210,character,Only authorized local-expansion control branch.
+freeze,required_r1b_plan_sha256,b431e2d53b52cc8ec7fa988034c48c1a03c38b048f1fbbfc1e056f87ee920641,character,Frozen tranche-B plan.
+freeze,required_r1b_final_manifest_sha256,4e65f0d3ad5ddd0f130a35e6067982958372bdfc31cc6782d0d4ecc14ad94dc5,character,Frozen R1B closeout manifest.
+freeze,required_r1b_decision_sha256,9a06a81f0d8adfe24e9e5af9fa6534cd2553e4299e9f003a7362ef99a8a7c014,character,Frozen R1B decision.
+freeze,required_r1b_postscreen_sha256,4957e84e43228ba8552c9bdaf60259d0e53407c50f41927eb24b828371aa9c0e,character,Frozen R1B boundary decision.
+freeze,required_r1ab_scores_sha256,1845873a37a4e691f8c7a8804dc4e55da6f6def5d222234222e8d1bb94833e0c,character,Frozen combined worker evidence.
+freeze,required_r1ab_aggregate_sha256,46c85ef593275f1a82192a783cedd291cbaf78c49ab72a3acaf330a76b08aee1,character,Frozen combined candidate evidence.
+freeze,required_r1b_terminal_workers,12288,integer,Required completed tranche-B workers.
+design,source_anchor_count,32,integer,Combined-screen top stable eligible anchors used equally.
+design,candidates_per_anchor,32,integer,Unique perturbations retained per anchor.
+design,proposal_multiplier,8,integer,Deterministic proposal oversupply before deduplication.
+design,local_candidate_count,1024,integer,Exact local candidate count.
+design,fixture_count,3,integer,Existing unprotected selector fixtures.
+design,local_worker_count,3072,integer,Exact local worker count.
+design,expanded_input_scale,0.0005;0.001;0.002;0.003;0.004;0.005;0.0075;0.01;0.015;0.02;0.03;0.05;0.075;0.10;0.15;0.25;0.50;1;2;3,numeric_vector,Low-scale expansion plus retained controls.
+design,local_response_lags,1;2;3;4;5;6;8;10;12;15;24,integer_vector,Short-memory neighborhood including the natural lower boundary.
+design,local_state_budgets,8;10;12;16;20;24;32;40;48;56;64;72;80;84,integer_vector,Joint-eligible local state budgets.
+design,alpha_grid,0.0005;0.001;0.0025;0.005;0.01;0.025;0.05;0.10;0.25;0.50;0.65;0.75;0.85;0.90;0.94;0.96;0.975;0.985;0.9925;0.9975;0.9995;0.99975;0.9999,numeric_vector,Anchor-relative leakage support with dense refinement near the observed upper boundary.
+design,alpha_lower,0.0005,numeric,Positive lower support retained for heterogeneous control proposals without forcing the unsupported lower endpoint.
+design,alpha_upper,0.9999,numeric,Expanded strict-subunit leakage endpoint retained for numerical stability.
+design,rho_grid,0.01;0.05;0.15;0.25;0.45;0.65;0.75;0.85;0.91;0.95;0.99;1.02;1.05;1.08;1.12;1.16;1.20,numeric_vector,Subcritical neighborhood and explicit supercritical controls without extending the frozen lower support.
+design,rho_lower,0.01,numeric,Frozen positive radius lower support.
+design,rho_upper,1.20,numeric,Frozen maximum supercritical radius.
+design,pi_lower,0.0005,numeric,Positive sparsity lower support.
+design,pi_upper,1,numeric,Sparsity upper support.
+decision,r2_candidate_ceiling,1024,integer,Maximum candidates entering ten-origin R2.
+decision,local_expansion_maximum,1,integer,No repeated local architecture expansion.
+runtime,maximum_physical_workers,15,integer,Maximum distinct Muscat physical workers.
+runtime,minimum_reserved_physical_cores,8,integer,Physical cores retained for concurrent frozen work and responsiveness.
+runtime,minimum_data_free_gib,80,numeric,Required durable data free space.
+runtime,minimum_available_memory_gib,128,numeric,Required available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

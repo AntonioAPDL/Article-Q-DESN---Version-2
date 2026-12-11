@@ -1,0 +1,58 @@
+section,name,value,type,description
+identity,control_version,joint_qdesn_normal_final_vb_v1,character,Normal Bridge final seven-level VB continuation.
+identity,scenario_id,normal_bridge,character,Only authorized scenario.
+source,required_scientific_head,e70124a1da864fa547e75fdcbf5efcdf5e15bfc3,character,Frozen scientific scorer commit.
+source,required_scientific_branch,work/joint-qdesn-normal-r1a-v1-20261210,character,Frozen scientific scorer branch.
+source,required_control_parent_head,c2424bbadf395a71407ed2c0872b4653429da06a,character,Frozen S1 closeout parent.
+source,required_control_branch,work/joint-qdesn-normal-final-vb-v1-20261211,character,Only authorized final-VB control branch.
+source,required_s1_module_sha256,5ecef25ed08ad43531a4f312bcfed80596679b268e2b85fcdb4c596b57ab296d,character,Frozen S1 implementation.
+source,required_s1_manifest_sha256,334bca348994b88b9eea6540bd4f015eee73479b9903c334952d646682d12b3a,character,Frozen S1 final manifest.
+source,required_s1_decision_sha256,b349d9674cf8051137bc4aac34070c462c907b02485f9c71199c93cada54c7e5,character,Frozen S1 decision.
+source,required_s1_selected_sha256,a1b7577b34212a58241f68ebd8c7e598aad8946fe8a786ce3990b829bd42dce7,character,Frozen S1 selected specification.
+source,required_execution_contract_sha256,2abe4cd7b4292468507982fb8e620c056934eba4fc4d904ec91f0d6e2d9851d7,character,Frozen scenario execution contract.
+source,required_architecture_manifest_sha256,b183112ba40b715c3f668c55f9ff5b62bc64a5f1a3cc377232ab5ca7f5b05509,character,Frozen T1 architecture-selection manifest.
+source,required_candidate_registry_sha256,f96a327d0cc1b8208849b90fcdf70916263ac91d4872c5e4ae93dad31f946feb,character,Frozen S1 challenger plan carrying the selected architecture and pure-DESN feature contract.
+source,required_source_contract_sha256,92371f45ad2c65969a1e369972eb82f74a510a67547d04b6c6b2681c0f7952b4,character,Frozen source campaign contract.
+source,required_source_base_contract_sha256,e4cf3b86bb096e8b4ba7bc73e1cf63fba0cab2b4127597011b2dc0f1dd3fd50d,character,Frozen stronger-window base contract.
+source,required_frozen_scenarios_sha256,acad9129eb0185499ee6a97efa38692c3e0daa7689e04ed8a9ef9a6426cefe4d,character,Frozen scenario registry and canonical article seed.
+scope,selected_model_id,m1_rank01_scale03,character,S1-selected model.
+scope,selected_candidate_id,normal_bridge__aoa_local1_v1_0429,character,S1-selected architecture.
+scope,article_seed,202607201,integer,Frozen canonical evaluation realization seed.
+scope,quantile_grid,0.05;0.10;0.25;0.50;0.75;0.90;0.95,numeric_vector,Frozen seven-level grid.
+scope,fit_rows,1300,integer,Development rows used by final VB.
+scope,evaluation_rows,990,integer,Protected rows retained for later scoring only.
+scope,expected_vb_components,17,integer,One Gaussian initializer plus sixteen quantile components.
+scope,expected_model_cells,4,integer,Independent and joint AL and exAL cells.
+prior,normal_rhs_tau0,0.01,numeric,S1-selected Gaussian RHS scale.
+prior,quantile_rhs_tau0,0.001,numeric,S1-selected AL RHS scale.
+prior,rhs_slab_mode,fixed,character,S1-selected fixed slab branch.
+prior,rhs_zeta2_fixed,0.01,numeric,S1-selected fixed slab scale.
+prior,joint_prior_translation,selected_fixed_slab_anchor_innovation_v1,character,Identity-preserving anchor and adjacent-difference translation.
+fit,vb_max_iter,500,integer,Final VB iteration cap.
+fit,vb_min_iter,50,integer,Minimum final VB iterations.
+fit,vb_tolerance,0.001,numeric,Final VB tolerance.
+fit,rhs_vb_inner,10,integer,RHS local-update iterations.
+fit,a_sigma,2,numeric,Scale prior shape.
+fit,b_sigma,1,numeric,Scale prior rate.
+fit,alpha_prior_sd_multiplier,4,numeric,Ordered-intercept prior scale multiplier.
+fit,exal_vb_method,VB1_structured_v,character,Structured exAL variational method.
+fit,quadrature_nodes,4;8;12,integer_vector,Structured exAL quadrature nodes.
+fit,quadrature_tolerance,0.00001,numeric,Structured exAL quadrature tolerance.
+inference,final_model_ids,independent_qdesn_rhs;joint_qdesn_rhs;independent_exqdesn_rhs;joint_exqdesn_rhs,character_vector,Four frozen final cells.
+inference,chains_per_cell,3,integer,Planned MCMC chains per cell.
+inference,al_n_iter,2000,integer,Planned AL MCMC iterations.
+inference,al_burn,500,integer,Planned AL burn-in.
+inference,exal_n_iter,4000,integer,Planned exAL MCMC iterations.
+inference,exal_burn,1000,integer,Planned exAL burn-in.
+inference,thin,2,integer,Planned MCMC thinning.
+inference,exal_method,M0_v_collapsed_support_logit,character,Required exact-M0 exAL kernel.
+inference,al_sigma_support,"(0,Inf)",character,Required positive unbounded AL scale support.
+gates,protected_selection_forbidden,true,logical,Evaluation outcomes cannot change the frozen selection.
+gates,automatic_mcmc_launch,false,logical,Final VB must close before MCMC launch.
+gates,scalar_convergence_is_hard_gate,false,logical,Finite stable functionals dominate scalar convergence labels.
+runtime,required_hostname,muscat.be.ucsc.edu,character,Authorized execution host.
+runtime,maximum_physical_workers,1,integer,Final VB packet is serial by dependency.
+runtime,minimum_reserved_physical_cores,8,integer,Minimum host reserve.
+runtime,minimum_data_free_gib,80,numeric,Minimum durable free storage.
+runtime,minimum_available_memory_gib,128,numeric,Minimum available memory.
+runtime,pinned_r_version,4.6.0,character,Required R runtime.

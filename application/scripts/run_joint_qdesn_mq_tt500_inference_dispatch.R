@@ -23,8 +23,9 @@ main <- function() {
     !length(system2("git", c("status", "--porcelain"), stdout = TRUE)),
     Sys.info()[["nodename"]] %in% c("muscat", "muscat.be.ucsc.edu"),
     system2("git", c("diff", "--quiet", bench_head, head, "--", "application/config",
-      "application/R", ":(exclude)application/R/joint_qdesn_mq_tt500_inference_dispatch.R",
-      "application/scripts/_joint_qdesn_mq_tt500_final_packets_bootstrap.R")) == 0L)
+      "application/R", shQuote(":(exclude)application/R/joint_qdesn_mq_tt500_inference_dispatch.R"),
+      "application/scripts/_joint_qdesn_mq_tt500_final_packets_bootstrap.R",
+      "application/scripts/benchmark_joint_qdesn_mq_tt500_final_packets.R")) == 0L)
   p <- app_tt500_policy(FALSE)
   if (stage == "finalize") {
     message("TT500_MQ_CAMPAIGN_VERIFIED ",

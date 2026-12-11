@@ -70,13 +70,43 @@ Muscat inputs and must be rebound and reverified for another host.
 The composition check reproduces the exact merge of the Normal and coverage
 heads, constrains the review delta, and runs historical source-guard tests on
 their own detached pinned trees (including the original mutation tests).
-It is not a full-suite pass for the new scientific tree. The historical
-appendix validator separately rejects a changed
-`application/R/joint_qdesn_stronger_window_campaign.R` under its old JOINT
-admission manifest. Preserve those protections. Before final integration,
-the coordinator should explicitly admit the exact reviewed scientific delta
-against the current main, review both source types and the frozen outputs,
-run the complete repository suite and compile the manuscript/supplement in
-isolation. Do not repin the old appendix snapshot to make a test pass or
-integrate the results one scenario at a time. No push to authoritative main
-or publication is part of this work.
+It is not a full-suite pass for the new scientific tree. The Python 3.11
+appendix check passed on a detached checkout of current main
+`ce54c280153723f97a2ad46dce33cedefbd8a505`. The same check fails on this
+review tree at the first byte pin for
+`application/R/joint_qdesn_stronger_window_campaign.R`. It is one of three
+modified files intersecting the old appendix admissions, along with
+`application/R/joint_qdesn_stronger_window_quantile.R` and
+`application/R/joint_qvp_qdesn.R`.
+
+Do not use the whole accumulated research history as an implicit allowlist:
+the candidate differs from current main by 1,248 additions and ten
+modifications. In the final integration lane:
+
+1. Project the final packet and its minimum verified regeneration/provenance
+   surface. Keep historical screening and replicated development branches
+   available as pinned sources, not automatic publication changes.
+2. If final source changes must coexist with old pinned evidence, verify the
+   historical sources at the immutable publication commit and separately
+   admit the exact new source identities (path, mode, blob, SHA-256 and
+   ancestry). Test changed bytes, added/untracked paths, deletions, dirty
+   index, wrong pins and unexpected historical replacements. Do not repin or
+   skip the historical validation.
+3. Review the complete eight-scenario packet and diagnostics, run the complete
+   repository suite, and compile the manuscript/supplement in isolation before
+   one final integration. No push to authoritative main or publication is part
+   of this work.
+
+## Verified locally
+
+- Historical functional coverage: 15 focused checks. Single-quantile coverage:
+  nine. Normal scoring: 29 behavior checks and 34 frozen-source checks.
+- Review scoring: score-identity test and seven rejected artifact/key mutations.
+- Composition check and six historical guard invocations passed. The
+  historical v3 wrapper's printed mutation count is informational; the
+  dedicated v3 test actually exercises five rejection cases.
+- Coverage sealed with 72 cells, 1,296 summary rows and no forecast replay or
+  model refit. The atlas has 41 pages. Weighted median MQ MCMC coverage is
+  73.3% for fitted quantile bands and 95.1% for forecast quantile bands. The
+  respective model/scenario ranges are 56.5% to 90.3% and 78.5% to 99.7%.
+  These are descriptive across the saved cells, not a calibration guarantee.

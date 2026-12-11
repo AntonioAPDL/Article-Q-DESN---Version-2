@@ -41,13 +41,12 @@ app_tt500_packet <- function(dest, files) {
 
 app_tt500_registry <- function(id, p) {
   if (!p$smoke) return(app_joint_aoa_candidate_registry(id))
-  axes <- app_joint_aoa_read_axes()
-  x <- app_joint_aoa_generic_point(rep(.15, 16), "global_unseen", axes, 25429L, id)
-  x$candidate_id <- "generated_smoke"
-  x$tranche <- "A"
-  x$joint_backend_eligible <- TRUE
-  x$source_candidate_role <- "generated_smoke"
-  x
+  data.frame(scenario_id = id, candidate_id = "generated_smoke", tranche = "A",
+    source_candidate_role = "generated_smoke", joint_backend_eligible = TRUE,
+    architecture_signature = "generated_D2_4x3", D = 2L, n = "4;3",
+    n_tilde = "4", retained_state_budget = 7L, response_lags = 5L,
+    exogenous_lags = 0L, alpha = "0.4;0.6", rho = "0.7;0.8", pi_w = "1;1",
+    pi_in = "1;1", input_scale = 0.1, reservoir_seed = 86549L)
 }
 
 app_tt500_inputs <- function(root, id, p) {
@@ -176,7 +175,7 @@ app_tt500_score_task <- function(row, input, p) {
     score$vb_final_delta <- s$final_delta
   }
   if (isTRUE(s$recursive_state_finite) &&
-      all(is.finite(unlist(score[c("train", "h1", "loss", "realized", "condition")])))) {
+      all(is.finite(unlist(score[c("train", "h1", "loss", "realized")])))) {
     score$status <- "pass"
   } else score$reason <- "nonfinite_functional_or_design"
   score
@@ -327,8 +326,17 @@ app_tt500_screen <- function(root, id, ctx, p, cpus, head, initial_batch = FALSE
     if (reference$tranche == "A") ridge <- rbind(ridge, base)
   }
   ridge_gate <- function(x) {
+    admissible <- r$candidate_id[app_as_bool_vec(r$joint_backend_eligible)]
+    if (!p$smoke) {
+      diagnostics <- if (exists("r3", inherits = FALSE)) r3 else ridge
+      reviewed <- tapply(is.finite(diagnostics$condition) &
+        diagnostics$saturation <= p$base$max_state_saturation &
+        diagnostics$condition <= p$base$max_condition_number,
+        diagnostics$candidate_id, function(z) all(z %in% TRUE))
+      admissible <- intersect(admissible, names(reviewed)[reviewed])
+    }
     x$fit_capable <- x$fit_capable &
-      x$candidate_id %in% r$candidate_id[app_as_bool_vec(r$joint_backend_eligible)] &
+      x$candidate_id %in% admissible &
       x$train <= mean(base$train) + max(p$science$median_absolute_margin,
         abs(mean(base$train)) * p$science$median_relative_margin) &
       x$h1 <= mean(base$h1) + max(p$science$horizon1_absolute_margin,

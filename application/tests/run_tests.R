@@ -266,6 +266,8 @@ run_standalone_glofas_test("application/tests/test_joint_qdesn_student_t_r1a_v1_
 run_standalone_glofas_test("application/tests/test_joint_qdesn_gaussian_mixture_r1a_v1.R")
 run_standalone_glofas_test("application/tests/test_joint_qdesn_gaussian_mixture_r1a_v1_source_guard.R")
 run_standalone_glofas_test("application/tests/test_joint_qdesn_exal_diagnostic_remediation_v1.R")
+run_standalone_glofas_test("application/tests/test_joint_qdesn_functional_coverage_v1.R")
+run_standalone_glofas_test("application/tests/test_single_quantile_functional_coverage_v1.R")
 run_standalone_glofas_test("application/tests/test_joint_qdesn_nonlinear_r1a_v1.R")
 run_standalone_glofas_test("application/tests/test_joint_qdesn_nonlinear_r1a_v1_source_guard.R")
 source(app_path("application/tests/test_joint_qdesn_recursive_dgp_oracle.R"))

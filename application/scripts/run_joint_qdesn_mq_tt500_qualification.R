@@ -24,12 +24,48 @@ main <- function() {
     !length(git("status", "--porcelain")), !anyNA(cpus), !anyDuplicated(cpus),
     all((cpus + 1L) %in% parallel::mcaffinity()))
   p <- app_tt500_policy(mode == "smoke")
+  if (!p$smoke) {
+    stopifnot(Sys.info()[["nodename"]] %in% c("muscat", "muscat.be.ucsc.edu"),
+      length(cpus) <= 3L)
+    topology <- read.csv(text = system2("lscpu", "-p=CPU,CORE,SOCKET,ONLINE",
+      stdout = TRUE), header = FALSE, comment.char = "#")
+    online <- topology[topology[[4L]] == "Y", ]
+    core <- setNames(paste(online[[2L]], online[[3L]], sep = ":"), online[[1L]])
+    selected <- unname(core[as.character(cpus)])
+    upstream_cores <- unname(core[as.character(c(4,8,12,17,20,21,23,24,25,27,28,29))])
+    stopifnot(!anyNA(selected), !anyDuplicated(selected), !any(selected %in% upstream_cores))
+    capacity <- function() {
+      ps <- read.table(text = system2("ps", c("-eLo", "psr=,pcpu="), stdout = TRUE))
+      busy <- unique(unname(core[as.character(ps[[1L]][ps[[2L]] >= 25])]))
+      mem <- grep("^MemAvailable:", readLines("/proc/meminfo"), value = TRUE)
+      mem <- as.numeric(strsplit(trimws(mem), "[[:space:]]+")[[1L]][[2L]])
+      disk <- system2("df", c("-Pk", shQuote(dirname(root))), stdout = TRUE)
+      free <- as.numeric(strsplit(trimws(tail(disk, 1L)), "[[:space:]]+")[[1L]][[4L]])
+      !any(selected %in% busy) &&
+        length(setdiff(unique(unname(core)), c(busy, selected, upstream_cores))) >= 8L &&
+        mem >= 128 * 1024^2 && free >= 80 * 1024^2
+    }
+  } else capacity <- function() TRUE
   id <- app_joint_sw_read_registry()$scenario_id
   if (p$smoke) id <- "persistent_heavy_tail"
   left <- id
+  app_ensure_dir(root)
+  job <- file.path(root, "campaign")
+  frozen <- list(head = head, upstream = upstream, predecessor = predecessor,
+    mode = mode, scenarios = id)
+  if (!dir.exists(job)) app_tt500_publish(job, function(tmp)
+    saveRDS(frozen, file.path(tmp, "identity.rds")))
+  app_tt500_packet(job, "identity.rds")
+  stopifnot(identical(readRDS(file.path(job, "identity.rds")), frozen))
+  message("TT500 qualification ", mode, " source=", head, " CPUs=", paste(cpus, collapse = ","))
   repeat {
     ready <- left[file.exists(file.path(upstream, left, "rhs_shortlist", "DONE"))]
     if (length(ready)) {
+      if (!capacity()) {
+        message("Ready shortlist(s), but core/memory/disk admission is blocked; waiting")
+        Sys.sleep(120)
+        next
+      }
       for (scenario in ready) {
         app_tt500q_run(root, upstream, scenario, p, cpus, head, predecessor)
         invisible(gc())

@@ -82,7 +82,7 @@ rejection when score and quantile functionals remain finite and stable.
 The best three supported fit-capable profiles advance. M1 then freezes, but
 does not launch, a 54-row T1 plan for levels 0.05 and 0.95 on three fresh,
 unprotected DGP fixtures and the same three reservoir seeds. The planned T1
-fixture seeds are `202741500`, `202741501`, and `202741502`, disjoint from the
+fixture seeds are `202691500`, `202691501`, and `202691502`, disjoint from the
 selector seeds `202681500`, `202681501`, and `202681502`.
 
 ## Execution gates

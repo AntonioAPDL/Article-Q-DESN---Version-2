@@ -14,7 +14,13 @@ git check-ignore -q "$root"
 [[ -z $(git status --porcelain) ]]
 head=$(git rev-parse HEAD)
 benchmark_head=4a6e7276da98640324422f622011c1a5ece1917c
+benchmark_84_head=4ab425df8b9e62d7d5b5985af9bfa0a4e4faf766
+[[ $head == "$benchmark_84_head" ]]
 git diff --quiet "$benchmark_head" "$head" -- application/R application/config application/scripts/_joint_qdesn_mq_tt500_final_packets_bootstrap.R application/scripts/benchmark_joint_qdesn_mq_tt500_final_packets.R
+# These generated runs straddled a shell-only change. Refuse a mismatched
+# benchmark at startup so the watcher cannot sit idle behind an invalid gate.
+[[ $(<"$bench/width_42/COMPLETE") == "$benchmark_head" &&
+   $(<"$bench/width_84/COMPLETE") == "$benchmark_84_head" ]]
 mkdir -p "$root"
 exec 9>"$root/controller.lock"
 flock -n 9
@@ -22,16 +28,13 @@ r=/data/jaguir26/local/opt/R/4.6.0/bin/Rscript
 mapfile -t scenarios < <(tail -n +2 application/config/joint_qdesn_stronger_window_registry_v1.csv | cut -d, -f2)
 [[ ${#scenarios[@]} == 8 ]]
 capacity() {
-  [[ -f "$bench/width_42/COMPLETE" && -f "$bench/width_84/COMPLETE" ]] || return 1
-  [[ $(<"$bench/width_42/COMPLETE") == "$benchmark_head" &&
-     $(<"$bench/width_84/COMPLETE") == "$benchmark_head" ]] || return 1
   [[ $(df -Pk "$root" | awk 'END {print int($4/1048576)}') -ge 80 ]] || return 1
   [[ $(awk '/^MemAvailable:/ {print int($2/1048576)}' /proc/meminfo) -ge 128 ]] || return 1
   awk -F, -v cpu="$cpu" '
     FNR==NR && $1 !~ /^#/ && $4=="Y" { phys[$1]=$2 ":" $3; cores[phys[$1]]=1; next }
     FNR==NR {next}
     { n=split($0,p,/[[:space:]]+/); if (p[n]+0>=25 && p[n-1] in phys) busy[phys[p[n-1]]]=1 }
-    END { n=split("4,8,12,17,20,21,23,24,25,27,28,29,7,9,31,10,13", a,",")
+    END { n=split("4,8,12,17,20,21,23,24,25,27,28,29,7,9,31,10,13,3,11", a,",")
       for(i=1;i<=n;i++) reserved[phys[a[i]]]=1
       key=phys[cpu]
       if (key=="" || key in busy || key in reserved) exit 1

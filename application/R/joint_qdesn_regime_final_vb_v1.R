@@ -570,6 +570,8 @@ app_joint_regime_fvb_run <- function(root, control_root, worker_id = 1L) {
     "final VB component or fit-functional gate failed")
   packet_path <- file.path(tmp, "vb_packet.rds")
   saveRDS(result$packet, packet_path, version = 3L, compress = "xz")
+  diagnostics <- app_joint_shared_quantile_write_diagnostic_sidecars(
+    result$full, contract$tau, tmp)
   warnings <- data.frame(warning_index = seq_along(captured$warnings),
     warning_message = as.character(captured$warnings), stringsAsFactors = FALSE)
   provenance <- data.frame(scientific_head = contract$scientific_head,
@@ -586,7 +588,8 @@ app_joint_regime_fvb_run <- function(root, control_root, worker_id = 1L) {
     fit = app_write_csv(fit$summary, file.path(tmp, "fit_summary.csv")),
     levels = app_write_csv(fit$levels, file.path(tmp, "fit_level_summary.csv")),
     warnings = app_write_csv(warnings, file.path(tmp, "warnings.csv")),
-    provenance = app_write_csv(provenance, file.path(tmp, "provenance.csv")))
+    provenance = app_write_csv(provenance, file.path(tmp, "provenance.csv")),
+    diagnostics)
   app_joint_shared_write_manifest(tmp, files)
   verified <- app_joint_shared_verify_manifest(tmp, file.path(tmp, "artifact_manifest.csv"))
   app_joint_regime_fvb_require(nrow(verified) == length(files) && all(verified$verified),

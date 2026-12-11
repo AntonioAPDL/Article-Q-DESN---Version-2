@@ -177,7 +177,13 @@ app_joint_ptoa_fit_final_vb <- function(root) {
     "AL", base, contract)
   joint_exal <- app_joint_ptoa_joint_vb(design, normals, independent_exal, exal_arm,
     "exAL", base, contract)
-  list(
+  full <- list(
+    independent_qdesn_rhs = independent_al,
+    independent_exqdesn_rhs = independent_exal,
+    joint_qdesn_rhs = joint_al,
+    joint_exqdesn_rhs = joint_exal
+  )
+  packet <- list(
     independent_qdesn_rhs = lapply(al, app_joint_shared_quantile_compact_fit),
     independent_exqdesn_rhs = lapply(exal, app_joint_shared_quantile_compact_fit),
     joint_qdesn_rhs = app_joint_shared_quantile_compact_fit(joint_al),
@@ -185,6 +191,7 @@ app_joint_ptoa_fit_final_vb <- function(root) {
     normal_by_tau = normals, prior_profile = profile,
     joint_prior_by_family = arms,
     candidate_id = candidate$candidate_id[[1L]])
+  list(packet = packet, full = full)
 }
 
 app_joint_ptoa_run_final_vb <- function(root, worker_id = 1L) {
@@ -203,7 +210,8 @@ app_joint_ptoa_run_final_vb <- function(root, worker_id = 1L) {
     writeLines("failed", file.path(out, "FAILED")); unlink(tmp, recursive = TRUE, force = TRUE)
     stop(conditionMessage(captured), call. = FALSE)
   }
-  packet <- captured$value
+  result <- captured$value
+  packet <- result$packet
   components <- c(packet$independent_qdesn_rhs, packet$independent_exqdesn_rhs,
     list(packet$joint_qdesn_rhs, packet$joint_exqdesn_rhs))
   models <- c(rep("independent_qdesn_rhs", 7L),
@@ -237,11 +245,14 @@ app_joint_ptoa_run_final_vb <- function(root, worker_id = 1L) {
   }
   packet_path <- file.path(tmp, "vb_packet.rds")
   saveRDS(packet, packet_path, version = 3L, compress = "xz")
+  diagnostics <- app_joint_shared_quantile_write_diagnostic_sidecars(
+    result$full, app_joint_ptoa_read_contract()$tau, tmp)
   warnings <- data.frame(warning_index = seq_along(captured$warnings),
     warning_message = as.character(captured$warnings), stringsAsFactors = FALSE)
   app_joint_ptoa_seal_worker(tmp, out, c(packet = packet_path,
     summary = app_write_csv(summary, file.path(tmp, "summary.csv")),
-    warnings = app_write_csv(warnings, file.path(tmp, "warnings.csv"))))
+    warnings = app_write_csv(warnings, file.path(tmp, "warnings.csv")),
+    diagnostics))
 }
 
 app_joint_ptoa_model_metadata <- function(model_id) {

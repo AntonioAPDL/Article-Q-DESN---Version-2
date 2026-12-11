@@ -27,8 +27,11 @@ main <- function() {
     system2("git", c("check-ignore", "-q", shQuote(output))) == 0L,
     smoke || !length(git("status", "--porcelain")),
     smoke || Sys.info()[["nodename"]] == "muscat.be.ucsc.edu")
+  # Native KDE closures must serialize with a stable namespace, not capture
+  # the private driver frame that later holds the protected scoring fixture.
+  assign("control_root", control_root, envir = .GlobalEnv)
   source(file.path(control_root, "application/scripts",
-    "_joint_qdesn_rnnc_all_scenario_fixed_seed_v1_bootstrap.R"), local = TRUE)
+    "_joint_qdesn_rnnc_all_scenario_fixed_seed_v1_bootstrap.R"), local = .GlobalEnv)
   app_rnnc_all_load_external_source(module_root, control_root)
   ctl <- app_rnnc_all_contract(control_root)
   p <- app_tt500_policy(smoke)
@@ -70,9 +73,7 @@ main <- function() {
   row <- app_joint_mq_tt500_dgp_row(app_joint_sw_derived_dgp_registry(registry = info))
   row$seed <- if (smoke) info$selector_seed_base + 884401L else info$article_seed
   row$seed_role <- if (smoke) "rnnc_tt500_generated_only" else "rnnc_tt500_fit_projection"
-  fixture <- app_joint_qdesn_fixture_from_registry_row(row)
-  fixture$registry_row <- row
-  view <- app_tt500_rnnc_fit_view(fixture, p$base)
+  view <- app_tt500_rnnc_fit_view(app_joint_qdesn_fixture_from_registry_row(row), p$base)
   if (!smoke) {
     old <- app_tt500_archive_source(archive, scenario)
     matched <- app_joint_review_design_fit(if (old$old) old$read("context.rds")$design else
@@ -98,9 +99,9 @@ main <- function() {
     archive = if (smoke) "generated_only" else sha,
     selection = selected_sha, seed = seed, budgets = ct)
   out <- file.path(output, scenario)
-  # The native helpers are local to this script, including in forked workers.
-  source("application/R/joint_qdesn_mq_tt500_rnnc_final.R", local = TRUE)
   final <- app_tt500_rnnc_final_fits(out, view, spec, ct, binding, cpus)
+  fixture <- app_joint_qdesn_fixture_from_registry_row(row)
+  fixture$registry_row <- row
   map <- app_joint_mq_window_map(p$base$protected)
   if (smoke) {
     sim <- app_joint_recursive_dgp_shard(fixture, map, 32L, 3401L)$response

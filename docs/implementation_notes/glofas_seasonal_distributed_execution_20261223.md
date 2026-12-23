@@ -60,6 +60,11 @@ when decision gates can stop the work today.
    failure to Muscat until Jerez's receipt and lock have been checked.
    Use fresh `run` only after a previous controller has released its lock;
    `handoff` is only for the original live controller, not ordinary resume.
+   Pace incoming SSH and rsync connections, with bounded recovery for
+   clear pre-authentication refusals and transient file transfers. Never
+   automatically replay an ambiguous fit disconnect. Preserve the first
+   assignment and failure receipt; resume under a new assignment only
+   after the original workers drain and both sides are reconciled.
 
 ## Monitoring
 

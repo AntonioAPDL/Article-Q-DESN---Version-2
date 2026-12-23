@@ -16,6 +16,7 @@ import signal
 import socket
 import subprocess
 import tempfile
+import threading
 import time
 
 
@@ -29,6 +30,8 @@ FIT_FILES = ("fit.csv", "forecast.csv", "trace.csv")
 FIT_RECEIPT = "fit.sha256"
 ANCHORS = {"input": "7b538744705b33e7e612e46dc15a43541e8d17a3",
            "readout": "cdd891b63d429100550d2603bcb2ff91121350a4"}
+CONNECTION_LOCK = threading.Lock()
+NEXT_CONNECTION = 0.0
 
 
 def load(root):
@@ -44,12 +47,39 @@ def require(ok, why):
         raise RuntimeError(why)
 
 
+def pace_connection():
+    global NEXT_CONNECTION
+    with CONNECTION_LOCK:
+        time.sleep(max(0, NEXT_CONNECTION - time.monotonic()))
+        NEXT_CONNECTION = time.monotonic() + 0.55
+
+
+def connect(run, retryable):
+    # Pace authentication bursts. Never replay an ambiguous fit disconnect.
+    for delay in (0, 2, 5):
+        time.sleep(delay)
+        pace_connection()
+        try:
+            return run()
+        except subprocess.CalledProcessError as exc:
+            if delay == 5 or not retryable(exc):
+                if exc.stderr:
+                    print(exc.stderr, flush=True)
+                raise
+
+
 def remote(command, **kwargs):
-    return subprocess.run([*SSH, JEREZ, command], check=True, **kwargs)
+    if kwargs.pop("capture_output", False):
+        kwargs["stdout"] = subprocess.PIPE
+    kwargs.update(stderr=subprocess.PIPE, text=True)
+    return connect(lambda: subprocess.run([*SSH, JEREZ, command], check=True, **kwargs),
+                   lambda e: e.returncode == 255 and "kex_exchange_identification:" in (e.stderr or ""))
 
 
 def sync(sources, destination):
-    subprocess.run(["rsync", "-rt", "-e", shlex.join(SSH), *map(str, sources), str(destination)], check=True)
+    args = ["rsync", "-rt", "-e", shlex.join(SSH), *map(str, sources), str(destination)]
+    connect(lambda: subprocess.run(args, check=True, text=True, stderr=subprocess.PIPE),
+            lambda e: e.returncode in (10, 12, 30, 35, 255))
 
 
 def packet_name(job):

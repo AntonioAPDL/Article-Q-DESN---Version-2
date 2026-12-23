@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import Mock, patch
 
 
 root = Path(__file__).resolve().parents[2]
@@ -22,6 +23,22 @@ m = d.load(root)
 
 
 class DispatchTests(unittest.TestCase):
+    def test_preauth_is_retried_but_ambiguous_disconnect_is_held(self):
+        ok = Mock()
+        exchange = subprocess.CalledProcessError(
+            255, "ssh", stderr="kex_exchange_identification: Connection closed by remote host")
+        ambiguous = subprocess.CalledProcessError(255, "ssh", stderr="Connection lost")
+        with patch.object(d.subprocess, "run", side_effect=[exchange, ok]) as run, \
+                patch.object(d, "pace_connection") as pace, patch.object(d.time, "sleep"):
+            self.assertIs(d.remote("fit", capture_output=True, text=True), ok)
+            self.assertEqual(run.call_count, 2)
+            self.assertEqual(pace.call_count, 2)
+        with patch.object(d.subprocess, "run", side_effect=ambiguous) as run, \
+                patch.object(d, "pace_connection"), patch.object(d.time, "sleep"), patch("builtins.print"):
+            with self.assertRaises(subprocess.CalledProcessError):
+                d.remote("fit")
+            self.assertEqual(run.call_count, 1)
+
     def test_partition_exactly_once_and_preserve_receipts(self):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)

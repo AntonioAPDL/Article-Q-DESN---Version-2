@@ -56,6 +56,12 @@ app_qdesn_lag_buffer <- function(y_history, m_input) {
 # latent-path configs that put ppt and soil lags inside the reservoir input.
 # Response-only configs keep using the package-side Q-DESN design builder.
 
+app_qdesn_calendar_value <- function(date, period, wave) {
+  days <- as.numeric(as.Date(date) - as.Date("1970-01-01"))
+  angle <- 2 * pi * (days %% period) / period
+  switch(wave, sin = sin(angle), cos = cos(angle), stop("Invalid calendar basis."))
+}
+
 app_qdesn_reservoir_input_spec <- function(cfg) {
   contract <- app_feature_contract(cfg)
   output_lags <- as.integer(contract$reservoir_input$output_lags %||% integer(0))
@@ -64,6 +70,7 @@ app_qdesn_reservoir_input_spec <- function(cfg) {
   auxiliary_lags <- contract$reservoir_input$auxiliary_lags %||% list()
   auxiliary_lags <- auxiliary_lags[vapply(auxiliary_lags, length, integer(1L)) > 0L]
   dlm_components <- contract$reservoir_input$dlm_components %||% list(enabled = FALSE)
+  calendar <- contract$reservoir_input$calendar_periods_days
 
   columns <- character(0)
   info <- list()
@@ -122,6 +129,14 @@ app_qdesn_reservoir_input_spec <- function(cfg) {
       )
       k <- k + 1L
     }
+  }
+  if (length(calendar)) {
+    waves <- rep(c("sin", "cos"), length(calendar))
+    calendar_cols <- paste("calendar", rep(names(calendar), each = 2L), waves, sep = "_")
+    columns <- c(columns, calendar_cols)
+    info[[k]] <- data.frame(column_name = calendar_cols, input_block = "calendar",
+      variable = calendar_cols, lag = 0L, period_days = rep(unname(calendar), each = 2L),
+      wave = waves, stringsAsFactors = FALSE)
   }
   if (!length(columns)) {
     stop("Reservoir input contract produced zero non-bias input columns.", call. = FALSE)
@@ -265,6 +280,10 @@ app_qdesn_reservoir_input_row <- function(
       if (n_future) J[j, ] <- looked$derivative
       role <- looked$role
       source <- looked$source
+    } else if (identical(input_block, "calendar")) {
+      values[[j]] <- app_qdesn_calendar_value(target_date, info$period_days[[j]], info$wave[[j]])
+      role <- "deterministic_calendar"
+      source <- "target_date"
     } else if (identical(input_block, "dlm_component_lag")) {
       stop(
         "DLM-augmented reservoir inputs are currently historical-screening features and cannot be used in latent-path continuation.",
@@ -409,7 +428,13 @@ app_qdesn_compile_future_input_contract <- function(
       }
     }
 
-    cov_cols <- setdiff(seq_len(m), y_cols)
+    calendar_cols <- which(info$input_block == "calendar")
+    for (j in calendar_cols) {
+      values[[j]] <- app_qdesn_calendar_value(future_dates[[h]], info$period_days[[j]], info$wave[[j]])
+      roles[[j]] <- "deterministic_calendar"
+      sources[[j]] <- "target_date"
+    }
+    cov_cols <- setdiff(seq_len(m), c(y_cols, calendar_cols))
     if (length(cov_cols)) {
       if (is.null(timeline) || !nrow(timeline)) {
         stop("Compiled reservoir inputs require a covariate timeline.", call. = FALSE)
@@ -593,6 +618,13 @@ app_qdesn_reservoir_input_matrix <- function(panel, cfg, spec = NULL) {
         n_covariate = 0L,
         roles = "historical_usgs;initial_zero_padding",
         stringsAsFactors = FALSE
+      )
+    } else if (identical(input_block, "calendar")) {
+      X[, j] <- app_qdesn_calendar_value(history_dates, spec$info$period_days[[j]], spec$info$wave[[j]])
+      summaries[[j]] <- data.frame(
+        column_name = spec$columns[[j]], input_block = "calendar", variable = variable,
+        lag = 0L, n_rows = n, n_initial_zero_padding = 0L, n_history = 0L,
+        n_covariate = 0L, roles = "deterministic_calendar", stringsAsFactors = FALSE
       )
     } else if (identical(input_block, "covariate_lag")) {
       if (is.null(covariate_timeline) || !nrow(covariate_timeline)) {
@@ -933,12 +965,30 @@ app_qdesn_roll_article_reservoir <- function(input_matrix, reservoir, meta) {
   list(X_all = X_all, H_all = H)
 }
 
+app_qdesn_article_reservoir_for_spec <- function(cfg, seed, spec) {
+  n_calendar <- sum(spec$info$input_block == "calendar")
+  old_width <- spec$m_input - n_calendar
+  out <- app_qdesn_generate_article_reservoir(cfg, seed = seed, m_input = old_width)
+  if (!n_calendar) return(out)
+  # A separate stream preserves the original Win and W, and nested bases share
+  # the same added columns. Dense columns have the same variance as sparse Win.
+  extension_seed <- as.integer((as.double(seed) + 1000003) %% .Machine$integer.max)
+  extra <- withr::with_seed(extension_seed, matrix(
+    stats::rnorm(out$n[[1L]] * n_calendar, sd = sqrt(out$pi_in[[1L]])),
+    nrow = out$n[[1L]], ncol = n_calendar
+  ))
+  out$Win[[1L]] <- cbind(out$Win[[1L]], extra)
+  out$m_input <- spec$m_input
+  out
+}
+
 app_qdesn_build_article_design_full <- function(panel, cfg, seed = NULL, drop = NULL) {
   spec <- app_qdesn_reservoir_input_spec(cfg)
   if (!length(spec$output_lags) &&
       !isTRUE(spec$uses_covariates) &&
       !isTRUE(spec$uses_auxiliary_lags %||% FALSE) &&
-      !isTRUE(spec$uses_dlm_components %||% FALSE)) {
+      !isTRUE(spec$uses_dlm_components %||% FALSE) &&
+      !any(spec$info$input_block == "calendar")) {
     stop("Article-side reservoir design requires at least one historical reservoir input contract.", call. = FALSE)
   }
   seed <- suppressWarnings(as.integer(seed %||% (cfg$reservoir %||% list())$seed %||% 20260513L))
@@ -995,7 +1045,7 @@ app_qdesn_build_article_design_full <- function(panel, cfg, seed = NULL, drop = 
     history_dates = as.Date(panel$target_date),
     y_history = as.numeric(panel$y_transformed)
   )
-  reservoir <- app_qdesn_generate_article_reservoir(cfg, seed = seed, m_input = spec$m_input)
+  reservoir <- app_qdesn_article_reservoir_for_spec(cfg, seed, spec)
   rolled <- app_qdesn_roll_article_reservoir(input$X, reservoir, meta)
   requested_drop <- as.integer(drop %||% (cfg$reservoir %||% list())$washout %||% 0L)
   if (!is.finite(requested_drop)) requested_drop <- 0L

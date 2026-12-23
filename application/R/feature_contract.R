@@ -228,6 +228,17 @@ app_feature_contract_parse_dlm_components <- function(
   )
 }
 
+app_qdesn_calendar_periods <- function(x = NULL) {
+  if (!length(x)) return(numeric())
+  x <- unlist(x, use.names = TRUE)
+  if (!is.numeric(x) || is.null(names(x)) || anyNA(names(x)) ||
+      any(!grepl("^[a-z][a-z0-9_]*$", names(x))) ||
+      anyDuplicated(names(x)) || anyDuplicated(x) || any(!is.finite(x) | x < 2)) {
+    stop("Calendar periods must be distinct, named finite periods of at least two days.", call. = FALSE)
+  }
+  x
+}
+
 app_feature_contract <- function(cfg) {
   fc <- cfg$feature_contract %||% cfg$features %||% list()
   has_new_contract <- length(fc) > 0L
@@ -255,6 +266,7 @@ app_feature_contract <- function(cfg) {
     default_lags = reservoir_output_lags,
     has_new_contract = has_new_contract
   )
+  calendar <- app_qdesn_calendar_periods(reservoir_input$calendar_periods_days)
 
   readout <- fc$readout %||% list()
   legacy_readout_intercept <- isTRUE((cfg$reservoir %||% list())$add_bias %||% FALSE)
@@ -290,14 +302,14 @@ app_feature_contract <- function(cfg) {
   list(
     version = as.character(fc$version %||% "0.1"),
     has_new_contract = has_new_contract,
-    reservoir_input = list(
+    reservoir_input = c(list(
       internal_bias = isTRUE(reservoir_input$internal_bias %||% TRUE),
       output_lags = reservoir_output_lags,
       covariate_lags = reservoir_covariate_lags,
       auxiliary_lags = reservoir_auxiliary_lags,
       dlm_components = reservoir_dlm_components,
       standardize = isTRUE(reservoir_input$standardize %||% (cfg$reservoir$standardize_inputs %||% FALSE))
-    ),
+    ), if (length(calendar)) list(calendar_periods_days = calendar)),
     readout = list(
       add_intercept = isTRUE(readout$add_intercept %||% legacy_readout_intercept),
       include_reservoir_state = isTRUE(readout$include_reservoir_state %||% TRUE),

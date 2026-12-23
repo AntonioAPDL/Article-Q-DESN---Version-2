@@ -512,6 +512,13 @@ app_glofas_search2_light_state_diagnostics <- function(design, seed = 1L) {
 
 app_glofas_search2_resolve_rhs_tau0 <- function(job_row, ridge_fit, p, n_fit) {
   mode <- as.character(job_row$prior_mode[[1L]] %||% "legacy_tau0")
+  if (identical(mode, "fixed_control_tau0")) {
+    tau0 <- as.numeric(job_row$fixed_control_tau0)
+    if (length(tau0) != 1L || !is.finite(tau0) || tau0 <= 0) {
+      stop("A matched seasonal comparison requires a positive fixed control tau0.", call. = FALSE)
+    }
+    return(tau0)
+  }
   if (identical(mode, "legacy_tau0")) {
     return(if (identical(as.character(job_row$target[[1L]]), "reference")) 1 else 0.001)
   }
@@ -550,10 +557,10 @@ app_glofas_search2_coefficient_diagnostics <- function(design, fit, top_n = 50L)
   list(top = table[keep, , drop = FALSE], activity = activity)
 }
 
-app_glofas_search2_prepare_fit_inputs <- function(model_packet, job_row) {
+app_glofas_search2_prepare_fit_inputs <- function(model_packet, job_row, base_cfg = app_glofas_search2_base_cfg()) {
   job_row <- job_row[1L, , drop = FALSE]
   design <- app_glofas_oracle_build_part1_design(
-    app_glofas_search2_base_cfg(), job_row, model_packet$panel_bundle
+    base_cfg, job_row, model_packet$panel_bundle
   )
   method <- as.character(job_row$method[[1L]])
   warm_path <- as.character(app_glofas_normal_part1_row_value(job_row, "ridge_warm_start_path", NA_character_))

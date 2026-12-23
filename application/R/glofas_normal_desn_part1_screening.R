@@ -249,6 +249,10 @@ app_glofas_normal_part1_make_cfg <- function(
       allow_smoothed_predictive = isTRUE(dlm_extension$allow_smoothed_predictive %||% FALSE)
     )
   }
+  # The base config may opt into deterministic date inputs without changing
+  # the historical lag contract or adding a direct readout regressor.
+  calendar <- (base_cfg$feature_contract$reservoir_input %||% list())$calendar_periods_days
+  if (length(calendar)) reservoir_input$calendar_periods_days <- calendar
 
   cfg$feature_contract <- list(
     version = if (isTRUE(dlm_extension$enabled %||% FALSE)) "glofas_normal_part1_v0.2_dlm_augmented" else "glofas_normal_part1_v0.1",

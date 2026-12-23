@@ -72,6 +72,11 @@ def clean_head():
     return git("rev-parse", "HEAD")
 
 
+def r_version():
+    return subprocess.check_output(["Rscript", "--version"],
+                                   text=True, stderr=subprocess.STDOUT).strip()
+
+
 def prepare(root, source, seal):
     head = clean_head()
     artifact_manifest = source / "tables/artifact_manifest.csv"
@@ -149,12 +154,12 @@ def prepare(root, source, seal):
         require(all(n == (18 if panel == "development" else 36) for n in counts.values()),
                 f"Incomplete matched fold/seed coverage: {panel}, {counts}")
     require(len({j["job_id"] for j in jobs}) == len(jobs), "Duplicate ablation job IDs.")
+    version = r_version()
     root.mkdir(parents=True, exist_ok=False)
     (root / "jobs").mkdir()
     write_json(root / "plan.json", {
         "created": now(), "head": head, "host": os.uname().nodename, "search3_seal": seal,
-        "r_version": subprocess.check_output(["Rscript", "--vanilla", "--version"],
-                                             text=True, stderr=subprocess.STDOUT).strip(),
+        "r_version": version,
         "controls": controls, "jobs": jobs, "control_runtime_means": {
             k: mean(v) for k, v in source_runtime_seconds.items()
         },
@@ -346,9 +351,7 @@ def run(root, cpus, retry):
     plan = json.loads(plan_path.read_text())
     require(clean_head() == plan["head"], "HEAD differs from frozen experiment.")
     require(plan["host"] == os.uname().nodename, "Runtime belongs to another host.")
-    require(plan["r_version"] == subprocess.check_output(
-        ["Rscript", "--vanilla", "--version"], text=True, stderr=subprocess.STDOUT
-    ).strip(), "R version differs from frozen experiment.")
+    require(plan["r_version"] == r_version(), "R version differs from frozen experiment.")
     require(1 <= len(cpus) <= 20 and len(set(cpus)) == len(cpus) and
             set(cpus) <= os.sched_getaffinity(0), "Invalid CPU list, maximum 20 workers.")
     physical = [(

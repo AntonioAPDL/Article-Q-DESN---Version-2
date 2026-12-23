@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_RUNTIME = ROOT / "local_trackers/runtime_configs/glofas_qdesn_method_migration_qualification_20261223"
+EXPECTED_TESTS = 10
 
 
 def sha256(path):
@@ -37,7 +38,8 @@ def main():
     failed = sum(row.get("status") == "failed" for row in rows)
     print("| Phase | Total | Passed | Failed | Left | State |")
     print("|---|---:|---:|---:|---:|---|")
-    print(f"| Focused qualification tests | 11 | {passed} | {failed} | {11-len(rows)} | {state} |")
+    print(f"| Focused qualification tests | {EXPECTED_TESTS} | {passed} | {failed} | "
+          f"{EXPECTED_TESTS-len(rows)} | {state} |")
     decision_path = root / "qualification/qualification_decision.json"
     if decision_path.exists():
         decision = json.loads(decision_path.read_text())

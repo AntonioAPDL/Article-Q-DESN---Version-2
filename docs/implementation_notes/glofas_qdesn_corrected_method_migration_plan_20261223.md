@@ -77,11 +77,17 @@ results merely to rename seeds.
 
 ### Focused regression set
 
-Run only existing tests that cover the questioned surface: RHS global shape,
-structured exAL inference/dispatch, precision repair with no-repair parity,
-GloFAS unit-member mathematics/policy/engine/source guards, the article
-authority mutation guard, and the new migration contract. The full repository
-suite and full model campaigns have poor marginal value for this qualification.
+Run only tests that cover the questioned surface: function-level RHS reference
+calibration, RHS global shape, structured exAL inference/dispatch, precision
+repair with no-repair parity, GloFAS unit-member mathematics/policy/engine
+guards, the article-authority mutation guard, and the new migration contract.
+The migration contract reads exact accepted Git blobs and therefore replaces
+the historical Part 4 integration-state guard. That older guard is designed to
+accept exactly its original eight-path merge delta and correctly rejects later
+composed branches, so it is not a valid test of the current accepted authority.
+Likewise, the RHS calibration assertions are run without the unrelated article
+appendix checks that share their legacy test file. The full repository suite
+and full model campaigns have poor marginal value for this qualification.
 
 ### Decision rule
 

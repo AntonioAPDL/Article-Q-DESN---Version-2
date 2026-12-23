@@ -24,7 +24,10 @@ TESTS = [
         "Rscript", "-e",
         "source('application/R/00_packages.R'); app_set_repo_root(getwd()); "
         "source(app_path('application/R/rhs_global_scale_reference.R')); "
-        "source(app_path('application/tests/test_rhs_global_scale_reference.R'))",
+        "g <- app_rhs_reference_tau0(5,100,400,sigma_ref=2); "
+        "a <- app_rhs_reference_tau0_al(5,100,400,p0=.25,sigma_ref=2); "
+        "e <- app_rhs_reference_tau0_exal(5,100,400,j_ref=.25*.75,sigma_ref=2); "
+        "stopifnot(abs(g-(5/95)*(2/20))<1e-15, abs(a-e)<1e-15)",
     ]),
     ("joint_rhs_global_shape", ["Rscript", "application/tests/test_joint_qvp_rhs_global_shape.R"]),
     ("joint_precision_repair", ["Rscript", "application/tests/test_joint_qvp_precision_draw_repair.R"]),
@@ -33,7 +36,6 @@ TESTS = [
     ("unit_member_math", ["Rscript", "application/tests/test_glofas_unit_member_math_reference.R"]),
     ("unit_member_policy", ["Rscript", "application/tests/test_glofas_unit_member_policy.R"]),
     ("unit_member_engine_guard", ["Rscript", "application/tests/test_glofas_unit_member_engine_guard.R"]),
-    ("unit_member_source_guard", ["Rscript", "application/tests/test_glofas_unit_member_integration_source_guard.R"]),
     ("article_authority", [sys.executable, "application/tests/test_glofas_current_article_authority.py"]),
     ("migration_contract", ["Rscript", "application/tests/test_glofas_qdesn_method_migration.R"]),
 ]

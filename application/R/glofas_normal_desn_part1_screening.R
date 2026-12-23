@@ -1611,7 +1611,8 @@ app_glofas_normal_rhs_fit <- function(
   freeze_beta_warmup_iters = 0L,
   min_beta_updates = 0L,
   intercept_prec = 1.0e-9,
-  jitter = 1.0e-8
+  jitter = 1.0e-8,
+  fixed_slope_precision = numeric()
 ) {
   if (!exists("app_latent_rhs_state_init", mode = "function")) {
     stop("app_glofas_normal_rhs_fit requires application/R/latent_path_vb_al.R to be sourced.", call. = FALSE)
@@ -1640,6 +1641,17 @@ app_glofas_normal_rhs_fit <- function(
   freeze_beta_warmup_iters <- min(freeze_beta_warmup_iters, max_iter)
   p <- ncol(X)
   n <- nrow(X)
+  fixed_idx <- match(names(fixed_slope_precision), colnames(X))
+  if (length(fixed_slope_precision) &&
+      (length(fixed_idx) != length(fixed_slope_precision) || anyNA(fixed_idx) ||
+       any(fixed_idx == 1L) || anyDuplicated(fixed_idx) ||
+       any(!is.finite(fixed_slope_precision) | fixed_slope_precision <= 0))) {
+    stop("Fixed slope precisions must be positive and name distinct non-intercept columns.", call. = FALSE)
+  }
+  fixed_prior <- function(state) {
+    state$prior_precision[fixed_idx] <- unname(fixed_slope_precision)
+    state
+  }
   app_glofas_normal_part1_validate_ridge_warm_start(ridge_warm_start, strict_hash = FALSE)
   if (as.integer(ridge_warm_start$fit$p) != p) {
     stop("Ridge warm-start dimension does not match X.", call. = FALSE)
@@ -1663,7 +1675,9 @@ app_glofas_normal_rhs_fit <- function(
 
   rhs_state <- app_latent_rhs_state_init(
     p = p,
-    intercept_index = 1L,
+    # The initializer's exclusion indices also exclude fixed slopes from all
+    # local, global and slab updates. Their proper precision is set separately.
+    intercept_index = c(1L, fixed_idx),
     args = list(
       tau0 = tau0,
       a_zeta = a_zeta,
@@ -1677,6 +1691,7 @@ app_glofas_normal_rhs_fit <- function(
       min_tau_updates = min_tau_updates
     )
   )
+  rhs_state$intercept_index <- 1L
   rhs_state <- app_latent_rhs_state_update(
     rhs_state,
     theta_mean = m,
@@ -1684,6 +1699,7 @@ app_glofas_normal_rhs_fit <- function(
     iter = 0L,
     update_global = FALSE
   )
+  rhs_state <- fixed_prior(rhs_state)
 
   trace <- vector("list", max_iter)
   V <- diag(init_var, p)
@@ -1698,7 +1714,7 @@ app_glofas_normal_rhs_fit <- function(
     V_old <- V
     sigma2_old <- if (sigma_a > 1) sigma_b / (sigma_a - 1) else sigma_b / sigma_a
     e_inv_sigma2 <- sigma_a / sigma_b
-    prior_prec <- app_latent_rhs_prior_precision(rhs_state, p)
+    prior_prec <- rhs_state$prior_precision
     if (length(prior_prec) != p || any(!is.finite(prior_prec)) || any(prior_prec <= 0)) {
       stop("RHS prior precision must be finite and positive.", call. = FALSE)
     }
@@ -1735,12 +1751,13 @@ app_glofas_normal_rhs_fit <- function(
       iter = iter,
       update_global = NULL
     )
+    rhs_state <- fixed_prior(rhs_state)
     sigma2_new <- if (sigma_a > 1) sigma_b / (sigma_a - 1) else sigma_b / sigma_a
     beta_delta <- if (isTRUE(beta_updated)) max(abs(m - m_old)) else 0
     sigma_delta <- abs(sigma2_new - sigma2_old) / max(1, abs(sigma2_old))
     final_delta <- max(beta_delta, sigma_delta)
     diag_row <- app_glofas_normal_rhs_state_diagnostics(rhs_state, p)
-    prior_prec_after <- app_latent_rhs_prior_precision(rhs_state, p)
+    prior_prec_after <- rhs_state$prior_precision
     elbo_row <- app_glofas_normal_rhs_partial_elbo(
       stats = stats,
       theta_mean = m,
@@ -1812,6 +1829,7 @@ app_glofas_normal_rhs_fit <- function(
     sigma_b = sigma_b,
     sigma2_mean = sigma2_mean,
     rhs_state = rhs_state,
+    fixed_slope_precision = fixed_slope_precision,
     rhs_tau0 = tau0,
     a_zeta = a_zeta,
     b_zeta = b_zeta,

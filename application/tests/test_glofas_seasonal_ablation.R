@@ -7,7 +7,8 @@ local({
     "covariate_design.R", "latent_path_design.R", "latent_path_vb_al.R", "discrepancy_design.R",
     "reservoir_screening.R",
     "glofas_normal_desn_part1_screening.R", "glofas_normal_oracle_forecast.R",
-    "glofas_search_phase2.R", "glofas_search3_rainy_season.R", "glofas_seasonal_ablation.R")) {
+    "glofas_search_phase2.R", "glofas_search3_rainy_season.R", "glofas_seasonal_ablation.R",
+    "glofas_seasonal_readout.R")) {
     source(app_path("application/R", file), local = TRUE)
   }
   dates <- seq(as.Date("2019-12-01"), by = "day", length.out = 160L)
@@ -78,5 +79,50 @@ local({
   corrupted <- packet
   corrupted$panel_bundle$panel$target_date[[130L]] <- future[[1L]]
   stopifnot(inherits(try(app_glofas_seasonal_fit(corrupted, row), silent = TRUE), "try-error"))
+
+  pair <- app_glofas_seasonal_annual_readout(future)
+  stopifnot(identical(unname(pair), unname(compiled$static_values[, cols[1:2]])))
+  row$variant <- "direct_annual"
+  row$input_dimension <- 9L
+  direct <- app_glofas_seasonal_direct_fit(packet, row)
+  stopifnot(direct$summary$p == 15L, direct$summary$n_train == 124L,
+    direct$summary$rhs_tau0_effective == .01, nrow(direct$trace) == 200L,
+    sum(direct$trace$beta_solve_performed) == 180L, all(is.finite(direct$path$pred_mean)))
+
+  # Hand-check a two-step readout and ensure the new prediction becomes lag 1.
+  row$state_scaling <- "none"
+  design <- app_glofas_oracle_build_part1_design(app_glofas_search2_base_cfg(), row, packet$panel_bundle)
+  design$X <- cbind(design$X, app_glofas_seasonal_annual_readout(design$dates))
+  deterministic <- list(design = design, fit = list(beta_mean = c(0, rep(0, 12), 1, 0),
+    sigma2_mean = 1, beta_var_diag = rep(0, 15), p = 15L))
+  paths <- app_glofas_oracle_recursive_forecast(deterministic, future,
+    forecast_backend = "r", direct_readout = list(dates = future, values = pair))
+  stopifnot(max(abs(paths$pred_mean - pair[, 1L])) < 1e-12,
+    identical(unname(paths$input_lag_matrix[2, 1]), unname(paths$pred_mean[1])),
+    inherits(try(app_glofas_oracle_recursive_forecast(deterministic, future,
+      forecast_backend = "r", direct_readout = list(dates = future + 1, values = pair)),
+      silent = TRUE), "try-error"))
+
+  raw <- design$X
+  warm <- app_glofas_search2_compact_warm_start(row, design,
+    app_glofas_normal_ridge_fit(raw, design$y))
+  fixed <- app_glofas_normal_rhs_fit(raw, design$y, warm, max_iter = 2L,
+    fixed_slope_precision = c(calendar_annual_sin = 16, calendar_annual_cos = 16))
+  stopifnot(identical(fixed$rhs_state$penalized, 2:13),
+    all(utils::tail(fixed$rhs_state$prior_precision, 2) == 16),
+    all(utils::tail(fixed$rhs_state$e_inv_lambda2, 2) == 1))
+
+  hydro <- app_glofas_seasonal_hydrology_columns(timeline, future)
+  pos <- match(future[[1L]], timeline$date)
+  stopifnot(abs(hydro[1, 3] - log1p(sum(timeline$ppt[pos - 7:1]))) < 1e-12)
+  row$method <- "ridge"
+  row$control_n_train <- 123L
+  for (v in c("hydro", "hydro_annual")) {
+    row$variant <- v
+    simple <- app_glofas_seasonal_hydrology_fit(packet, row)
+    stopifnot(simple$summary$n_train == 123L, simple$summary$fit_iterations == 0,
+      simple$summary$p == (if (v == "hydro") 7L else 9L),
+      nrow(simple$path) == 30L, all(is.finite(simple$path$pred_mean)))
+  }
   cat("GLOFAS_SEASONAL_ABLATION_TEST_PASS\n")
 })

@@ -19,6 +19,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[2]
 WORKER = ROOT / "application/scripts/453_run_glofas_seasonal_ablation.R"
 VARIANTS = ("annual", "annual_semi", "annual_semi_slow")
+READOUT_VARIANTS = ("direct_annual", "hydro", "hydro_annual")
 TARGETS = {
     "reference": ("search3_ref_001", "search3_ref_m040_learned", 20260512),
     "discrepancy": ("search3_dis_007", "search3_dis_m060_fixed16", 20261521),
@@ -166,6 +167,42 @@ def prepare(root, source, seal):
     })
 
 
+def prepare_readout(root, parent_plan, seal):
+    head = clean_head()
+    require(digest(parent_plan) == seal, "Wrong parent seasonal plan hash.")
+    parent = json.loads(parent_plan.read_text())
+    prefix = parent["head"]
+    require(git("merge-base", head, prefix) == prefix, "Code is not based on the frozen seasonal worktree.")
+    jobs = []
+    controls = {}
+    for row in parent["jobs"]:
+        if not (row["panel"] == "development" and row["target"] == "reference"
+                and row["variant"] == "annual"):
+            continue
+        control = parent["controls"][row["control_id"]]
+        require(digest(row["model_packet_path"]) == row["model_packet_sha256"] and
+                digest(control["score_packet"]) == control["score_sha256"] and
+                digest(control["detail"]) == control["sha256"], "Sealed parent evidence changed.")
+        controls[row["control_id"]] = control
+        for variant in READOUT_VARIANTS:
+            new = dict(row, variant=variant, job_id=f"{row['control_id']}__{variant}",
+                       input_dimension=int(row["input_dimension"]) - 2)
+            if variant != "direct_annual":
+                new.update(method="ridge", prior_id="matched_normal_ridge", n_state_features=0)
+            jobs.append(new)
+    require(len(jobs) == 54 and len({j["job_id"] for j in jobs}) == 54 and len(controls) == 18,
+            "Reference companion must use exactly the 18 paired development folds.")
+    version = r_version()
+    require(version == parent["r_version"], "R environment disagrees with parent.")
+    root.mkdir(parents=True, exist_ok=False)
+    (root / "jobs").mkdir()
+    write_json(root / "plan.json", {
+        "kind": "readout_companion", "created": now(), "head": head, "host": os.uname().nodename,
+        "r_version": version, "parent_plan": str(parent_plan), "parent_plan_sha256": seal,
+        "controls": controls, "jobs": jobs,
+    })
+
+
 def artifact_hashes(directory):
     return {name: digest(directory / name) for name in ("fit.csv", "forecast.csv", "trace.csv")}
 
@@ -242,17 +279,33 @@ def phase_rows(root, jobs, controls):
             row[f"{prefix}_crps"] = mean(float(x["crps"]) for x in data)
             row[f"{prefix}_bias"] = mean(errors)
             row[f"{prefix}_q95_loss"] = mean(max(.95 * e, -.05 * e) for e in e95)
+            if job.get("variant") in READOUT_VARIANTS:
+                # expm1 of the predicted log median, not the predictive mean.
+                observed = [math.expm1(float(x["observed"])) for x in data]
+                median = [math.expm1(float(x["pred_mean"])) for x in data]
+                lower = [math.expm1(float(x["pred_mean"]) - 1.28155156554460 *
+                                    float(x["pred_sd"])) for x in data]
+                upper = [math.expm1(float(x["pred_mean"]) + 1.28155156554460 *
+                                    float(x["pred_sd"])) for x in data]
+                error = [y - x for x, y in zip(observed, median)]
+                row[f"{prefix}_median_flow_bias"] = mean(error)
+                row[f"{prefix}_median_flow_mae"] = mean(map(abs, error))
+                row[f"{prefix}_peak_flow_error"] = max(median) - max(observed)
+                row[f"{prefix}_peak_timing_days"] = median.index(max(median)) - observed.index(max(observed))
+                row[f"{prefix}_80_hit"] = mean(l <= o <= u for l, o, u in zip(lower, observed, upper))
+                row[f"{prefix}_80_width"] = mean(u - l for l, u in zip(lower, upper))
         row["delta_crps"] = row["variant_crps"] - row["control_crps"]
-        row["terminal_certified"] = fit["terminal_certificate_pass"] == "TRUE"
+        row["terminal_certified"] = (fit["terminal_certificate_pass"] == "TRUE" if job["method"] == "rhs"
+                                     else fit["fit_completed"] == "TRUE")
         row["runtime_seconds"] = fit["runtime_seconds"]
         rows.append(row)
     return rows
 
 
-def summarize(rows):
+def summarize(rows, variants=VARIANTS):
     output = []
     for target in TARGETS:
-        for variant in VARIANTS:
+        for variant in variants:
             group = [r for r in rows if r["target"] == target and r["variant"] == variant]
             if not group:
                 continue
@@ -304,6 +357,26 @@ def summarize(rows):
     return output
 
 
+def report_readout(root, rows, plan, plan_hash):
+    by_arm = {arm: {r["fold_id"]: r for r in rows if r["variant"] == arm}
+              for arm in READOUT_VARIANTS}
+    calendar_toggle = []
+    for fold, baseline in sorted(by_arm["hydro"].items()):
+        variant = by_arm["hydro_annual"][fold]
+        calendar_toggle.append({
+            "fold_id": fold, "wet_season": baseline["wet_season"], "phase": baseline["phase"],
+            "primary": baseline["primary"], "hydro_crps": baseline["variant_crps"],
+            "hydro_annual_crps": variant["variant_crps"],
+            "annual_minus_no_calendar_crps": variant["variant_crps"] - baseline["variant_crps"],
+        })
+    write_csv(root / "hydrology_calendar_toggle.csv", calendar_toggle)
+    write_json(root / "decision.json", {
+        "finished": now(), "head": plan["head"], "plan_sha256": plan_hash,
+        "next": "review_with_reservoir_input_ablation", "auto_confirmation": False,
+        "parts_3_4_launched": False, "authority_changed": False,
+    })
+
+
 def select(rows):
     selected = {}
     for target in TARGETS:
@@ -316,7 +389,8 @@ def select(rows):
 
 def run_phase(root, jobs, plan, cpus, retry):
     # Start both components, then prioritize the longer reference jobs.
-    jobs = sorted(jobs, key=lambda j: -int(j["n_state_features"]))
+    jobs = sorted(jobs, key=lambda j: int(j["n_state_features"]) *
+                  (1 if plan.get("kind") == "readout_companion" else -1))
     if len(cpus) > 1 and len({j["target"] for j in jobs}) > 1:
         first_discrepancy = next(i for i, j in enumerate(jobs) if j["target"] == "discrepancy")
         jobs.insert(1, jobs.pop(first_discrepancy))
@@ -364,7 +438,11 @@ def run(root, cpus, retry):
         if (root / "decision.json").exists():
             return
         init_hash = digest(plan_path)
-        for panel in ("development", "confirmation"):
+        companion = plan.get("kind") == "readout_companion"
+        if companion:
+            require(digest(plan["parent_plan"]) == plan["parent_plan_sha256"], "Parent plan changed.")
+        panels = ("development",) if companion else ("development", "confirmation")
+        for panel in panels:
             jobs = [j for j in plan["jobs"] if j["panel"] == panel and
                     (panel == "development" or shortlisted.get(j["target"]) == j["variant"])]
             write_json(root / "progress.json", {"panel": panel, "jobs": len(jobs),
@@ -372,25 +450,28 @@ def run(root, cpus, retry):
                                                "controller_pid": os.getpid()})
             try:
                 rows = run_phase(root, jobs, plan, cpus, retry)
-                summary = summarize(rows)
+                summary = summarize(rows, READOUT_VARIANTS if companion else VARIANTS)
                 require(digest(plan_path) == init_hash and clean_head() == plan["head"],
                         "Code or manifest drift detected before aggregation.")
                 write_csv(root / f"{panel}_pairs.csv", rows)
                 write_csv(root / f"{panel}_summary.csv", summary)
-                if panel == "development":
+                if companion:
+                    report_readout(root, rows, plan, init_hash)
+                elif panel == "development":
                     shortlisted = select(summary)
                     write_json(root / "shortlist.json", shortlisted)
             except Exception as exc:
                 write_json(root / "progress.json", {"panel": panel, "state": "blocked",
                                                    "time": now(), "error": str(exc)})
                 raise
-        confirmed = select(summary)
-        write_json(root / "decision.json", {
-            "finished": now(), "head": plan["head"], "plan_sha256": init_hash,
-            "shortlisted": shortlisted, "confirmed": confirmed,
-            "next": "review_before_part3" if confirmed else "retain_both_accepted_inputs",
-            "parts_3_4_launched": False, "authority_changed": False,
-        })
+        if not companion:
+            confirmed = select(summary)
+            write_json(root / "decision.json", {
+                "finished": now(), "head": plan["head"], "plan_sha256": init_hash,
+                "shortlisted": shortlisted, "confirmed": confirmed,
+                "next": "review_before_part3" if confirmed else "retain_both_accepted_inputs",
+                "parts_3_4_launched": False, "authority_changed": False,
+            })
         write_json(root / "progress.json", {"time": now(), "state": "complete"})
 
 
@@ -409,8 +490,9 @@ def status(root):
     if (root / "decision.json").exists():
         print((root / "decision.json").read_text().strip())
     print("panel,target,total,done,running,failed,pending")
-    for panel in ("development", "confirmation"):
-        for target in TARGETS:
+    for panel in (("development",) if plan.get("kind") == "readout_companion"
+                  else ("development", "confirmation")):
+        for target in ({j["target"] for j in plan["jobs"]} if plan.get("kind") == "readout_companion" else TARGETS):
             if panel == "confirmation" and selected is None:
                 print(f"{panel},{target},gated")
                 continue
@@ -426,9 +508,10 @@ def status(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("prepare", "run", "status"))
+    parser.add_argument("action", choices=("prepare", "prepare-readout", "run", "status"))
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--search3", type=Path)
+    parser.add_argument("--parent-plan", type=Path)
     parser.add_argument("--seal-sha256")
     parser.add_argument("--cpus")
     parser.add_argument("--retry-failed", action="store_true")
@@ -437,6 +520,9 @@ def main():
     if args.action == "prepare":
         require(args.search3 and args.seal_sha256, "Prepare requires the Search III source and seal.")
         prepare(root, args.search3.resolve(strict=True), args.seal_sha256)
+    elif args.action == "prepare-readout":
+        require(args.parent_plan and args.seal_sha256, "Readout prepare requires parent plan and SHA256.")
+        prepare_readout(root, args.parent_plan.resolve(strict=True), args.seal_sha256)
     elif args.action == "run":
         require(args.cpus and all(shutil.which(cmd) for cmd in ("taskset", "nice", "Rscript")),
                 "Run requires an explicit CPU list, taskset, nice and Rscript.")

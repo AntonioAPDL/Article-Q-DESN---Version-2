@@ -6,7 +6,7 @@ app_glofas_seasonal_basis <- function(variant) {
   periods[seq_len(size)]
 }
 
-app_glofas_seasonal_fit <- function(packet, row, backend = "r") {
+app_glofas_seasonal_validate_packet <- function(packet, row) {
   app_glofas_search2_validate_model_packet(packet)
   origin <- as.Date(row$origin_date)
   dates <- as.Date(packet$future_dates)
@@ -14,6 +14,11 @@ app_glofas_seasonal_fit <- function(packet, row, backend = "r") {
     as.Date(packet$origin_date) == origin, length(dates) == 30L,
     all(dates == origin + seq_len(30L)),
     max(dates) <= app_glofas_search2_final_origin())
+  invisible(TRUE)
+}
+
+app_glofas_seasonal_fit <- function(packet, row, backend = "r") {
+  app_glofas_seasonal_validate_packet(packet, row)
   cfg <- app_glofas_search2_base_cfg()
   cfg$feature_contract <- list(reservoir_input = list(
     calendar_periods_days = app_glofas_seasonal_basis(row$variant)

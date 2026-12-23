@@ -894,7 +894,8 @@ app_glofas_oracle_recursive_forecast <- function(
   future_dates,
   covariate_timeline = NULL,
   component_prefix = "",
-  forecast_backend = c("auto", "cpp", "r")
+  forecast_backend = c("auto", "cpp", "r"),
+  direct_readout = NULL
 ) {
   forecast_backend <- match.arg(forecast_backend)
   design <- fitted$design
@@ -922,13 +923,26 @@ app_glofas_oracle_recursive_forecast <- function(
   audit_rows <- vector("list", H)
   X_future <- matrix(NA_real_, nrow = H, ncol = ncol(design$X))
   colnames(X_future) <- colnames(design$X)
+  state_columns <- colnames(design$X)
+  if (!is.null(direct_readout)) {
+    direct <- direct_readout$values
+    if (!is.matrix(direct) || !ncol(direct) || ncol(direct) >= length(state_columns) ||
+        nrow(direct) != H || !identical(colnames(direct), utils::tail(state_columns, ncol(direct))) ||
+        anyDuplicated(colnames(direct)) ||
+        !all(is.finite(direct)) || length(direct_readout$dates) != H ||
+        !isTRUE(all(as.Date(direct_readout$dates) == future_dates))) {
+      stop("Direct readout values must match future dates and the trailing training columns.", call. = FALSE)
+    }
+    state_columns <- utils::head(state_columns, -ncol(direct))
+  }
 
   compiled_inputs <- app_glofas_oracle_compiled_future_inputs(
     qfit,
     future_dates = future_dates,
     covariate_timeline = covariate_timeline
   )
-  cpp_supported <- app_glofas_oracle_d1_cpp_supported(fitted, component_prefix = component_prefix)
+  cpp_supported <- is.null(direct_readout) &&
+    app_glofas_oracle_d1_cpp_supported(fitted, component_prefix = component_prefix)
   use_cpp <- identical(forecast_backend, "cpp") ||
     (identical(forecast_backend, "auto") && isTRUE(cpp_supported) && app_glofas_oracle_load_cpp(required = FALSE))
   if (identical(forecast_backend, "cpp") && (!isTRUE(cpp_supported) || !app_glofas_oracle_load_cpp(required = TRUE))) {
@@ -998,7 +1012,8 @@ app_glofas_oracle_recursive_forecast <- function(
     }
     states <- app_qdesn_continue_one_step(states, row_value, design$reservoir, qfit$meta)
     core <- app_qdesn_readout_row_from_states(states, design$reservoir)
-    Xrow <- app_glofas_oracle_make_readout_row(core, colnames(design$X), component_prefix = component_prefix)
+    Xrow <- app_glofas_oracle_make_readout_row(core, state_columns, component_prefix = component_prefix)
+    if (!is.null(direct_readout)) Xrow <- cbind(Xrow, direct[h, , drop = FALSE])
     Xrow <- app_glofas_oracle_scale_readout_row(Xrow, fitted)
     pred <- app_glofas_normal_predict(fit, Xrow, chunk_size = 1L)
     pred_mean[[h]] <- pred$mean[[1L]]

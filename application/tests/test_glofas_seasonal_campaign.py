@@ -49,7 +49,9 @@ class SeasonalGateTests(unittest.TestCase):
         if len(sys.argv) < 3:
             self.skipTest("pass archived Search III directory and manifest SHA256 to test prepare")
         with tempfile.TemporaryDirectory() as tmp:
+            original = campaign.clean_head
             campaign.clean_head = lambda: "manifest_fixture"
+            self.addCleanup(setattr, campaign, "clean_head", original)
             out = Path(tmp) / "runtime"
             campaign.prepare(out, Path(sys.argv[1]).resolve(), sys.argv[2])
             plan = campaign.json.loads((out / "plan.json").read_text())
@@ -59,6 +61,21 @@ class SeasonalGateTests(unittest.TestCase):
             self.assertTrue(all(j["prior_mode"] == "fixed_control_tau0" for j in plan["jobs"]))
             self.assertTrue(all("ridge_warm_start_path" not in j and "scoring_packet_path" not in j
                                 for j in plan["jobs"]))
+
+    def test_companion_matches_parent_and_has_no_confirmation(self):
+        if len(sys.argv) < 4:
+            self.skipTest("pass the seasonal parent plan after the archive arguments")
+        parent = Path(sys.argv[3]).resolve()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "companion"
+            campaign.prepare_readout(root, parent, campaign.digest(parent))
+            plan = campaign.json.loads((root / "plan.json").read_text())
+            self.assertEqual(len(plan["jobs"]), 54)
+            self.assertEqual(len(plan["controls"]), 18)
+            self.assertEqual({j["target"] for j in plan["jobs"]}, {"reference"})
+            self.assertEqual({j["panel"] for j in plan["jobs"]}, {"development"})
+            self.assertEqual({j["variant"] for j in plan["jobs"]}, set(campaign.READOUT_VARIANTS))
+            self.assertTrue(all("scoring_packet_path" not in j for j in plan["jobs"]))
 
 
 if __name__ == "__main__":

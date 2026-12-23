@@ -615,7 +615,8 @@ app_glofas_search2_fit_and_forecast <- function(model_packet, job_row, forecast_
       freeze_tau_warmup_iters = as.integer(job_row$rhs_freeze_tau_warmup_iters[[1L]] %||% 0L),
       min_tau_updates = as.integer(job_row$rhs_min_tau_updates[[1L]] %||% 0L),
       freeze_beta_warmup_iters = as.integer(job_row$rhs_freeze_beta_warmup_iters[[1L]] %||% 0L),
-      min_beta_updates = as.integer(job_row$rhs_min_beta_updates[[1L]] %||% 0L)
+      min_beta_updates = as.integer(job_row$rhs_min_beta_updates[[1L]] %||% 0L),
+      fixed_slope_precision = prepared$fixed_slope_precision %||% numeric()
     )
   } else if (!identical(method, "ridge")) {
     stop(sprintf("Unsupported Search-II method '%s'.", method), call. = FALSE)
@@ -624,7 +625,7 @@ app_glofas_search2_fit_and_forecast <- function(model_packet, job_row, forecast_
   forecast <- app_glofas_oracle_recursive_forecast(
     fitted, future_dates = as.Date(model_packet$future_dates),
     covariate_timeline = attr(model_packet$panel_bundle$panel, "model_covariate_timeline", exact = TRUE),
-    forecast_backend = forecast_backend
+    forecast_backend = forecast_backend, direct_readout = prepared$direct_readout %||% NULL
   )
   diagnostics <- app_glofas_search2_light_state_diagnostics(design, seed = as.integer(job_row$seed[[1L]]))
   historical <- app_glofas_search2_historical_scores(design, fit)

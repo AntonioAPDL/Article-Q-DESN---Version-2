@@ -14,11 +14,19 @@ if (identical(args$mode, "fit")) {
     "covariate_design.R", "build_application_panel.R", "latent_path_design.R",
     "discrepancy_design.R", "latent_path_vb_al.R", "reservoir_screening.R",
     "glofas_normal_desn_part1_screening.R", "glofas_normal_oracle_forecast.R",
-    "glofas_search_phase2.R", "glofas_search3_rainy_season.R", "glofas_seasonal_ablation.R")) {
+    "glofas_search_phase2.R", "glofas_search3_rainy_season.R", "glofas_seasonal_ablation.R",
+    "glofas_seasonal_readout.R")) {
     source(app_path("application/R", file))
   }
   stopifnot(identical(app_sha256_file(row$model_packet_path), row$model_packet_sha256))
-  result <- app_glofas_seasonal_fit(readRDS(row$model_packet_path), row)
+  packet <- readRDS(row$model_packet_path)
+  result <- switch(row$variant,
+    direct_annual = app_glofas_seasonal_direct_fit(packet, row),
+    hydro = , hydro_annual = app_glofas_seasonal_hydrology_fit(packet, row),
+    app_glofas_seasonal_fit(packet, row)
+  )
+  stopifnot(all(is.finite(result$path$pred_mean)),
+    all(is.finite(result$path$pred_sd) & result$path$pred_sd > 0))
   app_write_csv(result$summary, file.path(out, "fit.csv"))
   app_write_csv(result$path, file.path(out, "forecast.csv"))
   app_write_csv(result$trace, file.path(out, "trace.csv"))

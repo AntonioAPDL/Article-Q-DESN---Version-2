@@ -38,8 +38,9 @@ def main():
     failed = sum(row.get("status") == "failed" for row in rows)
     print("| Phase | Total | Passed | Failed | Left | State |")
     print("|---|---:|---:|---:|---:|---|")
+    left = max(0, EXPECTED_TESTS - len(rows))
     print(f"| Focused qualification tests | {EXPECTED_TESTS} | {passed} | {failed} | "
-          f"{EXPECTED_TESTS-len(rows)} | {state} |")
+          f"{left} | {state} |")
     decision_path = root / "qualification/qualification_decision.json"
     if decision_path.exists():
         decision = json.loads(decision_path.read_text())

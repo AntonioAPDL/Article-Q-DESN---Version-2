@@ -94,6 +94,16 @@ def execute(runtime, workers):
     for subdir in ("logs", "status", "qualification", "manifests"):
         (runtime / subdir).mkdir(parents=True, exist_ok=True)
     unlink_if_exists(runtime / "status/qualification.failed.json")
+    for stale in (
+        runtime / "test_results.csv",
+        runtime / "qualification/qualification_checks.csv",
+        runtime / "qualification/component_decisions.csv",
+        runtime / "qualification/rng_namespace_registry.csv",
+        runtime / "qualification/target_contract.json",
+        runtime / "qualification/qualification_decision.json",
+        runtime / "qualification/QUALIFICATION_REPORT.md",
+    ):
+        unlink_if_exists(stale)
     started = datetime.now(timezone.utc)
     write_json(runtime / "status/qualification.running.json", {
         "status": "running", "started_at": started.isoformat(),

@@ -1,4 +1,48 @@
-# V155 | Dynamic comparator readiness, not a release
+# V156 | Training-only compatibility, not production
+
+Two actual VB fits used Normal median rows 7701 through 8230, with
+source clock starting at 9701. This simulates the first 30-row expansion
+inside training, not the actual evaluation origin. Both converged.
+The full V50 and compact terminal calculations agreed exactly over all
+30 leads. Changing only the evolution seed moved actions by at most
+0.001226 training SD (DQLM) and 0.001091 (exDQLM). Fit elapsed seconds
+123.333 and 230.039 respectively. The AL CDF was subsequently vectorized
+and checked against the original scalar at all seven levels and in the
+synthetic suite. These two VB checks do not certify tail precision,
+MCMC convergence, repeated updates, or production throughput.
+
+With the same library and inputs as below run from this directory:
+
+    Rscript --vanilla real_prefix.R "$TRAINING_RDS" "$V50_DYNAMIC_R" dqlm
+    Rscript --vanilla real_prefix.R "$TRAINING_RDS" "$V50_DYNAMIC_R" exdqlm
+
+Decision: no more general pilots. For a dynamic article claim, freeze
+the method scope, prefix-specific streams, precision limits, separate
+issuance authorization and storage allocation before scheduling. Budget
+VB and MCMC separately. Do not run all 6720 fits speculatively. Validate
+the first authorized block end-to-end before parallel expansion. Retain
+chain-level diagnostics and terminal draws, not full state paths.
+
+## MQ training sensitivity
+
+See V156_PROTOCOL.md and data/mq_stability.csv. Each route used three
+6000-draw chains separately, common innovations, three in-sample origins,
+30 leads and seven levels. Regime shift joint exAL: max across-chain
+range 0.00831 SD, max odd-subset gap 0.01550 SD (rounded up).
+Student joint AL: 0.01181 and 0.02145. Both below 0.05. No additional
+chains recommended. Keep the original fitted flags and NO_TEST until
+separate adjudication. This is not out-of-sample performance.
+
+Custodian replay: use a fresh private sibling of r006_bind_v121 in the
+R006 study root. Set RC to this directory, RECOVERY to the archived
+simulation_recovery helpers, REPO to the Version 2 git repository and
+CPU to an available core. Requires the V70 pinned environment, original
+V118/V121/V132/V134/V139 artifacts and the frozen V11 bank helpers.
+
+    taskset -c "$CPU" Rscript --vanilla "$RC/mq_stability.R" "$RECOVERY" "$REPO"
+    cmp stability.csv "$RC/data/mq_stability.csv"
+
+## V155 | Initial structural audit
 
 Decision: preserve the first-origin fits. No evidence supports treating
 terminal samples as a filtering state for 32 additional origins. V58

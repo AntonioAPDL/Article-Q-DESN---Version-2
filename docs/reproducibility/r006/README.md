@@ -54,3 +54,5 @@ V137/V139 parents and issuance receipts and V141b score bundles from the
 study custodian using the unit IDs and hashes. Access is separate; no
 public raw retrieval or complete portable fitting environment is claimed.
 See [article review](ARTICLE_REVIEW.md) for the editorial decision.
+See [dynamic comparator readiness](DYNAMIC.md) for the separate training
+audit, synthetic forecast tests and unissued prefix workload.

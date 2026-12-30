@@ -1,0 +1,77 @@
+# V155 | Dynamic comparator readiness, not a release
+
+Decision: preserve the first-origin fits. No evidence supports treating
+terminal samples as a filtering state for 32 additional origins. V58
+proposes refitting from the original window start through each cutoff.
+This differs from a fixed readout with observed-history resets. State that
+difference in any article comparison. No held-out series is read here.
+
+## Reproduction
+
+From this directory, Python 3.11 generates an inventory, not commands:
+
+    python3.11 -I prefix_plan.py > /tmp/r006-prefix-review.csv
+
+Use the existing reporting build first to check the input manifests.
+The first 126 rows by block (one per eligible configuration at block 1)
+need no new fits. The 42 missing exDQLM MCMC configurations are absent,
+not silently counted as successes. Every row remains NO_TEST.
+
+The following additional checks require custodian access. Use R 4.6.0
+and the frozen V60b exdqlm library (digest checked in test_dynamic.R).
+The test reads the models from the V60 training packet, not the test set.
+V50 is the frozen development reference, not an independent oracle.
+
+    Rscript --vanilla test_dynamic.R "$TRAINING_RDS" "$V50_DYNAMIC_R"
+
+From the V60b training root, with digest available and RC set to this
+directory, run the read-only initial audit:
+
+    Rscript --vanilla "$RC/validate_initial.R" < "$RC/data/dynamic_map.csv"
+
+All 84 VB and 126 DQLM MCMC files matched their initial receipts, seeds,
+input targets, retained sample counts and terminal trace/fit values.
+Their empirical terminal covariance matrices were positive definite.
+This is structural verification, not independent convergence evidence.
+The synthetic test checked 66 boundaries including truncated histories,
+clock and design corruption, and 240 lead calculations (two sizes,
+two tails, two likelihoods, 30 leads) against V50 to 1e-9. No real
+prefix refit or forecast was run. The callback in refit_at is a test
+interface, not production authorization or a sandbox for untrusted code.
+
+## Work and cost
+
+| Route | Initial configs | Later prefixes | Later fit tasks | Initial elapsed worker-hours |
+|---|---:|---:|---:|---:|
+| DQLM VB | 42 | 1,344 | 1,344 | 1.103 |
+| exDQLM VB | 42 | 1,344 | 1,344 | 1.214 |
+| DQLM MCMC | 42 | 1,344 | 4,032 | 47.607 |
+
+For each size N, multiply initial summed elapsed hours by the sum of
+(N + 30*i)/N over i=1..32. VB initial hours by size: 0.73278, 1.58446.
+MCMC: 13.93015, 33.67695. Linear extrapolation gives about 117 VB and
+2,375 MCMC worker-hours, excluding issuance, retries, diagnostics and
+queueing. This is a planning scenario, not an ETA or upper bound.
+The MCMC warm start uses the same-prefix DQLM VB parent; count it once.
+
+## Next decision
+
+1. For a descriptive revision without dynamic claims, stop here. For a
+   dynamic benchmark, first freeze the article claim and inference method.
+   VB-only cannot substantiate historical MCMC comparisons. Use the same
+   990 targets and issued response-quantile loss, not a posterior loss
+   interval. Do not choose the method by subsequent scores.
+2. Before protected work, bind a production worker to the verified model,
+   level shift and original units, exact library, independent seeds and
+   V60 budgets. Verify a real expanding fit on training-only data, terminal
+   extraction and action precision. Use discount (.995,.99) in blocks (2,4),
+   empirical terminal covariance and pooled CDF inversion with equal chain
+   mass after diagnostics, never average chain quantiles. The development
+   scalar CDF loop is not a production throughput estimate.
+3. Obtain separate prefix/issuance authorization, capacity and budget.
+   Only after saving the previous 30-lead block may its observations enter
+   the next prefix. Parallelize across configurations; require the correct
+   VB parent before each DQLM chain set. Stop an affected route on a missing
+   receipt, leakage, convergence failure or invalid state. No fallback to
+   online filtering. Require a separate scoring release. No exDQLM MCMC
+   until mixing and retained latent-state requirements are resolved.

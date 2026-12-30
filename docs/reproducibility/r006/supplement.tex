@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{booktabs}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{document}
+{\small SIMULATION STUDIES \hfill V152 / REVIEW DRAFT}
+\section*{Corrected raw forecasts: what the results support}
+Each entry uses 33 origins with 30 leads, giving 990 origin--lead pairs.
+These are not 990 independent replications. Training length is 500 or 1,300.
+The common reference within a case uses fixed type-8 empirical quantiles
+of the final 500 training observations. Lower loss is better. The tables
+use issued forecasts without post-hoc calibration.
+\subsection*{Single quantile}
+All 168 method--level entries had lower realized check loss than the empirical
+reference. This comparison does not establish an advantage over DQLM or
+exDQLM. The original article summarized posterior losses on shorter windows;
+the new analysis scores issued response quantiles on the full horizon.
+Only 18 historical MCMC cases have overlapping shorter comparisons, with
+different forecast definitions. We do not report those as direct replications.
+\subsection*{Multiple quantiles}
+Of 128 planned method entries, 97 were issued. Of these, 70 improved on
+the reference in realized loss and 67 in oracle expected loss. Joint fitting
+gave lower expected loss in 11 of 41 matched comparisons with independent
+fitting. The median paired change was $+0.78\%$. Twenty-three of the 64
+planned contrasts are unavailable. These descriptive contrasts do not
+establish a general advantage for either structure.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Training / fit & Issued & Held & Complete four-model sets\\
+\midrule
+500 / VB & 29 & 3 & 7 of 8\\
+500 / MCMC & 17 & 15 & 1 of 8\\
+1,300 / VB & 31 & 1 & 7 of 8\\
+1,300 / MCMC & 20 & 12 & 1 of 8\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only persistent heavy tails allow a complete four-model MCMC comparison
+at 1,300. Independent exAL has the lowest expected loss among those four,
+but all four lose to the empirical reference. Across both sizes all 15
+issued persistent-tail entries lose to that reference in expected loss.
+
+The article used posterior scores conditional on averaged future predictors.
+Here, forecasts invert a pooled predictive distribution. These scores do not
+replace the article's posterior intervals, raw crossing counts or rankings.
+The held routes may differ systematically from those issued.
+\newcommand{\single}[1]{
+\clearpage
+\section*{Single quantile: #1 training observations}
+Mean realized check loss per level. MC denotes MCMC. Ref. is the empirical
+reference, not a dynamic model. The Gaussian mixture is labeled gausmix.
+\input{single#1.tex}
+Compare within rows only. All seven levels are reported; none were
+selected based on realized outcomes.}
+\newcommand{\multi}[1]{
+\clearpage
+\section*{Multiple quantiles: #1 training observations}
+I denotes independent fitting and J denotes joint fitting. H denotes a held
+entry; no reference is displayed for an entirely held row. Both scores sum
+check losses over the seven levels with twice the trapezoid weights
+$(.025,.1,.2,.25,.2,.1,.025)$, then average across targets.
+\subsection*{Expected loss using simulated oracle futures}
+\input{expected#1.tex}
+\subsection*{Realized loss using observed responses}
+\input{realized#1.tex}}
+\single{500}
+\single{1300}
+\multi{500}
+\multi{1300}
+\end{document}

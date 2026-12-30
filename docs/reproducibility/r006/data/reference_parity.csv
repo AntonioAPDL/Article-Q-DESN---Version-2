@@ -1,0 +1,17 @@
+key,training,action,map,selection,source,matched_tuning
+reference/asymmetric_laplace_tail/500/RNNC/K7/verify,direct,plugin_type1,PASS,410/90 selection code; winner provenance pending,6895b116fb7cde8288aef0ec1ce7084275c8c246f04590fb999d3cd1dc8471d0,False
+reference/gaussian_mixture_bridge/500/RNNC/K7/verify,direct,plugin_type1,PASS,410/90 selection code; winner provenance pending,dc74463af71eaf25c62aadc69a3158e2e33335ee296a532f2f6434a148016e85,False
+reference/laplace_bridge/500/RNNC/K7/verify,direct,plugin_type1,PASS,410/90 selection code; winner provenance pending,e879207c3fe7f09fb10a5cb17e1a25f37ecfb262130dd8b6985990ee7be5fae5,False
+reference/nonlinear_reservoir_friendly/500/RNNC/K7/verify,direct,plugin_type1,PASS,410/90 selection code; winner provenance pending,130779e1fcf4e1dc9f114706ed3a675cb8044e4251212f997015ed9d4963e1f8,False
+reference/normal_bridge/500/RNNC/K7/verify,direct,plugin_type1,PASS,410/90 selection code; winner provenance pending,d075e392f200e214edb3972dc33ca07c01a0581fe47164a71f9d94dcf3acd45b,False
+reference/persistent_heavy_tail/500/RNNC/K7/verify,direct,plugin_type1,PASS,410/90 selection code; winner provenance pending,0ba629c162e833136eb57a62cba9a90a633c962ed2ae8f775c2e2ab8935a8757,False
+reference/regime_shift/500/RNNC/K7/verify,direct,plugin_type1,PASS,410/90 selection code; winner provenance pending,a580531af39b135e6c078dbdc16b2269ba5838d68583b58413f80df93c82176f,False
+reference/student_t_location_scale/500/RNNC/K7/verify,direct,plugin_type1,PASS,410/90 selection code; winner provenance pending,306bb190a7833d049534d54d4a2cbee07957559c43140e527dd6612a8e472412,False
+reference/asymmetric_laplace_tail/1300/RNNC/K7/verify,direct,plugin_type1,PASS,1000/300 frozen contract; winner provenance pending,6cc0500ccf17e29063395c039236dfdcbb2abb78343cbce0372313d069077b0f,False
+reference/gaussian_mixture_bridge/1300/RNNC/K7/verify,direct,plugin_type1,PASS,1000/300 frozen contract; winner provenance pending,873fcb8a067522ad8af0d815ff9d1c9dc6d48656f3b1d402892717bcb73eab60,False
+reference/laplace_bridge/1300/RNNC/K7/verify,direct,plugin_type1,PASS,1000/300 frozen contract; winner provenance pending,9d31af4ad9cf39dfb88eb2e52d115d2159fc11fb23726d4739b382e8ab2d7a5b,False
+reference/nonlinear_reservoir_friendly/1300/RNNC/K7/verify,direct,plugin_type1,PASS,1000/300 frozen contract; winner provenance pending,7969bfad3f0b5a8312dac7c1f58fa9a538048e8049c85120ab52e6b211863c57,False
+reference/normal_bridge/1300/RNNC/K7/verify,direct,plugin_type1,PASS,1000/300 frozen contract; winner provenance pending,f602cf4b3dca59237f339a6efd4404f01e2c8c2f137e8659a6d507a56259d55e,False
+reference/persistent_heavy_tail/1300/RNNC/K7/verify,direct,plugin_type1,PASS,1000/300 frozen contract; winner provenance pending,50f94d0a2dfbfca608e57113ba65ab55d4b2a737a54aa1febf5dc90bf94de3a4,False
+reference/regime_shift/1300/RNNC/K7/verify,reproduction,plugin_type1,PASS,separate winner; selection split unverified,a317fd303055b4c6aee15e9f7df9c5bd3a38afe7b8719ef27b79d550de971192,False
+reference/student_t_location_scale/1300/RNNC/K7/verify,direct,plugin_type1,PASS,1000/300 frozen contract; winner provenance pending,55ffac4945656135c905d077c4c54aed7219ef61310eaaa1d8ebda8f92810f02,False

@@ -25,8 +25,8 @@ behavior has been verified by ordered predictive actions.
 ## Integration decisions in order
 
 1. Choose a narrower descriptive revision or retain the dynamic benchmark.
-   For the latter, first validate the frozen terminal-state adapter and
-   forecast clock on training-only histories. Use no observed future
+   V156 verified the adapter on two training histories; see DYNAMIC.md.
+   For the latter, verify a deployed first block before expansion. Use no observed future
    responses within a block; verify level shifts and original-unit loss.
    Obtain separate permission before any subsequent test prefixes,
    issuance or scoring. The 126 initial receipt sets are not forecasts.
@@ -35,8 +35,9 @@ behavior has been verified by ordered predictive actions.
 2. If complete rankings are essential, review regime shift and Student
    fitted warnings first. Their maximum deletion shifts are below .0024
    response SD, but fixed states cannot certify predictive stability.
-   Require a predeclared training-origin comparison with common innovations,
-   a precision budget and independent review before changing eligibility.
+   V156 completed the common-innovation training comparison. Review
+   data/mq_stability.csv independently before changing eligibility;
+   do not repeat the same experiment or infer test stability from it.
    Keep mixture parameter disagreement and Gaussian region weights open.
    No retrospective threshold changes, blanket reruns or optional calibration
    as a condition of reporting raw results.

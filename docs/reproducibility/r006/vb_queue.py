@@ -66,6 +66,15 @@ def read_release(run, digest):
     return sorted(rows, key=lambda r: -int(r["key"].split("/")[2]))
 
 
+def verified_blocks(dest, last):
+    paths = [dest / f"block{i:02d}.rds" for i in range(1, last + 1)]
+    seals = [p.with_suffix(".rds.sha") for p in paths]
+    if set(dest.glob("block*.rds*")) != set(paths + seals):
+        return False
+    return all(0 < p.stat().st_size < 2**24 and sha(p).encode() == s.read_bytes().strip()
+               for p, s in zip(paths, seals))
+
+
 def run_queue(root, run, digest):
     os.umask(0o077)
     lock = (run / "owner").open("a")
@@ -78,6 +87,7 @@ def run_queue(root, run, digest):
     from capacity import capacity
     os.chdir(run)
     pending = read_release(run, digest)
+    last_block = int(pending[0]["last"])
     expiry = min(int(r["expires"]) for r in pending)
     active, done, held = {}, [], {}
     last = None
@@ -95,8 +105,8 @@ def run_queue(root, run, digest):
             for cpu, (i, proc, claim) in list(active.items()):
                 code = proc.poll()
                 if code is not None:
-                    if code:
-                        held[i] = code
+                    if code or not verified_blocks(claim.parent, last_block):
+                        held[i] = code or "invalid block receipts"
                         (claim.parent / "REVIEW").touch()
                     else:
                         done.append(i)

@@ -5,10 +5,24 @@ import time
 import unittest
 from pathlib import Path
 
-from vb_queue import read_release, sha, slots
+from vb_queue import read_release, sha, slots, verified_blocks
 
 
 class Admission(unittest.TestCase):
+    def test_completion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            for i in range(1, 34):
+                block = dest / f"block{i:02d}.rds"
+                block.write_bytes(b"synthetic")
+                block.with_suffix(".rds.sha").write_text(sha(block)+"\n")
+                self.assertEqual(verified_blocks(dest, 1), i == 1)
+            self.assertTrue(verified_blocks(dest, 33))
+            block.write_bytes(b"changed")
+            self.assertFalse(verified_blocks(dest, 33))
+            block.unlink()
+            self.assertFalse(verified_blocks(dest, 33))
+
     def test_siblings_and_reserves(self):
         a = dict(host="a", boot="b", time=0, ram=300, disk=170,
                  iowait=.01, inodes=300000, free=list(range(15)))

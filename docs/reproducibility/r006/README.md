@@ -1,5 +1,8 @@
 # R006 | December 2026 simulation review candidate
 
+Start with [the coordinator handoff](COORDINATOR_HANDOFF.md) for scope,
+replacement text, remaining checks and the publication boundary.
+
 Not the article of record. This directory reproduces the corrected raw
 forecast tables from compact summaries, **not** fits, selection, path
 generation or original scoring. No raw data, chain arrays, protected

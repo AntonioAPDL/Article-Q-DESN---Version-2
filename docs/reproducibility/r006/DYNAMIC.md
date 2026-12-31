@@ -1,4 +1,62 @@
-# V156 | Training-only compatibility, not production
+# V157 | Guarded VB candidate, not a release
+
+The worker and queue are staged only. No release.csv, observed responses,
+credentials or review approvals are in this repository. Do not use the
+inventory as authorization. Run from docs/reproducibility/r006:
+
+    sha256sum -c vb.sha256
+    python3.11 -B test_vb_queue.py
+    Rscript --vanilla test_vb_worker.R
+
+Tests cover two synthetic 33-block histories including the receipt handoff,
+not a production launch or an end-to-end cluster run. R requires digest.
+
+### Proposed scope and stop rules
+
+1. On one approved host with the verified V60b training root and R 4.6.0,
+   check the V155 receipts again. Use the same worker checkout throughout.
+   Separate the data custodian process from the fit account; require a
+   private shared filesystem with controlled read/write access and reliable
+   locks and atomic renames. Verify actual ACLs and transfer latency first.
+   Jerez and Muscat paths must not be assumed shared. The observer needs
+   the pinned V34 generator environment. No remote auto-copy.
+2. Request only the first Normal TT500 DQLM median VB block (job 7),
+   no observation access or scoring. Require a reviewed 30-lead receipt
+   before separately approving subsequent prefixes. The V58 release
+   record is external. The operator projects approved rows into a private
+   release.csv: id,key,scope,host,observer,expires,last. Use training_match
+   row numbers starting at one, exact VB keys, VB_ISSUE_ONLY, exact host
+   names, Unix expiry within 72 hours, last=1 or 33. Verify digest against
+   the approved record out of band. It is an integrity check, not a signature.
+3. Run vb_queue.py with Python 3.11 -B and three arguments: absolute V60b
+   root, absolute private run directory, approved release SHA-256. The
+   controller checks V60 capacity twice 120-360 seconds apart, reserves
+   eight idle physical cores, caps workers at eight, requires 192 GiB RAM,
+   150 GiB disk, >100000 inodes and <5% I/O wait. Max compact block 16 MiB:
+   2772 blocks <44 GiB, excluding logs, observations and scratch. Check
+   competing commitments separately. No worker is promised by a sample.
+4. For a separately approved full run first_review.json must bind decision
+   ACCEPT, numeric id, block_sha and release (new manifest digest). Retain
+   the first route and its original block. Start the observer after the
+   controller heartbeat, using Rscript --vanilla vb_observer.R with run
+   directory, approved digest, training.rds and V34 oracle.R. This observer
+   uses the legacy generator internally; only a receipt-bound block exits
+   it. Supply original shifted responses, not standardized values. Do not
+   expose the series to the fitting worker. Stop if isolation is unavailable.
+5. First origin reuses the V60b parent. Later fit seeds are 157000000 +
+   1000*id + 10*block; evolution uses offsets 1 and 2. Keep 2000 draws.
+   Save the first action only if both finite forecasts agree within .05
+   prefix SD at every lead. This checks evolution noise, not fit uncertainty.
+   Retain terminal draws and AL starts. No tuning, MCMC, scoring, calibration
+   or retrospective decisions. A separate MCMC release is still required.
+6. Monitor status.json, heartbeat and worker.log. DRAIN stops admission and
+   workers at the next guard; no forced retries. REVIEW and stale claims
+   require manual reconciliation. Before resume verify no live owners, seals,
+   prior observations and approval; never delete a failed fit to force retry.
+   A changed worker invalidates block identity. Budget and reauthorize in
+   bounded periods. Review actual first-block timing before setting an ETA.
+
+### V156 | Training-only compatibility
 
 Two actual VB fits used Normal median rows 7701 through 8230, with
 source clock starting at 9701. This simulates the first 30-row expansion

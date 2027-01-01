@@ -131,11 +131,12 @@ single-level regressions and a multiquantile deep echo state network
 (MQ--DESN) that shares information by shrinking adjacent slope differences.
 Posterior computation
 uses Markov chain Monte Carlo and model-specific variational approximations.
-Two simulation studies examine quantile-path recovery, forecast performance,
-and quantile crossing. Q--DESN yields competitive forecasts relative to
-structural dynamic quantile linear models. In the multiquantile comparison,
-forecast rankings vary across mechanisms, and the multiquantile
-posterior-mean forecast grids are ordered throughout. A streamflow application
+Across three simulated error families, single-level Q--DESN forecasts
+had lower realized check loss than a fixed empirical reference in all
+168 evaluated configurations. Joint estimation had lower estimated
+oracle expected loss than independent estimation in 11 of 41 available
+multiquantile comparisons. Another 23 comparisons were unavailable.
+These results describe previously examined simulated series. A streamflow application
 combines historical gauge records with hydrological ensembles to estimate
 quantile-specific forecast corrections. An electricity-price benchmark compares
 regional Q--DESN forecasts with released forecasts from PriceFM, a pretrained
@@ -218,11 +219,10 @@ response quantiles also provide interval forecasts without an additional
 residual-calibration regression or bootstrap ensemble.
 
 Sections~\ref{sec:model}--\ref{sec:forecast} introduce the model, posterior
-computation, and forecast evaluation. The first simulation in
-Section~\ref{sec:simulation} asks whether Q--DESN can reproduce forecast
-behavior under the linear structural dynamics used by DQLMs and exDQLMs.
-The second compares independent and multiquantile regressions on a common
-seven-level grid. The applications in Sections~\ref{sec:data} and
+computation, and forecast evaluation. Section~\ref{sec:simulation} asks
+how single-level forecasts compare with fixed empirical quantiles and
+whether joint estimation improves on independent fitting at seven levels.
+The applications in Sections~\ref{sec:data} and
 \ref{sec:pricefm-application} consider streamflow ensemble correction and
 electricity-price forecasting. Derivations and additional evidence are in
 online Appendices A--E.
@@ -529,13 +529,10 @@ to one-dimensional quadrature in \(\gamma\). Online Appendices A and B
 specify the variational factors, ordered-intercept calculation, coordinate
 monitor and stopping criteria, together with the shared MCMC updates.
 
-A completed VB fit can also initialize MCMC under the same model. Both simulation
-studies use three independently initialized MCMC chains, with eight chains
-for the Laplace MQ--DESN exAL comparison. We assess parameter mixing using rank-normalized
-\(\widehat R\) and effective sample sizes, alongside stability of the
-forecast criteria. Online Appendix D gives iteration counts, burn-in,
-scoring subsets and available score diagnostics, distinguishing these from
-scalar-parameter mixing.
+A completed VB fit can initialize MCMC under the same model. Each issued
+simulation MCMC forecast gives equal weight to three chains. Online
+Appendix D distinguishes entries withheld for sensitivity to starting
+values or unresolved sampling diagnostics from evaluated forecasts.
 
 % ============================================================
 \section{Forecasting, Scoring, and Model Selection}
@@ -637,25 +634,22 @@ be the \(N_{\mathrm{eval}}\) held-out origin--horizon pairs, and let
 \mid\mathcal F_{o_\ell}^{\mathrm{obs}})\)
 be the conditional DGP distribution given observed origin history
 \(\mathcal F_{o_\ell}^{\mathrm{obs}}\), where \(\Pr_0\) denotes probability
-under the DGP. For posterior draw \(b\), let \(q_{\ell,k}^{(b)}\) be the
-reported quantile forecast at level \(p_k\) for pair \(\ell\); the oracle
-finite-grid \(\aCRPS\) is
+under the DGP. For the issued forecast \(a_{\ell,k}\) at level \(p_k\),
+the oracle finite-grid score is
 \begin{equation}
-\text{Oracle score:}\quad S_{\mathrm{DGP}}^{(b)}
+\text{Oracle score:}\quad S_{\mathrm{DGP}}
 =\frac{2}{N_{\mathrm{eval}}}\sum_{\ell=1}^{N_{\mathrm{eval}}}
 \sum_{k=1}^K\omega_k
-\int\rho_{p_k}\!\left(y-q_{\ell,k}^{(b)}\right)\,dF_{0,\ell}(y).
+\int\rho_{p_k}\!\left(y-a_{\ell,k}\right)\,dF_{0,\ell}(y).
 \label{eq:dgp-integrated-score-main}
 \end{equation}
 Here ``oracle'' refers to evaluating expected check loss under the known DGP.
 Common simulated DGP paths approximate the expectation over possible future
 responses conditional on each observed origin history. Model-generated
 trajectories construct the forecasts; the DGP simulations evaluate their
-expected loss. Posterior intervals
-summarize draws of the score averaged over all evaluation pairs, rather than
-the empirical spread of scores across those pairs. Online Appendix C defines
-the forecast quantities; online Appendix D reports their recursive-feature
-sensitivity.
+expected loss. This evaluates the issued forecasts, not the average
+loss of separate posterior draws or the performance of newly trained
+models on independent series.
 
 \subsection{DESN tuning}
 \label{sec:selection}
@@ -685,16 +679,10 @@ the form
 S_{\mathrm{sel}}(R_j;M).
 \label{eq:reservoir-selection-main}
 \end{equation}
-The selected DESN specification is held fixed for the reported posterior
-summaries. In the
-multiquantile simulation, the Gaussian-DESN comparison and subsequent refinement select
-one specification for each mechanism. Its reservoir realization and feature
-construction are shared by independent Q--DESN under AL and exAL and
-MQ--DESN under AL and exAL. These four regressions
-use the same selected temporal representation while differing in likelihood
-and sharing across quantile levels. The single-quantile study instead uses
-criterion-specific specifications, with historical forecast-based refinement
-documented in online Appendix D.
+In the simulation reanalysis the designs are fixed, not selected anew.
+Within each mechanism and training length, the four multiquantile
+regressions share a temporal representation. Designs and prior scales
+can vary with training length (online Appendix D).
 
 Checks of the reservoir states assess finite values and saturation near the
 limits of bounded activation functions. Checks of the resulting
@@ -711,25 +699,27 @@ YildizJaegerKiebel2012ESP}.
 \section{Simulation Studies}
 \label{sec:simulation}
 
-\noindent
-Two simulation studies examine quantile forecasting under different temporal
-structures. The first follows the error-family comparisons of
-\citet{yan2025new}, replacing a static quantile with a linear dynamic state,
-and compares Q--DESN with structural dynamic linear models. The second
-compares independent Q--DESN and MQ--DESN using a common DESN specification
-within each generating mechanism. We use \(p\) for a single probability
-level and \(p_k\), \(k=1,\ldots,K\), for several levels fitted together.
-The main figures report MCMC forecast results; online Appendix D covers
-forecast quantile-path recovery, a longer evaluation period, and computation.
+We used the last 500 or 1,300 observations ending at study index 9,000.
+For both training lengths the reference was the type-8 sample quantile
+of the last 500 training observations at each probability. It did not
+update as observations arrived. The models retained their fitted parameter
+distributions but updated their histories between blocks. From each origin
+$9{,}000+30j$, $j=0,\ldots,32$, we issued all 30 leads before incorporating
+any responses from that block. The 990 targets share a realization.
+
+The reanalysis used fixed designs informed by earlier experiments on these
+series. It is neither an untouched evaluation of model selection nor a
+direct comparison with historical posterior-score rankings. No post-hoc
+bias or uncertainty calibration was applied.
 
 \subsection{Single-quantile simulation design}
 \label{subsec:simulation-single-design}
 
-The first study asks whether Q--DESN can reproduce the forecast performance
-of dynamic linear models when the temporal structure is linear. Each
+For the single-level study we use linear state dynamics. Each
 observation-error family \(f\), Gaussian, Laplace, or Gaussian mixture,
 has a six-dimensional state containing a local level, slope, and two
-sine--cosine harmonic pairs. For each \(p\in\{0.05,0.25,0.50\}\), we
+sine--cosine harmonic pairs. For each level
+\(p\in\{0.05,0.10,0.25,0.50,0.75,0.90,0.95\}\), we
 subtract the error distribution's \(p\)-quantile to obtain
 \begin{equation}
 \begin{aligned}
@@ -751,84 +741,24 @@ state system, not dependence on a realized state. Following
 \citet{WestHarrison1997}, the seasonal components have period 90 and
 harmonics 1 and 2, with \(\vect F=(1,0,1,0,1,0)^\top\). Within each
 family, one evaluation realization supplies the same latent trajectory and
-unshifted errors at all three levels; only the centering constant changes.
+unshifted errors at all seven levels; only the centering constant changes.
 The displayed quantile conditions on the current state. After future states
 are integrated out, the predictive quantile need not equal this path.
 
 We generate 12,000 observations per family and discard the first 2,000.
 Label the remaining observation times \(t=1,\ldots,10{,}000\).
-Table~\ref{tab:independent-sample-roles} gives the fitting and forecast
-periods. As forecast origins advance, newly observed responses update the
-state filter or reservoir history, while the fitted parameter posterior is
-retained. Within an origin, Q--DESN
-generates unknown future response lags recursively, whereas the dynamic
-linear models propagate the updated state distribution
-(Section~\ref{sec:forecast}).
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Fitting and forecast periods in the single-quantile study.
-Observation times are numbered after the first 2,000 generated observations
-are discarded. Earlier observations initialize the reservoir. Forecast
-origins are 30 observations apart; each evaluated observation belongs
-to one forecast block.}
-\label{tab:independent-sample-roles}
-\begin{tabularx}{\textwidth}{@{}lrrY@{}}
-\toprule
-Period & Observation times & Observations & Forecast blocks \\
-\midrule
-Fitting & 8501--9000 & 500 & --- \\
-Primary evaluation & 9001--9300 & 300 & 10 blocks of 30 horizons \\
-Extended evaluation & 9001--9500 & 500 & 17 blocks; final block, 20 horizons \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-All methods use the same origin--horizon pairs. The 300-observation primary
-period was chosen after inspecting results over the longer period; the
-500-observation comparison therefore assesses sensitivity to this reporting
-choice, rather than an independent evaluation.
-
-We compare Q--DESN under AL and exAL likelihoods, both with RHS coefficient
-regularization, with DQLM and exDQLM fitted using \pkg{exdqlm}
-\citep{DeLeonEtAl2026Exdqlm}. The dynamic linear baselines use the generating
-trend and seasonal structure, providing a favorable structural benchmark:
-Q--DESN must learn a recurrent representation without specifying these state
-transitions. The observation-error likelihoods need not match every
-generating family. The comparison concerns the complete fitted methods,
-not the separate contributions of coefficient regularization and recurrent
-features. DESN specifications were selected separately for each criterion;
-historical refinement also used forecast performance on the evaluation
-series, as documented in online Appendix D.
-
-Check loss evaluates the quantile forecasts against realized responses over
-the common forecast pairs. The main comparison summarizes the posterior
-distribution of check loss averaged over these pairs, conditional on this
-evaluation realization. Online Appendix D assesses recovery of the known
-state-conditional quantile path using mean absolute error (MAE), together
-with empirical quantile frequencies. Fitting-sample recovery is available
-in the computational materials.
+We score the issued response quantile by mean check loss over the 990
+targets. Online Appendix C describes the recursive construction and
+Appendix D reports the results by level.
 
 \subsection{Single-quantile results}
-\label{subsec:simulation-single-results}
-
-Figure~\ref{fig:simulation-500obs-mcmc-forecast-check-loss-intervals}
-summarizes posterior distributions of average forecast check loss.
-
-\input{tables/independent_eval300_results_v1.tex}
-
-\input{tables/independent_train500_eval300_mcmc_figures_v1.tex}
-\clearpage
-
-The fitted Q--DESN procedures thus reproduce, and often improve on, the
-dynamic linear forecasts in this structural benchmark without specifying
-the trend and seasonal transitions. Over 500 targets, the lower-quartile
-and median comparisons persist, but the lower-tail rankings can change:
-DQLM replaces exAL Q--DESN as the numerical leader for Laplace errors.
-Online Appendix D summarizes this longer-period comparison and reports
-forecast quantile-path recovery and empirical quantile frequencies; the
-computational materials retain the complete longer-period figures.
+We evaluated Gaussian, Laplace and Gaussian-mixture errors at seven
+levels with two likelihoods and two inference methods. Each level uses
+a separately shifted response series. Curves for different levels do not
+form a prediction interval for a common series. At each training length,
+all 84 entries had lower realized loss than the fixed reference. Median
+entrywise reductions were 49.73\% at 500 and 52.46\% at 1,300 observations.
+This benchmark does not establish superiority over dynamic alternatives.
 
 \subsection{Multiquantile simulation design}
 \label{subsec:simulation-mq-design}
@@ -890,57 +820,39 @@ Nonlinear reservoir dynamics & Two-component Gaussian mixture
 \end{tabularx}
 \end{table}
 
-For each mechanism, candidate DESN and RHS specifications are screened using
-separately simulated calibration series. The reported specification is then
-chosen after reviewing evaluation scores and sampling stability, as detailed
-in online Appendix D. This specification is shared by independent Q--DESN
-under AL and exAL and MQ--DESN under AL and exAL. The final
-realization again has 12,000
-observations, of which the first 2,000 are discarded. Using the same
-observation-time convention, times 7701--9000 form the 1,300-observation fitting
-sample. Forecasts start at times \(9000+30j\), \(j=0,\ldots,32\), and extend 30 steps,
-giving 990 common origin--horizon pairs. These origins are not independent
-simulation replications.
-
-Observed history reconstructs the reservoir at each origin. Within an origin,
-responses are sampled recursively from the ordered quantile grid using the
-interpolation and endpoint rule in Section~\ref{sec:forecast}. For each
-model, coefficient draws are evaluated at future features averaged over its
-simulated trajectories to give the primary scored quantile paths. Before
-scoring, each estimated grid is ordered by equal-weight isotonic projection;
-crossing rates are calculated before this adjustment. Oracle \(\aCRPS\),
-Eq.~\eqref{eq:dgp-integrated-score-main},
-then averages their expected loss over the 990 pairs, using independent
-futures from the known DGP for evaluation. Its 95\% intervals describe the
-posterior distribution of that averaged score conditional on the averaged
-predictors, rather than variability among 990 independent datasets.
-Online Appendix C gives this calculation, and online Appendix D compares
-it with draw-specific recursive forecasts.
+The study clock starts after 2,000 discarded observations. All levels
+share one response history within each predictive trajectory. We invert
+the pooled predictive distribution to issue the seven quantiles, then
+evaluate both realized and estimated oracle loss on this grid.
 
 \subsection{Multiquantile results}
-\label{subsec:simulation-mq-results}
+Each mechanism and training length allowed eight entries: independent or
+joint estimation, AL or exAL, and VB or MCMC. Of 128 entries, 97 were issued.
+Table~\ref{tab:r006-summary} summarizes availability and performance.
+Online Appendix D reports individual scores and exclusion reasons.
+\begin{table}[!htbp]
+\centering
+\caption{The table counts issued entries (I), those below the reference in realized
+(R) or estimated oracle expected (E) loss, and matched pairs with lower
+joint expected loss over all available pairs (J). A missing pair is not a tie.}
+\label{tab:r006-summary}
+\small
+\begin{tabular}{lrrrrrrrr}\toprule
+&\multicolumn{4}{c}{500 observations}&\multicolumn{4}{c}{1,300 observations}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Mechanism&I&R&E&J&I&R&E&J\\\midrule
+\input{tables/r006_results.tex}
+\midrule Total&46&27&24&4/19&51&43&43&7/22\\\bottomrule
+\end{tabular}
+\end{table}
 
-Figure~\ref{fig:joint-qdesn-pure-desn-v2-forecast-acrps} shows the posterior
-score comparison. MQ--DESN under exAL has the lowest mean for asymmetric
-tails, while MQ--DESN under AL is lowest for Gaussian-mixture and
-nonlinear-reservoir dynamics. Independent Q--DESN under AL is lowest for
-Gaussian, Laplace, regime-shift, and Student-\(t\) mechanisms; independent
-Q--DESN under exAL is lowest for persistent-heavy-tail dynamics.
-The marginal intervals of the numerical winner and runner-up overlap in
-every mechanism.
-
-Across 47,520 adjacent-level comparisons per model, the raw crossing rates of
-the posterior-mean forecast grids are 0.019\% (nine crossings) for Q--DESN
-under AL and zero for the other three regressions. Both MQ--DESN
-likelihoods therefore give ordered mean grids in every mechanism, as does
-independent Q--DESN under exAL. With crossings rare throughout this
-comparison, the numerical score preference varies more by mechanism than
-by independent or multiquantile estimation. Online Appendix D gives the complete
-score comparisons, quantile-crossing diagnostics, and recursive-feature
-sensitivity.
-
-\input{tables/joint_qdesn_corrected_v3_forecast_figure.tex}
-\clearpage
+Matching by mechanism, training length, likelihood and inference method
+gave 29 VB pairs and 12 MCMC pairs. Joint estimation had lower expected
+loss in eight and three, respectively. The median percentage change
+$100(S_{\rm joint}/S_{\rm independent}-1)$ was $+2.61\%$ at 500 and
+$+0.23\%$ at 1,300, or $+0.78\%$ pooled. Thirteen absolute changes were
+under 0.25\%. Five comparisons changed direction for realized loss,
+for which joint estimation had lower loss in 10 of 41 pairs.
 
 \section{Application: Streamflow Quantile Forecast Correction}
 \label{sec:data}
@@ -1273,14 +1185,17 @@ accessible through Bayesian regression calculations without treating every
 network weight as an unknown parameter. The AL augmentation supports
 Gibbs-based computation, while VB makes repeated regression fits practical.
 
-The single-quantile comparison is most favorable to Q--DESN at the median,
-with likelihood preferences varying by observation-error family. In the
-multiquantile study, both MQ--DESN likelihoods give ordered posterior-mean
-forecast grids in all eight mechanisms, as does independent Q--DESN under
-exAL. Independent regressions have the lowest mean oracle score in five
-mechanisms and MQ--DESN in three, with overlapping marginal intervals in
-each comparison. Here, adjacent-coefficient shrinkage maintains quantile
-ordering without giving a consistent forecast-score advantage.
+The single-level forecasts had lower realized loss than the fixed empirical
+reference. For the multiquantile study, joint fitting had lower estimated
+oracle loss in 11 of 41 available comparisons.
+All 15 issued persistent-tail forecasts exceeded the reference in expected
+loss. Under regime shift, none of five entries at 500 beat the reference,
+whereas all seven did at 1,300. Only 43 configurations were available at
+both lengths; reservoir signatures changed for four mechanisms and prior
+settings also varied. These contrasts do not isolate training length.
+Selective availability, shared histories and small differences limit
+interpretation. The evidence does not establish general superiority of
+either estimation strategy or calibration of predictive uncertainty.
 
 The applications illustrate different uses of the regression. For streamflow
 correction, the reference--discrepancy regression combines gauge measurements
@@ -1304,6 +1219,12 @@ Multi-origin GloFAS evaluation with covariates available at issuance and
 paired PriceFM uncertainty analyses would extend the present comparisons.
 
 \section*{Computational materials}
+The summary build uses a fixed register of issued and withheld entries.
+Realized losses were checked over all 990 targets per issued entry;
+direct oracle draw checks covered 90 targets per issued multiquantile
+entry. Representative same-code forecast replays used archived fits or
+draws. These checks are not independent reconstruction of every fit or
+the original selection process. Raw artifacts require restricted access.
 \ifQdesnAnonymous
 The reproducibility materials comprise manuscript sources, analysis scripts,
 configuration records, and the tabulated evidence used in the figures.
@@ -1316,9 +1237,9 @@ provides manuscript sources, model-fitting, forecast-processing and
 figure-generation scripts, and compact numerical
 summaries. Its
 \href{https://github.com/AntonioAPDL/Article-Q-DESN---Version-2/blob/main/docs/reproducibility/article_dependency_and_execution_map.md}{dependency and execution map}
-identifies versioned inputs for both simulations, GloFAS, and PriceFM.
-These materials support verification of the published summaries and their
-presentation. Original fitted objects, retained posterior draws, and some
+records historical inputs for the simulations and applications.
+The revised simulation summaries use the fixed designs and scoring rules
+in online Appendices C and D. Original fitted objects, retained posterior draws, and some
 third-party inputs are not included in the article snapshot; reproducing the
 scientific fits requires the documented inputs and execution environment.
 An

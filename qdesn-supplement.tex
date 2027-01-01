@@ -652,11 +652,9 @@ covariance. In particular,
  +\diag(\mat H\mat\Sigma\mat H^\top).
 \label{eq:supp_joint_increment_moments}
 \end{equation}
-Use these moments in the shrinkage rates. The reported simulation combines
-this stacked slope covariance with ordered point intercepts and the
-structured scale--shape factor; its variational intervals omit intercept
-uncertainty. Appendix E gives the application's distinct quantile-block
-approximation.
+Use these moments in the shrinkage rates. The simulation VB forecast
+construction below fixes intercepts at their means. Appendix E describes
+the distinct application approximation.
 
 \section{Forecast construction and evaluation}
 \label{sec:forecast_synthesis}
@@ -672,59 +670,35 @@ parameter draw throughout each recursive trajectory:
 \]
 Future features use observed lags through \(o\), then generated responses
 and supplied covariates, with fresh errors at each horizon. AL fixes shape
-at zero. Grid forecasts evaluate all levels on each trajectory's features,
-order the grid by isotonic projection, and generate a response by linear
-inverse-CDF interpolation at a uniform draw. Values outside
-\([p_1,p_K]\) are clamped to the outer fitted quantiles. Independent fits
-pair probability-level draws by prespecified within-chain permutations;
-MQ--DESN retains joint-draw dependence.
+at zero.
 
-The primary multiquantile score uses a different summary of these features:
-\begin{equation}
-\begin{aligned}
-\text{Mean future features:}\quad
-\bar{\vect x}_{o+h}&=M^{-1}\sum_{j=1}^M
- \tilde{\vect x}_{o+h}^{[j]},\\
-\text{Scored location:}\quad
-q_{o,h,k}^{(b)}&=\beta_{0k}^{(b)}+
- \bar{\vect x}_{o+h}^\top\vect\beta_k^{(b)}.
-\end{aligned}
-\label{eq:supp-forecast-mean-design}
-\end{equation}
-Here \([j]\) indexes trajectories, \(b\) scored coefficient draws, and
-\(\bar{\vect x}\) excludes the intercept. The primary intervals condition
-on this averaged design. The trajectory-specific sensitivity instead
-pairs each coefficient draw with its recursively generated features.
-These are different forecast functionals, not nested uncertainty bounds;
-neither automatically gives quantiles of the mixture over future
-histories. Single-level results assess conditional-quantile paths;
-Appendix E specifies the distinct application forecasts.
+For the single-level study the readout combined six lag-driven states,
+an intercept, two sine--cosine pairs of fundamental period 90 and a
+standardized trend. Training data determined scaling. With regularized
+horseshoe scale $\tau_0=0.0003$, we held the global scale fixed initially
+(50 VB iterations or 500 MCMC warmup iterations), then updated it.
+After 6,000 burn-in iterations, each of three chains contributed 16,000
+draws. At each origin we simulated 48,000 response paths per method
+with equal chain weights for MCMC. We issued the type-7 sample quantile
+at each lead.
 
-For raw ordinates \(\widehat{\vect q}_t\), the simulation's ordering rule is
-\begin{equation}
-\text{Isotonic projection:}\quad
-\vect q_t^*=\argmin_{z_1\le\cdots\le z_K}
- \sum_{k=1}^K(\widehat q_{k,t}-z_k)^2.
-\label{eq:supp_monotone_projection}
-\end{equation}
-This equal-weight adjustment differs from sorting
-\citep{BarlowBrunk1972IsotonicDual,chernozhukov2010} and from shrinkage
-during estimation. Raw crossings are counted before projection;
-projecting summaries need not equal averaging projected draws. GloFAS
-quantiles remain unadjusted.
+In the multiquantile study, lagged responses and deterministic calendar
+features entered the reservoir. Generator indices exceed study indices
+by 2,000. Each particle carries one response history shared by all seven
+levels. VB draws Gaussian slopes and fixes intercepts at their means.
+MCMC pools equally many draws from three eligible chains. The implementation
+uses 18,000 or 54,000 particles. At each lead the worker orders each
+particle's grid before inverting the pooled predictive CDF for the issued
+actions. It simulates a new response for each history using the grid with
+exponential tails, not endpoint clamping. Ordered issued actions therefore
+cannot establish that raw regression quantiles never cross.
 
-Main Section 4 defines check loss, finite-grid aCRPS and the oracle score.
-The multiquantile grid uses trapezoidal weights
-\((0.025,0.10,0.20,0.25,0.20,0.10,0.025)\), summing to 0.90 without
-renormalization. These are not projection weights; GloFAS uses a different
-interior probability grid. Oracle scores average loss over independent
-DGP futures conditional on observed origin history, using common DGP
-paths across regressions. Reported means and equal-tailed 95\% limits
-summarize draw-wise aggregate scores conditional on the fitted series,
-selected features and stated future design, not future-response bands.
-Contrasts are descriptive under their declared draw coupling, not draws
-from a joint posterior of competing models. Averaging scores also differs
-from scoring a posterior-mean grid. GloFAS scores realized observations.
+We score the issued level forecasts, not quantiles computed at mean
+future features. At levels $(.05,.10,.25,.50,.75,.90,.95)$ we sum
+check losses with weights $(.05,.20,.40,.50,.40,.20,.05)$ for the
+multiquantile comparisons, then average across targets. Oracle loss
+integrates against the conditional generating distribution instead of
+using the single observed response.
 
 \section{Simulation specifications and additional results}
 \label{sec:supp_validation_tables}
@@ -834,188 +808,59 @@ are centered by their mixture means and divided by their mixture standard
 deviations. All four regressions use the same realized series within a
 mechanism.
 
-Feature scaling and dimension reduction use training observations.
-Reservoir checks assess finite states, saturation, effective rank,
-conditioning and sensitivity to the fixed random weights
-\citep{JaegerLukoseviciusPopoviciSiewert2007LeakyESN,YildizJaegerKiebel2012ESP}.
-The single-level study retains criterion-specific specifications and
-historical forecast-guided refinements: configurations with lower forecast
-MAE or check loss on the evaluation series were retained. Its metric
-summaries are not an untouched-test assessment of selection.
-The multiquantile comparison screens reservoir and RHS specifications on
-separately simulated development series, using 1,000 fitting observations
-and 300 subsequent observations for recursive forecast assessment. The
-final evaluation series is excluded from this screening, although it
-had been examined in earlier analyses. This screening includes the RHS
-hyperprior scale \(\tau_0\). A candidate and a reference specification
-are then compared on the evaluation series. The candidate is retained only
-if at least one mean oracle score improves, none increases by more than
-1\%, and the score-stability checks pass. Otherwise, the complete
-four-regression reference comparison is retained, as for persistent
-heavy-tail dynamics. The reported scores therefore follow evaluation-based
-specification review, not an untouched-test design. One DESN/RHS specification is common to all
-four regressions within each mechanism; the readout comprises all reservoir
-layers and an intercept, without separate response-lag regressors.
+Feature scaling uses training observations. These designs incorporate
+historical refinements after inspection of earlier results, so the
+evaluation does not independently validate the selection procedure.
 
-\subsection{Computation and reported uncertainty}
-\label{subsec:supp-independent-metrics}
-\label{subsec:supp-independent-exal-mcmc-details}
-\label{subsec:supp-mq-computation}
+\subsection{Fixed multiquantile designs}
+Within each mechanism and length all four roles shared the listed
+settings. Width is the recorded design width; V denotes a variable slab
+with stored parameter pair $(2,4)$, and numerical slab entries give fixed
+values. Scales are rounded to five significant digits. All 64 VB parents
+recorded zero RHS freeze iterations. Fixing the slab does not freeze the
+global scale. These VB settings do not specify MCMC warmup.
+\begingroup\singlespacing
+\begin{center}\small
+\begin{tabular}{lrrrrrr}\toprule
+&\multicolumn{3}{c}{500}&\multicolumn{3}{c}{1,300}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Mechanism&Width&$\tau_0$&Slab&Width&$\tau_0$&Slab\\\midrule
+\input{tables/r006_design.tex}
+\bottomrule\end{tabular}\end{center}
 
-In the multiquantile study, Gaussian ridge estimates initialize Gaussian
-RHS--VB and then median AL. Independent AL fits proceed outward from the
-median; each starts its matching exAL fit, and complete independent grids
-start MQ--DESN within the same likelihood family. VB supplies MCMC starts
-under the destination model, not chain-specific priors. The inherited
-single-level fits have separate historical starts. Their exAL--RHS sampler
-uses the collapsed shape transition in Algorithm~\ref{alg:qdesn_mcmc},
-immediately followed by the scale draw. Every multiquantile exAL chain uses
-that exact collapsed transition.
+\clearpage
+\subsection{Withheld entries}
+Four VB and 27 MCMC entries were withheld. S: sensitivity to starting
+values; F: fitted-value flag; P: parameter flag; R: unresolved region;
+A: precision review flag in the frozen register. Codes may overlap.
+Flags reflect eligibility checks, not observed forecast losses.
+\begin{center}\small
+\begin{tabular}{lrlll}\toprule
+Mechanism&Length&Role&Method&Flags\\\midrule
+\input{tables/r006_excluded.tex}
+\bottomrule\end{tabular}\end{center}
+At each length only one of eight mechanisms had all four MCMC entries.
+Training sensitivity checks for regime-shift joint exAL and Student joint
+AL at 1,300 did not establish predictive stability. Both remained excluded.
 
-The exDQLM baseline refresh used \pkg{exdqlm} 1.1.1
-\citep{DeLeonEtAl2026Exdqlm}; inherited Q--DESN fits identify 1.0.0
-and were not refreshed. The exDQLM scale--shape calculation uses collapsed
-MCMC and structured \(q(\gamma)q(\sigma\mid\gamma)\) VB. For retained
-scale--shape pairs, the error moments used by its rolling-origin filter are
-\(m_{\varepsilon,b}=\sigma_b\{A_p(\gamma_b)+D_p(\gamma_b)\sqrt{2/\pi}\}\)
-and \(V_{\varepsilon,b}=\sigma_b^2\{B_p(\gamma_b)+A_p(\gamma_b)^2+
-D_p(\gamma_b)^2(1-2/\pi)\}\).
-The filter uses their mixture mean and variance,
-\(\bar m_\varepsilon=B_{\mathrm{post}}^{-1}\sum_bm_{\varepsilon,b}\)
-and \(\bar V_\varepsilon=B_{\mathrm{post}}^{-1}
-\sum_b(V_{\varepsilon,b}+m_{\varepsilon,b}^2)-\bar m_\varepsilon^2\).
-The initial parameter posterior is retained while newly available responses
-update the state filter at successive origins.
-
-The single-level comparison uses three MCMC chains, each with 5,000
-burn-in and 20,000 sampling iterations without sampler thinning. Scoring
-uses 4,000 aligned draws per chain, except for Gaussian AL Q--DESN at
-\(p=0.05\), whose forecast MAE and check loss use 1,000 per chain.
-The selected VB fits allow at most 300 iterations. Recorded times include
-forecasting and metric preparation rather than isolated fitting time.
-The multiquantile comparison uses three chains per regression. AL runs
-for 2,000 iterations with 500 discarded and retains every second draw,
-giving 2,250 pooled draws. ExAL runs for 4,000 iterations with 1,000
-discarded and retains every second draw, giving 4,500 pooled draws.
-Laplace MQ--DESN under exAL uses five additional chains, for 12,000
-retained draws in its primary score summary. The fitting window contains
-1,300 observations for every regression, and the parameter posterior is
-held fixed across the 33 forecast origins. VB forecast summaries use 2,000
-draws. Recursive-path sensitivity uses subsets of 120 MCMC draws or 40 VB
-draws per regression.
-
-For the multiquantile comparison, Gaussian-reference prior calibration is
-fixed before sampling and shared across regressions and chains. With
-\(q_G\) denoting the Gaussian RHS variational fit,
-\begin{equation}
-\begin{aligned}
-\text{Reference scale:}\quad&s_G=\sqrt{\E_{q_G}(\sigma_G^2)},\\
-\text{Intercept prior:}\quad&b_{0k}=\E_{q_G}(\beta_{0G})+s_G\Phi^{-1}(p_k),
-\qquad V_{0k}=(4s_G)^2.
-\end{aligned}
-\label{eq:supp-joint-intercept-calibration}
-\end{equation}
-These are not the Gaussian initializer's intercept variance \(10^6\) or
-dispersed chain starts. MQ--DESN orders its intercepts and anchors the
-adjacent-difference slope prior at its first quantile, without an extra
-random baseline. The exAL VB initializers use the structured factor in
-Section~\ref{subsec:supp_structured_exal_vb}: analytic scale integration
-and quadrature over shape. Their slope covariance is retained, while
-variational intercepts are point estimates. The slab scale is learned
-under the prior in Appendix A rather than held fixed.
-
-For each draw, forecast MAE averages the absolute error relative to the
-known state-conditional quantile path, and check loss averages
-\(\rho_p(y-q_p)\) over the scored origin--horizon pairs. The displayed
-means and equal-tailed 95\% intervals summarize these draw-wise aggregate
-criteria, not response prediction intervals or repeated-series variation.
-Q--DESN retains one coefficient draw across targets; dynamic comparators
-combine target-specific draws using the prescribed latent-Gaussian
-construction. Aggregate widths therefore depend on this cross-target
-coupling. Original single-level target draws were unavailable and were
-reconstructed from the selected fits; both evaluation windows use those
-same reconstructed identities. Criterion-specific specifications and
-historical starts also preclude a controlled comparison of VB approximation
-error with MCMC.
-
-\subsection{Single-quantile supporting evidence}
-\label{subsec:supp-independent-forecast-recovery}
-\label{subsec:supp-independent-evaluation-sensitivity}
-\label{subsec:supp-independent-calibration}
-
-Figure~\ref{fig:simulation-500obs-mcmc-forecast-mae-intervals} compares
-recovery of the state-conditional quantile path, not individual responses
-or fully marginalized future quantiles. Both Q--DESN likelihoods have
-lower mean recovery error than both dynamic comparators at the median in
-all three families. At the lower quartile, exAL Q--DESN leads under
-Gaussian and Laplace errors and AL leads under Gaussian-mixture errors.
-Several lower-tail Q--DESN intervals are wider; these describe dispersion
-of the aggregate recovery criterion under the draw construction above.
-
-\input{tables/appendix_essential_20261106_ind_forecast_mae.tex}
-
-The 500-target extension retains the fitted posterior and forecast law,
-adding seven origins with only 20 leads at the last. Its aggregate
-criteria are recomputed over all targets, not averaged across periods.
-The 300-target primary window was selected after inspecting this longer
-record, so the extension is nested rather than an independent validation.
-At the lower quartile and median, both Q--DESN likelihoods retain lower
-mean check loss than both dynamic comparators. For Laplace errors at
-\(p=0.05\), however, DQLM changes from 2.0273 to 2.0748 and exAL
-Q--DESN from 1.9626 to 2.0926: the leader reverses, with overlapping
-marginal intervals. Under Gaussian-mixture errors at the lower quartile,
-AL replaces exAL as the Q--DESN leader. Complete extension panels and
-fitting-sample diagnostics remain in the computational-materials archive.
-
-Figure~\ref{fig:supp-independent-quantile-calibration} gives the fraction
-of responses below the pooled posterior-median forecast from the
-check-loss specification, with nominal reference \(p\)
-\citep{GneitingResin2023Calibration}. These are empirical frequencies,
-not posterior intervals or tests of conditional calibration.
-At the median, Q--DESN is near 50\% under Laplace errors but around
-41\% under Gaussian-mixture errors in both windows, compared with
-approximately 50--51\% for the dynamic comparators. Gaussian exAL
-Q--DESN at \(p=0.05\) changes from 3.3\% over 300 targets to 4.8\%
-over 500; the Laplace and Gaussian-mixture frequencies remain above 5\%.
-
-\input{tables/appendix_compact_20261106_ind_frequencies.tex}
-
-\subsection{Multiquantile supporting evidence}
-
-Table~\ref{tab:joint-qdesn-pure-desn-v2-recursive-policy} compares the
-primary averaged-feature scores with scores obtained by evaluating each
-coefficient draw along its own recursive path, as defined in
-Section~\ref{sec:forecast_synthesis}. Among the 31 regressions with matching
-three-chain summaries, the primary intervals are narrower throughout,
-with median primary-to-path width ratio 0.4491 and range 0.1583--0.8202.
-Path-score means are also higher throughout these comparisons. The
-Laplace MQ--DESN exAL primary summary uses eight chains, whereas its
-retained recursive-path comparison uses the original three; it is excluded
-from these matched width summaries.
-
-\input{tables/joint_qdesn_corrected_v3_compact_scores.tex}
-
-All 64 method--model scores are finite, and all 32 MCMC comparisons pass
-the recorded score-stability checks. Across primary score sequences,
-maximum rank and folded \(\widehat R\) are approximately 1.017 and 1.010;
-minimum bulk and tail effective sample sizes are approximately 180 and
-148. These describe the scored functional. Independent-level permutations
-prevent their use as diagnostics of the original scalar chains, whose
-scale--shape mixing remains imperfect.
-The Laplace MQ--DESN exAL score distribution has a long right tail:
-its posterior mean lies above the central 95\% interval. Its eight-chain
-score mean satisfies the recorded Monte Carlo precision and chain-removal
-stability checks. Within a likelihood, MQ--DESN has a lower mean score in
-six of the sixteen comparisons; all sixteen pairs of marginal intervals
-overlap.
-Table~\ref{tab:joint-qdesn-pure-desn-v2-crossings} separates mean-grid
-crossings, draw crossings and posterior-mean adjustment magnitudes.
-Raw grids are evaluated before equal-weight isotonic projection; every
-scored grid is ordered. Different simulated response trajectories imply
-different future feature matrices despite the common selected reservoir.
-
-\input{tables/joint_qdesn_corrected_v3_compact_crossings.tex}
-
+\newcommand{\singleproof}[1]{
+\clearpage\subsection*{Single-level loss: #1 observations}
+Mean realized check loss. MC denotes MCMC. Ref. is the fixed empirical
+quantile. Compare within rows; gausmix denotes Gaussian mixture.
+\input{tables/r006_single#1.tex}}
+\newcommand{\multiproof}[1]{
+\clearpage\subsection*{Multiquantile loss: #1 observations}
+I denotes independent fitting, J joint fitting and H a withheld entry.
+The reference is omitted for entirely withheld rows. Lower loss is better.
+\subsubsection*{Estimated oracle expected loss}
+\input{tables/r006_expected#1.tex}
+\subsubsection*{Realized loss}
+\input{tables/r006_realized#1.tex}}
+\singleproof{500}
+\singleproof{1300}
+\multiproof{500}
+\multiproof{1300}
+\endgroup
 \clearpage
 \section{Application specifications}
 \label{sec:appendix-applications}

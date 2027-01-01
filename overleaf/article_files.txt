@@ -158,3 +158,12 @@ tables/qdesn_sections5_7_presentation_manifest.json
 tables/qdesn_sections5_7_supp_display_overrides.tex
 tables/qdesn_single_quantile_mcmc_fit_figure_display.tex
 tables/qdesn_single_quantile_vb_fit_figure_display.tex
+tables/r006_design.tex
+tables/r006_excluded.tex
+tables/r006_expected1300.tex
+tables/r006_expected500.tex
+tables/r006_realized1300.tex
+tables/r006_realized500.tex
+tables/r006_results.tex
+tables/r006_single1300.tex
+tables/r006_single500.tex

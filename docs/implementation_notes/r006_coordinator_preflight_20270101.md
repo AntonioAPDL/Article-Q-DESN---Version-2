@@ -28,6 +28,9 @@ remain at freshly fetched main
   removed companion is consumed by either revised manuscript.
 - Regenerate the derived dependency inventory after the manuscript and allowlist
   changes. The nine R006 tables and their scientific values remain unchanged.
+- Keep the fixed-design subsection heading, definitions and table together on
+  a fresh appendix page after inspecting the isolated proof. No font-size or
+  line-spacing reduction is used for this pagination repair.
 
 ## Release boundary
 

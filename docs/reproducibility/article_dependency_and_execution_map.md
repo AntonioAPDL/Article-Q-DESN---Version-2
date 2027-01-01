@@ -1,14 +1,78 @@
 # Article dependencies and execution map
 
-Prepared 2026-10-08 for the Technometrics editorial/review pass. This record
-implements the v3 plan's T01 inventory and separates presentation reproduction
-from the fitting and scoring workflows. It does not certify journal submission
-readiness, complete scientific reproducibility, or historical-project closeout.
-No fitting or scoring workflow below was launched to create this map. The
-bounded presentation and build checks were repeated during the subsequent
-editorial revision.
+Updated 2027-01-01 for the R006 descriptive simulation revision. This map
+separates compact-summary reproduction, historical workflows and application
+authority. Source coordinates below identify reviewed inputs, not proof that
+main or Overleaf has been promoted. No fitting or original scoring workflow
+was launched to update this record. Build receipts and remote read-backs are
+recorded separately.
 
-## Independent evaluation reporting revision
+## R006 simulation revision
+
+The frozen reporting source is branch
+`work/r006-reporting-rc-20261230`, commit
+`0cdb9b8f15f8e0e54af12d895404897647a03517`. The manuscript source is branch
+`work/r006-article-review-20270101`, commit
+`f47e0020f76e50262aa038906da92e415d635304`, prepared against main
+`ce54c280153723f97a2ad46dce33cedefbd8a505`. The integration record must
+identify the final combined source separately. These simulation sources do
+not replace either application's scientific authority.
+
+The manuscript uses nine `tables/r006_*.tex` fragments: the main summary,
+the fixed-design and exclusion tables, and six detailed score tables. The
+reported simulation actions supersede the historical independent 300/500
+reporting and pure-DESN JOINT score intervals described below. Standalone
+actions use type-7 quantiles of simulated responses. MQ actions use pooled
+predictive CDF inversion after quantile-grid ordering, with exponential-tail
+simulation. Neither construction is a posterior-draw score average or an
+evaluation at averaged future features.
+
+Training ends at study time 9,000. Each issued configuration has 33 origins
+and 30 leads, giving 990 scored targets. A type-8 empirical quantile from
+the final 500 training responses is the fixed reference at both training
+lengths. The ledger contains 168 issued standalone evaluations and 97 of
+128 possible MQ evaluations. The 31 withheld MQ entries are exclusions,
+not unfinished jobs. Only 41 of 64 independent/joint comparisons have both
+members available. Fixed designs, prior settings and availability also
+differ between training lengths, so their contrasts do not isolate a
+sample-size effect.
+
+From a clean checkout of the frozen reporting source, run:
+
+```bash
+bash docs/reproducibility/r006/build.sh
+```
+
+This bounded build verifies input hashes, reconstructs six TeX score tables
+and `standalone.csv`, `mq.csv`, `paired.csv` and `holds.csv` from compact
+summaries, checks the table hashes and compiles a five-page reporting
+supplement in a new temporary directory. It requires Bash, GNU
+`sha256sum`, Python 3.11 (standard library) and `pdflatex` with geometry
+and booktabs. The source README records the tested TeX environment. The
+historical article comparator is pinned to the base commit above, so this
+summary reproduction must not silently substitute later article files.
+
+The compact build does not reconstruct fits, selection, recursive paths or
+original scoring. Restricted training inputs, fits, chain arrays, issuance
+receipts and score bundles remain separately held. Their access boundary
+and request identifiers are described in
+`docs/reproducibility/r006/README.md` and `COORDINATOR_HANDOFF.md`. They do
+not belong in Git or the article-only snapshot. Representative replay uses
+the saved fits and the original code, not an independent model
+reconstruction. Direct oracle-draw verification covered 90 of 990 targets
+per issued MQ configuration, whereas realized-loss reconstruction covered
+all 990 targets. Those scopes must remain distinct.
+
+The revised simulations support descriptive comparisons against the fixed
+empirical reference. They do not establish superiority over DQLM/exDQLM,
+RNNC or the historical article, general superiority of joint estimation,
+calibrated predictive uncertainty, absence of raw crossings, or independent
+validation on new simulation series. The current manuscript records the
+eligibility limits. Automated and agent-assisted checks do not substitute
+for the separate human-review dispositions required by the research
+handoff.
+
+## Historical independent evaluation reporting revision
 
 The 2026-10-15 independent revision supersedes the earlier full-period
 forecast presentation: 300 scored targets are primary, 500 are supplementary
@@ -20,7 +84,8 @@ aggregate draws cannot recover prefix intervals. See
 `docs/implementation_notes/independent_forecast_300_500_reporting_20261015.md`.
 
 Use `scripts/build_independent_forecast_300_500_v1.R` and
-`scripts/check_independent_forecast_300_500_v1.R` for current IND assets.
+`scripts/check_independent_forecast_300_500_v1.R` to reproduce those
+historical IND assets, not the R006 tables.
 The policy, source summaries and current manifest are separately named; old
 v14 drivers are historical reconstruction entry points, not the current
 forecast publisher. The shared presentation builder delegates its IND work
@@ -116,7 +181,7 @@ not mistaken for the display currently used by the manuscript. The isolated
 mutation tests include stale inputs, swapped likelihood labels, independent
 models renamed as MQ--DESN, and missing or modified presentation receipts.
 
-## Reader-centered simulation and application presentation
+## Historical reader-centered simulation and application presentation
 
 The earlier Sections 5--7 presentation revision left numerical and execution
 authority unchanged; the subsequent independent reporting revision above is
@@ -138,16 +203,16 @@ from historical case-specific selection without campaign codes. Its vector
 marks are preserved under the recorded page-placement transformation; no
 forecast, score, region ordering, or comparison identity is changed.
 
-The main article now pairs design and results subsections for each simulation.
+That article revision paired design and results subsections for each simulation.
 Exact single-quantile generating parameters and metric formulas are in the
 supplement. The independent comparison remains criterion-specific and retains
 historical forecast-guided selection; the multiquantile selection uses
 separate source series. The package-paper citation does not relabel execution
 versions. The supplemental execution account retains the scoped exDQLM
-1.1.1 refresh and earlier inherited Q--DESN source records. Primary
-multiquantile intervals still condition on averaged future features, with
-draw-recursive sensitivity separate. These distinctions are not changed by
-editing prose or figure captions.
+1.1.1 refresh and earlier inherited Q--DESN source records. Its primary
+multiquantile intervals conditioned on averaged future features, with
+draw-recursive sensitivity separate. These historical definitions do not
+describe the R006 issued forecast actions.
 
 ### Statistical-language revision
 
@@ -169,7 +234,7 @@ PriceFM sections and assets. Its companion mutation test verifies rejection
 of altered scientific values, stale displays and crossed scope boundaries.
 No scientific scheduler or historical fitting workflow is part of this pass.
 
-## Prominent-result presentation reproduction
+## Historical prominent-result presentation reproduction
 
 The self-contained example assembled by
 `scripts/build_qdesn_reproducibility_example.sh` supplies
@@ -183,8 +248,8 @@ It selects the complete 32 MCMC cells and reproduces:
 - `figures/joint_qdesn_simulation/joint_qdesn_pure_desn_v1_forecast_dgp_acrps.pdf`,
   with equal extracted text and 150-dpi appearance under the tested renderer.
 
-This example reproduces the frozen scientific projection, not the later
-typographic derivative. The supplied summary also contains VB rows, but they are not substituted for
+This example reproduces the historical frozen scientific projection, not
+the R006 revision or the later typographic derivative. The supplied summary also contains VB rows, but they are not substituted for
 the main MCMC comparison. `scripts/reproduce_qdesn_representative_result.sh`
 verifies input hashes and compares against the supplied expected outputs. PDF
 container timestamps are not a scientific difference. Dependency/font changes
@@ -199,9 +264,12 @@ requires the original authenticated 54-file handoff. Neither mode reconstructs
 posterior draws or integrated scores. The summary-only example does not claim
 to satisfy an inaccessible current journal-specific code/data requirement.
 
-### Corrected GloFAS presentation
+### Current GloFAS authority and rejected November history
 
-The corrected issued-ensemble comparison uses the sixteen accepted fits
+The active hybrid authority is identified below by its display aliases
+and authority JSON. The following same-family workflow is retained for
+the rejected November candidate, not as its replacement. That candidate
+uses the sixteen quantile fits
 from scientific source `fa6a4e33c6d352d65cf99dd3e59b66a1b4c498a6`, two
 separately authenticated Normal baselines, and authentic issued-member
 extracts. The complete surface has seven families, 28 dates, and seven
@@ -300,7 +368,7 @@ six frozen-vector display derivatives. Their old override chain is historical;
 it must not override a corrected current figure or score table merely
 because a shared display file is loaded later.
 
-## Fit and score workflow map
+## Retained fit and score workflow map
 
 These are verified-existing tracked entry points and their source-contract
 roles, **not commands to run during editorial preparation**. Exact historical
@@ -308,7 +376,14 @@ execution is determined by frozen provenance, configuration, source commits
 and payload hashes; the existence of current code alone is not proof that a
 new execution reproduces a historical result.
 
-| Current authority | Fitting/selection and forecast-score lineage | Article projection and checks | Retained evidence and access boundary |
+The independent 300/500 and expanded JOINT entries below describe legacy
+simulation authorities, not the R006 revision. The same-family November
+GloFAS entry describes a rejected candidate. References to current inputs
+or intervals within those dated records are historical. The current R006
+source and reproduction limits are specified above; effective application
+aliases and authority manifests determine the separate application inputs.
+
+| Retained authority or historical lineage | Fitting/selection and forecast-score lineage | Article projection and checks | Retained evidence and access boundary |
 |---|---|---|---|
 | Independent 300 primary / 500 sensitivity | Frozen case-specific v14 sources reconstructed at recovery HEAD `bba23c9317a37ee1c0b6ac181c7cc37bbd4e1513`; three-chain draws repooled by `validation/fitforecast_v2/scripts/build_independent_forecast_reporting_v1.R`. No inference, forecast resimulation or winner reselection occurs. Historical package runtimes are preserved. | `scripts/build_independent_forecast_300_500_v1.R`; `scripts/check_independent_forecast_300_500_v1.R`; policy `application/config/independent_forecast_300_500_v1.json`. | 144 current MCMC forecast cells, 72 unchanged MCMC/VB fit cells, numerical replay, DGP references, VB omission ledger and source/asset manifests. Raw fitted samples and joint paths remain protected in the separate validation tracker. Current intervals condition on selected sources, simulated data, native model-specific dependence and evaluation windows. |
 | Independent rolling-state v14 historical lineage | Frozen compatibility authority `5b85bb3a3894a88968e4987f330e3ec66711f9c7`, scoped exDQLM 1.1.1 refresh and earlier Q-DESN runtimes; configuration `application/config/independent_validation_exdqlm_mcmc_rolling_state_fix_article_v14.yaml`. | Original `build_independent_validation_...v14.R` and matching check/finalize drivers remain historical entry points, not the current forecast publisher. | Original full-period summaries and manifests remain archived. They cannot supply prefix intervals without retained joint paths or sufficient draw-level sums; obsolete numerical panels are excluded from the current article projection. |

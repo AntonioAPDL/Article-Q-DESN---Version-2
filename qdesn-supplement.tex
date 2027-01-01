@@ -314,12 +314,13 @@ B's difference-block and shared-slab substitutions for MQ--DESN.
 specified exAL joint, conditional, or collapsed transition above. A
 collapsed shape update is immediately followed by its conditional scale draw.
 \item Repeat for the iteration allocation; retain post-burn-in draws and
-diagnostics, with thinning only where specified in Appendix D.
+diagnostics according to the study-specific sampling allocation.
 \end{enumerate}
 \end{suppalgorithm}
 Available conditional distributions do not determine every numerical
 transition: the reported MQ AL fit samples its GIG variables on logarithmic
-coordinates by slice sampling. Appendix D identifies the actual schemes.
+coordinates by slice sampling. The computational materials retain the
+study-specific initialization, allocation and transition records.
 
 \subsection{Variational factors and coordinate updates}
 \label{sec:cavi}
@@ -533,8 +534,9 @@ where \(\vect u\) contains the remaining variables. The Jacobian enters
 exactly once. Approximate expectations need not yield a lower bound or a
 monotone monitor. The reported MQ calculation optimizes ordered point
 intercepts and monitors selected objective terms, not a full continuous
-ELBO; point masses have no finite differential entropy. Appendices D and E
-give the study-specific stopping rules and uncertainty scope.
+ELBO; point masses have no finite differential entropy. Appendix D records
+simulation settings and exclusions. Appendix E describes the application
+approximations and numerical checks.
 
 \begin{suppalgorithm}{Q--DESN and MQ--DESN variational updates}
 \label{alg:qdesn_vb_ld}
@@ -814,10 +816,11 @@ evaluation does not independently validate the selection procedure.
 
 \subsection{Fixed multiquantile designs}
 Within each mechanism and length all four roles shared the listed
-settings. Width is the recorded design width; V denotes a variable slab
-with stored parameter pair $(2,4)$, and numerical slab entries give fixed
-values. Scales are rounded to five significant digits. All 64 VB parents
-recorded zero RHS freeze iterations. Fixing the slab does not freeze the
+settings. Width is the number of regression predictors, excluding the
+intercept. V denotes the inverse-gamma slab prior factor in Appendix A,
+with shape 2 and scale 4. Numerical entries give fixed
+\(\zeta^2\) values. Scales are rounded to five significant digits. All
+64 VB fits used zero initial RHS freeze iterations. Fixing the slab does not freeze the
 global scale. These VB settings do not specify MCMC warmup.
 \begingroup\singlespacing
 \begin{center}\small
@@ -834,6 +837,11 @@ Four VB and 27 MCMC entries were withheld. S: sensitivity to starting
 values; F: fitted-value flag; P: parameter flag; R: unresolved region;
 A: precision review flag in the frozen register. Codes may overlap.
 Flags reflect eligibility checks, not observed forecast losses.
+Follow-up review of four withheld 1,300-observation MCMC entries used
+parameter cutoffs of rank-\(\widehat R>1.05\), minimum bulk or tail
+effective sample size below 100, or Monte Carlo standard error of the mean exceeding 0.10 posterior
+standard deviations. For fitted quantities the corresponding cutoffs were
+1.01, 400 and 0.05. This review did not change the exclusions.
 \begin{center}\small
 \begin{tabular}{lrlll}\toprule
 Mechanism&Length&Role&Method&Flags\\\midrule
@@ -843,23 +851,28 @@ At each length only one of eight mechanisms had all four MCMC entries.
 Training sensitivity checks for regime-shift joint exAL and Student joint
 AL at 1,300 did not establish predictive stability. Both remained excluded.
 
-\newcommand{\singleproof}[1]{
-\clearpage\subsection*{Single-level loss: #1 observations}
+\clearpage\subsection*{Single-level loss: 500 observations}
 Mean realized check loss. MC denotes MCMC. Ref. is the fixed empirical
 quantile. Compare within rows; gausmix denotes Gaussian mixture.
-\input{tables/r006_single#1.tex}}
-\newcommand{\multiproof}[1]{
-\clearpage\subsection*{Multiquantile loss: #1 observations}
+\input{tables/r006_single500.tex}
+\clearpage\subsection*{Single-level loss: 1,300 observations}
+Mean realized check loss. MC denotes MCMC. Ref. is the fixed empirical
+quantile. Compare within rows; gausmix denotes Gaussian mixture.
+\input{tables/r006_single1300.tex}
+\clearpage\subsection*{Multiquantile loss: 500 observations}
 I denotes independent fitting, J joint fitting and H a withheld entry.
 The reference is omitted for entirely withheld rows. Lower loss is better.
 \subsubsection*{Estimated oracle expected loss}
-\input{tables/r006_expected#1.tex}
+\input{tables/r006_expected500.tex}
 \subsubsection*{Realized loss}
-\input{tables/r006_realized#1.tex}}
-\singleproof{500}
-\singleproof{1300}
-\multiproof{500}
-\multiproof{1300}
+\input{tables/r006_realized500.tex}
+\clearpage\subsection*{Multiquantile loss: 1,300 observations}
+I denotes independent fitting, J joint fitting and H a withheld entry.
+The reference is omitted for entirely withheld rows. Lower loss is better.
+\subsubsection*{Estimated oracle expected loss}
+\input{tables/r006_expected1300.tex}
+\subsubsection*{Realized loss}
+\input{tables/r006_realized1300.tex}
 \endgroup
 \clearpage
 \section{Application specifications}

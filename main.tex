@@ -133,9 +133,9 @@ Posterior computation
 uses Markov chain Monte Carlo and model-specific variational approximations.
 Across three simulated error families, single-level Q--DESN forecasts
 had lower realized check loss than a fixed empirical reference in all
-168 evaluated configurations. Joint estimation had lower estimated
-oracle expected loss than independent estimation in 11 of 41 available
-multiquantile comparisons. Another 23 comparisons were unavailable.
+168 evaluated configurations. Of 64 planned multiquantile comparisons,
+41 had forecasts from both methods. Joint fitting had lower estimated
+expected check loss in 11 of those 41.
 These results describe previously examined simulated series. A streamflow application
 combines historical gauge records with hydrological ensembles to estimate
 quantile-specific forecast corrections. An electricity-price benchmark compares
@@ -572,8 +572,9 @@ q_{o,h}^{(b)}
 Append the simulated response to that trajectory's history before advancing
 the reservoir to the next horizon, retaining the same parameter draw.
 Covariates follow the supplied future path. Under AL, \(\gamma^{(b)}=0\).
-MCMC supplies posterior draws and VB supplies draws from its variational
-approximation.
+At each lead, the single-level forecast is the sample quantile of the
+simulated responses across trajectories. MCMC supplies posterior draws
+and VB supplies draws from its variational approximation.
 
 In the multiquantile simulation, both independent Q--DESN and MQ--DESN
 generate responses from the fitted quantile grid. At each step, an ordered
@@ -805,16 +806,16 @@ in online Appendix D.}
 \toprule
 Mechanism & Error distribution & Additional structure \\
 \midrule
-Gaussian & Gaussian & --- \\
-Laplace & Laplace & --- \\
-Gaussian mixture & Two-component Gaussian mixture & --- \\
-Asymmetric tails & Asymmetric Laplace & --- \\
-Student-\(t\) & Student-\(t\), 5 d.f. & --- \\
-Persistent heavy tails & Student-\(t\), 3.5 d.f.
+Normal bridge & Gaussian & --- \\
+Laplace bridge & Laplace & --- \\
+Mixture bridge & Two-component Gaussian mixture & --- \\
+Asymmetric Laplace tail & Asymmetric Laplace & --- \\
+Student location-scale & Student-\(t\), 5 d.f. & --- \\
+Persistent heavy tail & Student-\(t\), 3.5 d.f.
   & Stronger autoregressive persistence \\
 Regime shift & Student-\(t\), 5 d.f.
   & Additional level and scale changes \\
-Nonlinear reservoir dynamics & Two-component Gaussian mixture
+Nonlinear reservoir & Two-component Gaussian mixture
   & Nonlinear lag and seasonal interactions \\
 \bottomrule
 \end{tabularx}
@@ -832,9 +833,10 @@ Table~\ref{tab:r006-summary} summarizes availability and performance.
 Online Appendix D reports individual scores and exclusion reasons.
 \begin{table}[!htbp]
 \centering
-\caption{The table counts issued entries (I), those below the reference in realized
-(R) or estimated oracle expected (E) loss, and matched pairs with lower
-joint expected loss over all available pairs (J). A missing pair is not a tie.}
+\caption{I counts model configurations with issued forecasts. R and E
+count those with lower realized and estimated expected loss, respectively,
+than the fixed reference. J gives the number of pairs with lower expected
+loss under joint fitting out of all pairs with both forecasts available.}
 \label{tab:r006-summary}
 \small
 \begin{tabular}{lrrrrrrrr}\toprule
@@ -1188,8 +1190,9 @@ Gibbs-based computation, while VB makes repeated regression fits practical.
 The single-level forecasts had lower realized loss than the fixed empirical
 reference. For the multiquantile study, joint fitting had lower estimated
 oracle loss in 11 of 41 available comparisons.
-All 15 issued persistent-tail forecasts exceeded the reference in expected
-loss. Under regime shift, none of five entries at 500 beat the reference,
+For the persistent-heavy-tail series, all 15 available configurations had
+higher expected check loss than the reference. Under regime shift, none
+of five entries at 500 beat the reference,
 whereas all seven did at 1,300. Only 43 configurations were available at
 both lengths; reservoir signatures changed for four mechanisms and prior
 settings also varied. These contrasts do not isolate training length.

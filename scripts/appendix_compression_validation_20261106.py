@@ -1111,6 +1111,15 @@ def main():
     mode.add_argument("--refresh", action="store_true")
     args = parser.parse_args()
     try:
+        # An exact Git-bound scientific replacement is not an editorial
+        # refresh of the historical averaged-feature appendix. Leave all
+        # legacy refresh, portable-fixture and mutation paths intact.
+        if (args.root / "tables/r006_results.tex").exists():
+            require(not args.refresh, "R006 never refreshes a historical compression receipt")
+            module(Path(__file__).resolve().parents[1], "scripts/r006_appendix_admission.py",
+                   "r006_appendix_admission").verify(args.root)
+            print("R006_APPENDIX_PROJECTION_CHECK_PASS scientific_runs=0")
+            return 0
         refresh(args.root, write=args.refresh)
     except Exception as error:
         print(str(error), file=sys.stderr)

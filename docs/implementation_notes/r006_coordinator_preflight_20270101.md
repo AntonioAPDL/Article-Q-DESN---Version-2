@@ -1,5 +1,11 @@
 # R006 coordinator preflight corrections
 
+**Subsequent owner decision:** Independent human review will take place
+on Overleaf before submission, not locally before integration. The earlier
+preflight restriction below describes the decision in force at that time.
+This change in review order is not a reviewer signature or submission
+approval. The repository tests and guarded publishers still apply.
+
 This is a local review-candidate revision of manuscript source
 `f47e0020f76e50262aa038906da92e415d635304`, not an authoritative integration,
 main promotion, Overleaf deployment or independent human scientific signature.

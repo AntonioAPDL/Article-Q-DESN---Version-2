@@ -164,6 +164,26 @@ class MathematicalTests(unittest.TestCase):
 
 
 class CurrentSourceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # These negative fixtures exercise the actual pre-R006 paragraphs and
+        # routes. Authenticate today's full projection first, then run every
+        # original mutation against its exact historical article in isolation.
+        if (ROOT / "tables/r006_results.tex").exists():
+            import subprocess
+            successor = R.compression_successor(ROOT)
+            receipt = successor.refresh(ROOT)
+            if receipt.get("schema") != "r006-issued-actions":
+                raise ValueError("R006 reader projection not admitted")
+            tmp = tempfile.TemporaryDirectory(prefix="r006_historical_reader_")
+            cls.addClassCleanup(tmp.cleanup)
+            subprocess.run(["git", "clone", "--quiet", "--shared", "--no-checkout", str(ROOT), tmp.name], check=True)
+            subprocess.run(["git", "-C", tmp.name, "checkout", "--quiet", "--detach",
+                            "ce54c280153723f97a2ad46dce33cedefbd8a505"], check=True)
+            patch = mock.patch.dict(globals(), {"ROOT": Path(tmp.name)})
+            patch.start()
+            cls.addClassCleanup(patch.stop)
+
     def test_actual_required_evidence_cannot_be_archived_by_forging_the_map(self):
         import shutil
         with (ROOT/R.DISPOSITION).open(newline="") as stream:

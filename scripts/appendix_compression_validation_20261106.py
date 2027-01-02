@@ -1028,6 +1028,14 @@ def essential_refresh(root, write=False):
 
 
 def refresh(root, write=False):
+    if (Path(root) / "tables/r006_results.tex").exists():
+        require(not write, "R006 never refreshes historical receipts")
+        successor = module(Path(__file__).resolve().parents[1], "scripts/r006_appendix_admission.py", "r006_reader_admission")
+        successor.verify(root)
+        return dict(version=3, schema="r006-issued-actions", manifest=successor.MANIFEST,
+                    roles={"simulation_summary": "tables/r006_results.tex",
+                           "simulation_design": "tables/r006_design.tex",
+                           "simulation_exclusions": "tables/r006_excluded.tex"})
     if essential_requested(root):
         return essential_refresh(root,write)
     return _v1_refresh(root,write)
@@ -1078,6 +1086,8 @@ def role_summary(root, admitted=None):
     The returned pins bind all sources, aliases and numeric inputs, not just
     root TeX. A later invocation revalidates; no mutable-global cache exists.
     """
+    if (Path(root) / "tables/r006_results.tex").exists():
+        return refresh(root)
     if not essential_requested(root):
         if admitted is None: _v1_refresh(root)
         return dict(version=1,schema=SCHEMA,manifest=MANIFEST,roles={},actual_input_routes=current_route_checks(root))
